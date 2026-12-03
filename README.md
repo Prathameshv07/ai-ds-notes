@@ -186,8 +186,16 @@ never logs or shows the token.
 - **Locks** after 15 minutes without activity, or with **Lock**. Shows "Token expires in N days"
   from GitHub's own expiry header (warning from 14 days).
 - **Status dashboard:** every note with its status, subject, unit and type; filter by each, search,
-  and change a status in one tap: **Mark reviewed** (draft), **Publish** (reviewed), **Back to draft**.
-  Each change is one commit that edits only the `status:` line.
+  and change a status in one tap: **Mark reviewed** (draft) or **Back to Draft** (reviewed). Tick several
+  rows (or the header box for all rows shown) for **Mark reviewed (n)** / **Back to Draft (n)**: one
+  confirm with the count, then **one commit** for all of them (GitHub's Git Data API), each file changing
+  only its `status:` line. Notes already in that status on GitHub are skipped.
+- **Statuses** are `draft` and `reviewed` only (plan v4.1, decision 56). An old `status: published` is
+  read as reviewed by the build and the admin page.
+- **Subject and syllabus pages:** while the admin page is unlocked, the tick-box bar also shows
+  **Mark reviewed (n)** and **Back to Draft (n)**, with **Select all** for the page and per unit/group;
+  same confirm and one commit. Syllabus pages have the same tick boxes and **Print selected** as subject
+  pages (useful for a course whose notes span several subjects, such as ABA).
 - **On note pages** (author tools appear automatically on a device that has the token set up), the
   same buttons sit in the author bar. They send the request to the open admin tab (BroadcastChannel),
   which checks it and commits; with the admin tab closed or locked, the tap opens it instead.

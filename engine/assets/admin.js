@@ -20,13 +20,14 @@
   const PBKDF2_ROUNDS = 600000;
   const EXPIRY_WARN_DAYS = 14;
   const API = 'https://api.github.com';
-  const STATUSES = ['draft', 'reviewed', 'published'];
-  // Allowed one-tap changes (plan 12: Mark reviewed / Publish / back to Draft)
+  // Plan v4.1 (decision 56): a note is draft or reviewed; an old "published" counts as reviewed.
+  const STATUSES = ['draft', 'reviewed'];
+  const asStatus = (s) => (s === 'published' ? 'reviewed' : s);
   const MOVES = {
     reviewed: { from: ['draft'], label: 'Mark reviewed', icon: 'circle-check-big' },
-    published: { from: ['reviewed'], label: 'Publish', icon: 'rocket' },
-    draft: { from: ['reviewed', 'published'], label: 'Back to draft', icon: 'pencil' },
+    draft: { from: ['reviewed'], label: 'Back to Draft', icon: 'pencil' },
   };
+  const MAX_BULK = 300;
 
   const app = document.getElementById('app');
   const stateEl = document.getElementById('adminState');
@@ -37,6 +38,7 @@
   let seenExpiry = null;   // from GitHub's token-expiry header
   window.name = 'sutra-admin'; // note pages open/focus this tab by name
   const changed = {};      // id -> new status, committed this session (the site rebuilds in a minute or two)
+  const picked = new Set(); // dashboard tick boxes
   const log = [];          // what this tab did, newest first
   const ui = { status: '', subject: '', unit: '', type: '', q: '' };
 
@@ -130,48 +132,73 @@
       const m = ev.data || {};
       if (!M || m.repo !== M.site.repo) return; // the other site's admin tab answers its own pages
       if (m.type === 'ping') { channel.postMessage({ type: 'pong', repo: M.site.repo, unlocked: !!token }); return; }
-      if (m.type !== 'set-status') return;
+      if (m.type !== 'set-status' && m.type !== 'set-status-bulk') return;
       const reply = (x) => channel.postMessage({ type: 'result', reqId: m.reqId, repo: M.site.repo, ...x });
       if (!token) return reply({ ok: false, locked: true, error: 'The admin page is locked. Unlock it, then tap again.' });
-      try { reply({ ok: true, status: await setStatus(String(m.id), String(m.to), 'note page') }); } catch (e) { reply({ ok: false, error: e.message }); }
+      const ids = m.type === 'set-status' ? [m.id] : Array.isArray(m.ids) ? m.ids : [];
+      try {
+        const r = await setStatusMany(ids, String(m.to), m.type === 'set-status' ? 'note page' : String(m.via || 'list page'));
+        reply({ ok: true, status: m.type === 'set-status' ? statusOf(String(m.id)) : undefined, done: r.done, skipped: r.skipped });
+      } catch (e) { reply({ ok: false, error: e.message }); }
     };
   }
 
-  // ---------- status change: one commit editing "status:" in the front matter ----------
-  async function setStatus(id, to, via) {
-    const n = M.notes[id];
-    if (!n) throw new Error(`Unknown note "${id}".`);
+  // ---------- status changes: ONE commit for one or many notes (Git Data API) ----------
+  // Each file changes only its "status:" line. Notes already in the target status are skipped.
+  const statusOf = (id) => asStatus(changed[id] || M.notes[id].status);
+  function plan(ids, to) {
     const move = MOVES[to];
-    const from = changed[id] || n.status;
     if (!move) throw new Error(`"${to}" is not a status this page can set.`);
-    if (!move.from.includes(from)) throw new Error(`${n.title}: ${move.label} works from ${move.from.join(' or ')}, but this note is ${from}.`);
-    const path = n.path.split('/').map(encodeURIComponent).join('/');
-    const repo = M.site.repo, branch = encodeURIComponent(M.site.branch || 'main');
+    const unknown = ids.filter((id) => !M.notes[id]);
+    if (unknown.length) throw new Error(`Unknown note "${unknown[0]}".`);
+    return { move, todo: ids.filter((id) => move.from.includes(statusOf(id))), skipped: ids.filter((id) => !move.from.includes(statusOf(id))) };
+  }
+  async function setStatusMany(idsIn, to, via) {
+    const ids = [...new Set(idsIn.map(String))];
+    if (!ids.length) throw new Error('No notes chosen.');
+    if (ids.length > MAX_BULK) throw new Error(`At most ${MAX_BULK} notes at a time.`);
+    const { move, todo, skipped } = plan(ids, to);
+    if (!todo.length) return { done: [], skipped, to };
+    const repo = M.site.repo, branch = M.site.branch || 'main';
     for (let attempt = 0; attempt < 2; attempt++) {
-      const file = await gh(token, 'GET', `/repos/${repo}/contents/${path}?ref=${branch}`);
-      const text = b64ToUtf8(file.content);
-      const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      if (!fm) throw new Error(`${n.path} has no front matter.`);
-      const line = fm[1].match(/^status:[ \t]*([A-Za-z]+)[ \t]*(#.*)?$/m);
-      if (!line) throw new Error(`${n.path} has no "status:" line.`);
-      if (line[1] === to) { changed[id] = to; return to; }
-      if (!move.from.includes(line[1])) throw new Error(`${n.title} is now ${line[1]} on GitHub; reload the dashboard.`);
-      const newFm = fm[1].replace(line[0], `status: ${to}${line[2] ? ' ' + line[2] : ''}`);
-      const out = text.slice(0, fm.index) + fm[0].replace(fm[1], newFm) + text.slice(fm.index + fm[0].length);
+      const ref = await gh(token, 'GET', `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+      const head = ref.object.sha;
+      const base = await gh(token, 'GET', `/repos/${repo}/git/commits/${head}`);
+      const entries = [], done = [], froms = {};
+      for (const id of todo) {
+        const n = M.notes[id];
+        const path = n.path.split('/').map(encodeURIComponent).join('/');
+        const file = await gh(token, 'GET', `/repos/${repo}/contents/${path}?ref=${head}`);
+        const text = b64ToUtf8(file.content);
+        const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        if (!fm) throw new Error(`${n.path} has no front matter.`);
+        const line = fm[1].match(/^status:[ \t]*([A-Za-z]+)[ \t]*(#.*)?$/m);
+        if (!line) throw new Error(`${n.path} has no "status:" line.`);
+        const now = asStatus(line[1]);
+        if (now === to) { changed[id] = to; continue; }        // already there on GitHub
+        if (!move.from.includes(now)) throw new Error(`${n.title} is ${line[1]} on GitHub; reload the dashboard.`);
+        const newFm = fm[1].replace(line[0], `status: ${to}${line[2] ? ' ' + line[2] : ''}`);
+        entries.push({ path: n.path, mode: '100644', type: 'blob', content: text.slice(0, fm.index) + fm[0].replace(fm[1], newFm) + text.slice(fm.index + fm[0].length) });
+        done.push(id); froms[id] = line[1];
+      }
+      if (!entries.length) return { done: [], skipped, to };
+      const tree = await gh(token, 'POST', `/repos/${repo}/git/trees`, { base_tree: base.tree.sha, tree: entries });
+      const message = done.length === 1
+        ? `${done[0]}: status ${froms[done[0]]} → ${to} (author tools)`
+        : `${to === 'reviewed' ? 'Mark' : 'Set'} ${done.length} notes ${to === 'reviewed' ? 'reviewed' : 'back to draft'} (author tools)\n\n${done.map((id) => `- ${id}`).join('\n')}`;
+      const commit = await gh(token, 'POST', `/repos/${repo}/git/commits`, { message, tree: tree.sha, parents: [head] });
       try {
-        await gh(token, 'PUT', `/repos/${repo}/contents/${path}`, {
-          message: `${id}: status ${line[1]} → ${to} (author tools)`, content: utf8ToB64(out), sha: file.sha, branch: M.site.branch || 'main',
-        });
-        changed[id] = to;
-        log.unshift({ at: new Date(), id, from: line[1], to, via });
-        renderDashboard();
-        return to;
+        await gh(token, 'PATCH', `/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, { sha: commit.sha, force: false });
       } catch (e) {
-        if (e.status === 409 && attempt === 0) continue; // changed meanwhile: read again once
+        if ((e.status === 422 || e.status === 409) && attempt === 0) continue; // someone pushed meanwhile: start again once
         throw e;
       }
+      done.forEach((id) => { changed[id] = to; });
+      log.unshift({ at: new Date(), ids: done, to, via });
+      renderDashboard();
+      return { done, skipped, to };
     }
-    throw new Error('The file kept changing on GitHub; try again.');
+    throw new Error('The branch kept changing on GitHub; try again.');
   }
 
   // ---------- screens ----------
@@ -266,7 +293,7 @@
   function renderDashboard() {
     if (!token) return;
     const s = readStore();
-    const notes = Object.entries(M.notes).map(([id, n]) => ({ id, ...n, status: changed[id] || n.status }));
+    const notes = Object.entries(M.notes).map(([id, n]) => ({ id, ...n, status: statusOf(id) }));
     const subjects = [...new Set(notes.map((n) => n.subject))].sort();
     const units = [...new Set(notes.map((n) => n.unit).filter((u) => u != null))].sort((a, b) => a - b);
     const types = [...new Set(notes.map((n) => n.type))].sort();
@@ -279,6 +306,10 @@
     const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
     const actions = (n) => Object.entries(MOVES).filter(([, mv]) => mv.from.includes(n.status))
       .map(([to, mv]) => `<button type="button" class="btn btn-small" data-id="${esc(n.id)}" data-to="${to}">${icon(mv.icon)}${mv.label}</button>`).join('');
+    [...picked].forEach((id) => { if (!M.notes[id]) picked.delete(id); });
+    const nFor = (to) => [...picked].filter((id) => MOVES[to].from.includes(statusOf(id))).length;
+    const allShown = shown.length && shown.every((n) => picked.has(n.id));
+    const someShown = shown.some((n) => picked.has(n.id));
     app.innerHTML = `
       <section class="admin-wide">
         <div class="admin-top">
@@ -294,16 +325,20 @@
           <label>Type<select data-f="type">${opt('', 'All', ui.type)}${types.map((x) => opt(x, x, ui.type)).join('')}</select></label>
           <label class="grow">Search<input type="search" data-f="q" value="${esc(ui.q)}" placeholder="Title or ID"></label>
         </div>
+        <div class="bulk-bar"><span>${picked.size} selected</span>
+          ${Object.entries(MOVES).map(([to, mv]) => `<button type="button" class="btn" data-bulk="${to}"${nFor(to) ? '' : ' disabled'}>${icon(mv.icon)}${mv.label} (${nFor(to)})</button>`).join('')}
+          ${picked.size ? '<button type="button" class="linklike" data-act="clear">Clear selection</button>' : ''}</div>
         <div class="table-wrap"><table class="admin-table">
-          <thead><tr><th>Note</th><th>Subject</th><th>Unit</th><th>Type</th><th>Status</th><th>Change</th></tr></thead>
+          <thead><tr><th class="sel-col"><input type="checkbox" data-act="all" aria-label="Select all notes shown"${allShown ? ' checked' : ''}${!allShown && someShown ? ' data-mixed' : ''}></th><th>Note</th><th>Subject</th><th>Unit</th><th>Type</th><th>Status</th><th>Change</th></tr></thead>
           <tbody>${shown.map((n) => `<tr data-row="${esc(n.id)}">
+            <td class="sel-col"><input type="checkbox" data-pick="${esc(n.id)}" aria-label="Select ${esc(n.title)}"${picked.has(n.id) ? ' checked' : ''}></td>
             <td><a href="note.html?id=${encodeURIComponent(n.id)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="admin-id">${esc(n.id)}</div></td>
             <td>${esc(title(n.subject))}</td><td>${n.unit ?? ''}</td><td>${esc(n.type)}${n.practical ? ` ${n.practical}` : ''}</td>
             <td><span class="author-status status-${esc(n.status)}">${esc(n.status)}</span>${changed[n.id] ? '<div class="admin-id">changed; site rebuilds in a minute or two</div>' : ''}</td>
-            <td class="admin-actions">${actions(n)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No notes match.</td></tr>'}</tbody>
+            <td class="admin-actions">${actions(n)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No notes match.</td></tr>'}</tbody>
         </table></div>
         ${log.length ? `<details class="admin-log" open><summary>Changes made in this tab (${log.length})</summary><ul>${log.map((l) =>
-          `<li>${esc(l.at.toLocaleTimeString())} · ${esc(M.notes[l.id].title)}: ${esc(l.from)} → ${esc(l.to)} <span class="admin-id">(${esc(l.via)})</span></li>`).join('')}</ul></details>` : ''}
+          `<li>${esc(l.at.toLocaleTimeString())} · ${l.ids.length === 1 ? esc(M.notes[l.ids[0]].title) : `${l.ids.length} notes`} → ${esc(l.to)} <span class="admin-id">(${esc(l.via)}; one commit)</span></li>`).join('')}</ul></details>` : ''}
         <p class="admin-small"><button type="button" class="linklike" id="replaceBtn">Replace token</button> · signed in to GitHub as ${esc(s && s.login ? s.login : 'unknown')}</p>
       </section>`;
     app.querySelectorAll('[data-f]').forEach((el) => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
@@ -315,7 +350,25 @@
     app.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => { ui.status = ui.status === b.dataset.status ? '' : b.dataset.status; renderDashboard(); }));
     app.querySelectorAll('[data-to]').forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
-      try { await setStatus(b.dataset.id, b.dataset.to, 'dashboard'); toast(`${M.notes[b.dataset.id].title}: ${b.dataset.to}`); } catch (e) { b.disabled = false; toast(e.message); }
+      try { await setStatusMany([b.dataset.id], b.dataset.to, 'dashboard'); toast(`${M.notes[b.dataset.id].title}: ${b.dataset.to}`); } catch (e) { b.disabled = false; toast(e.message); }
+    }));
+    const mixed = app.querySelector('[data-act="all"][data-mixed]');
+    if (mixed) mixed.indeterminate = true;
+    app.querySelector('[data-act="all"]').addEventListener('change', (e) => { shown.forEach((n) => (e.target.checked ? picked.add(n.id) : picked.delete(n.id))); renderDashboard(); });
+    app.querySelectorAll('[data-pick]').forEach((c) => c.addEventListener('change', () => { if (c.checked) picked.add(c.dataset.pick); else picked.delete(c.dataset.pick); renderDashboard(); }));
+    const clr = app.querySelector('[data-act="clear"]');
+    if (clr) clr.addEventListener('click', () => { picked.clear(); renderDashboard(); });
+    app.querySelectorAll('[data-bulk]').forEach((b) => b.addEventListener('click', async () => {
+      const to = b.dataset.bulk, ids = [...picked].filter((id) => MOVES[to].from.includes(statusOf(id)));
+      if (!ids.length) return;
+      if (!confirm(`${MOVES[to].label}: ${ids.length} note${ids.length === 1 ? '' : 's'}? This makes one commit.`)) return;
+      app.querySelectorAll('[data-bulk]').forEach((x) => { x.disabled = true; });
+      try {
+        const r = await setStatusMany(ids, to, 'dashboard');
+        r.done.forEach((id) => picked.delete(id));
+        toast(`${r.done.length} note${r.done.length === 1 ? '' : 's'} now ${to}, in one commit.`);
+        renderDashboard();
+      } catch (e) { toast(e.message); renderDashboard(); }
     }));
     document.getElementById('replaceBtn').addEventListener('click', () => {
       if (!confirm('Replace the stored token with a new one?')) return;

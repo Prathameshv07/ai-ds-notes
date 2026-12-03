@@ -717,3 +717,11 @@ html.overlay-open, html.overlay-open body{ overflow:hidden; }
   .flow-arrow, .flow-step{ animation:none !important; }
   .flow, .icard{ break-inside:avoid; }
 }
+
+/* Select all and bulk status changes (plan v4.1) */
+.print-bar{ flex-wrap:wrap; }
+.sel-all{ display:inline-flex; align-items:center; gap:.4rem; font-size:.9rem; font-weight:500; cursor:pointer; margin-right:.4rem; }
+.bulk-moves{ display:inline-flex; flex-wrap:wrap; gap:.4rem; }
+.bulk-moves[hidden]{ display:none; }
+.bulk-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem 0 .6rem; font-size:.9rem; }
+.admin-table .sel-col{ width:2rem; }

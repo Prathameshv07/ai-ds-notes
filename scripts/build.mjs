@@ -360,8 +360,9 @@ export function build(opts = {}) {
     };
     enumCheck('level', C.LEVELS);
     enumCheck('type', C.TYPES);
+    if (C.STATUS_ALIASES && C.STATUS_ALIASES[fm.status]) fm.status = C.STATUS_ALIASES[fm.status]; // published → reviewed
     enumCheck('status', C.STATUSES);
-    if (fm.status === 'planned') warn(f, 'a written note should be draft, reviewed or published, not planned', 'set status: draft');
+    if (fm.status === 'planned') warn(f, 'a written note should be draft or reviewed, not planned', 'set status: draft');
 
     const list = (key) => {
       const v = fm[key];

@@ -293,10 +293,9 @@
       app.innerHTML = `<nav class="crumbs"><a href="index.html">Home</a></nav>
         <h1>${esc(s.title)}</h1>${s.about ? `<p class="sub">${esc(s.about)}</p>` : ''}<p class="sub">${countWritten(s.order)} of ${s.order.length} notes written · recommended reading order</p>
         ${introCard(s.intro)}
-        ${anyWritten ? `<div class="print-bar"><span class="print-bar-text">${icon('printer')}Tick notes to print them as one document.</span>
-          <button type="button" class="btn" id="printSelBtn" disabled>${icon('printer')}Print selected</button></div>` : ''}
+        ${anyWritten ? selectionBar() : ''}
         ${lists}`;
-      setupSelection();
+      setupSelection('subject page');
       return;
     }
     const c = courseOf(cid);
@@ -390,14 +389,38 @@
     openHash();
   }
 
-  function setupSelection() {
+  // The tick-box bar of subject and syllabus pages: Select all, Print selected, and, while the admin
+  // page is unlocked, bulk status changes (plan v4.1, decision 56): one confirm, one commit.
+  function selectionBar() {
+    return `<div class="print-bar"><label class="sel-all"><input type="checkbox" id="selAll" aria-label="Select all notes on this page">Select all</label>
+      <span class="print-bar-text">${icon('printer')}Tick notes to print them as one document.</span>
+      <span class="bulk-moves" hidden></span>
+      <button type="button" class="btn" id="printSelBtn" disabled>${icon('printer')}Print selected</button></div>`;
+  }
+  const asStatus = (s) => (s === 'published' ? 'reviewed' : s);
+  function setupSelection(where) {
     const btn = document.getElementById('printSelBtn');
     if (!btn) return;
     const notes = () => [...app.querySelectorAll('.sel-note')];
+    const selAll = document.getElementById('selAll');
+    const bulk = app.querySelector('.bulk-moves');
+    let adminUnlocked = false;
+    const pickedIds = () => [...new Set(notes().filter((c) => c.checked).map((c) => c.value))];
+    const eligible = (to) => pickedIds().filter((id) => M.notes[id] && STATUS_MOVES[to].from.includes(asStatus(M.notes[id].status)));
+    const drawBulk = () => {
+      bulk.hidden = !adminUnlocked;
+      if (!adminUnlocked) return;
+      bulk.innerHTML = Object.entries(STATUS_MOVES).map(([to, mv]) => {
+        const k = eligible(to).length;
+        return `<button type="button" class="btn" data-bulk="${to}"${k ? '' : ' disabled'}>${icon(mv.icon)}${mv.label} (${k})</button>`;
+      }).join('');
+    };
     const refresh = () => {
       const picked = notes().filter((c) => c.checked);
       btn.disabled = !picked.length;
       btn.innerHTML = `${icon('printer')}Print selected${picked.length ? ` (${picked.length})` : ''}`;
+      if (selAll) { const all = notes(); selAll.checked = all.length > 0 && picked.length === all.length; selAll.indeterminate = picked.length > 0 && picked.length < all.length; }
+      drawBulk();
       app.querySelectorAll('.stage').forEach((st) => {
         const g = st.querySelector('.sel-group');
         if (!g) return;
@@ -411,9 +434,40 @@
       if (e.target.classList.contains('sel-group')) {
         e.target.closest('.stage').querySelectorAll('.sel-note').forEach((c) => { c.checked = e.target.checked; });
       }
+      if (e.target === selAll) notes().forEach((c) => { c.checked = selAll.checked; });
+      // the same note ticked in one place is ticked everywhere on the page
+      if (e.target.classList.contains('sel-note')) notes().forEach((c) => { if (c.value === e.target.value) c.checked = e.target.checked; });
       refresh();
     });
-    btn.addEventListener('click', () => printNotes(notes().filter((c) => c.checked).map((c) => c.value)));
+    btn.addEventListener('click', () => printNotes(pickedIds()));
+    bulk.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-bulk]');
+      if (!b) return;
+      const to = b.dataset.bulk, ids = eligible(to);
+      if (!ids.length) return;
+      if (!confirm(`${STATUS_MOVES[to].label}: ${ids.length} note${ids.length === 1 ? '' : 's'}? This makes one commit.`)) return;
+      bulk.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      try {
+        const r = await adminRequest({ type: 'set-status-bulk', ids, to, via: where }, 180000);
+        if (!r.ok) { toast(r.error || 'Could not change the status.'); refresh(); return; }
+        // done = changed now; skipped = already in that status on GitHub (the page was a minute behind)
+        [...r.done, ...(r.skipped || [])].forEach((id) => {
+          M.notes[id].status = to;
+          app.querySelectorAll(`.sel-note[value="${CSS.escape(id)}"]`).forEach((c) => {
+            const meta = c.closest('.row').querySelector('.row-meta');
+            const d = meta.querySelector('.badge-draft');
+            if (to === 'reviewed' && d) d.remove();
+            if (to === 'draft' && !d) meta.insertAdjacentHTML('beforeend', '<span class="badge badge-draft" title="Draft: not yet reviewed by the author">Draft</span>');
+          });
+        });
+        const sk = (r.skipped || []).length;
+        toast(r.done.length
+          ? `${r.done.length} note${r.done.length === 1 ? '' : 's'} now ${to}, in one commit${sk ? ` (${sk} already were)` : ''}. The site updates in a minute or two.`
+          : `Already ${to} on GitHub; nothing to change. The site updates in a minute or two.`);
+      } catch (err) { toast(err.noAdmin ? 'The admin page did not answer. Is it open and unlocked?' : err.message); }
+      refresh();
+    });
+    if (authorOn()) watchAdmin((st) => { adminUnlocked = st === 'unlocked'; drawBulk(); }, btn);
     refresh();
   }
 
@@ -551,16 +605,23 @@
     if (!y) return notice(`No syllabus page for “${esc(code || '')}”. <a href="index.html">Back to home</a>.`);
     document.title = `${y.code} ${y.title} · ${M.site.title}`;
     let k = 0;
-    const units = y.units.map((u) => `<section class="stage"><h2>${u.unit ? `Unit ${u.unit}` : ''}${u.unit && u.title ? ' · ' : ''}${esc(u.title)}</h2>
+    // tick boxes and Print selected, as on subject pages (plan v4.1): e.g. ABA spans several subjects
+    const units = y.units.map((u) => {
+      const label = `${u.unit ? `Unit ${u.unit}` : ''}${u.unit && u.title ? ' · ' : ''}${u.title || ''}`;
+      return `<section class="stage"><h2><input type="checkbox" class="sel-group" aria-label="Select all of ${esc(label)}">${esc(label)}</h2>
       <ol class="rows">${u.items.map((id) => {
         const n = M.notes[id];
-        const row = itemRow(id, k++, null, false);
+        const row = itemRow(id, k++, null, true);
         return row.replace('<span class="row-meta">', `<span class="row-meta"><span class="subj-chip">${esc(subjectTitle(n.subject))}</span>`);
-      }).join('')}</ol></section>`).join('');
+      }).join('')}</ol></section>`;
+    }).join('');
+    const count = y.units.reduce((a, u) => a + u.items.length, 0);
     app.innerHTML = `<nav class="crumbs"><a href="index.html">Home</a></nav>
       <p class="card-kicker">${esc(y.code)}</p><h1>${esc(y.title)}</h1>
       ${y.programme ? `<p class="sub">${esc(y.programme)}</p>` : ''}
-      <p class="sub">Notes for this course from every subject, grouped by syllabus unit. Each note also lives in its own subject.</p>${units}`;
+      <p class="sub">Notes for this course from every subject, grouped by syllabus unit. Each note also lives in its own subject.</p>
+      ${count ? selectionBar() : ''}${units}`;
+    setupSelection('syllabus page');
   }
 
   // ---------------- What's new (plan 12) ----------------
@@ -1303,11 +1364,24 @@
     try { return localStorage.getItem(AUTHOR_KEY) === '1' || !!localStorage.getItem(ADMIN_STORE_KEY); } catch (e) { return false; }
   }
   // Step B: status changes go through the admin tab (admin.html), the only page that holds the token.
+  // Plan v4.1 (decision 56): draft and reviewed only
   const STATUS_MOVES = {
     reviewed: { from: ['draft'], label: 'Mark reviewed', icon: 'circle-check-big' },
-    published: { from: ['reviewed'], label: 'Publish', icon: 'rocket' },
-    draft: { from: ['reviewed', 'published'], label: 'Back to draft', icon: 'pencil' },
+    draft: { from: ['reviewed'], label: 'Back to Draft', icon: 'pencil' },
   };
+  // the admin tab's state, checked in the background: 'unlocked' | 'locked' | 'closed'
+  function watchAdmin(onChange, aliveEl) {
+    let state = 'unknown';
+    const check = async () => {
+      let s;
+      try { s = (await adminRequest({ type: 'ping' }, 800)).unlocked ? 'unlocked' : 'locked'; } catch (e) { s = 'closed'; }
+      if (s !== state) { state = s; onChange(s); }
+    };
+    check();
+    const t = setInterval(() => { if (aliveEl && !document.body.contains(aliveEl)) clearInterval(t); else if (!document.hidden) check(); }, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    return { get: () => state, check };
+  }
   function adminRequest(msg, ms = 2500) {
     return new Promise((resolve, reject) => {
       if (!('BroadcastChannel' in window)) { reject(new Error('This browser cannot talk to the admin page.')); return; }
@@ -1362,14 +1436,12 @@
     // know the admin tab's state before a tap, so the tap itself can open it (no popup blocking)
     let adminState = 'unknown';
     const chip = bar.querySelector('.admin-chip');
-    const checkAdmin = async () => {
-      try { adminState = (await adminRequest({ type: 'ping' }, 800)).unlocked ? 'unlocked' : 'locked'; } catch (e) { adminState = 'closed'; }
-      chip.innerHTML = { unlocked: `${icon('lock-open')}Admin unlocked`, locked: `${icon('lock')}Admin locked`, closed: '' }[adminState] || '';
-      chip.className = `admin-chip is-${adminState}`;
-    };
-    checkAdmin();
-    const pinger = setInterval(() => { if (!document.body.contains(bar)) clearInterval(pinger); else if (!document.hidden) checkAdmin(); }, 10000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAdmin(); });
+    const watcher = watchAdmin((st) => {
+      adminState = st;
+      chip.innerHTML = { unlocked: `${icon('lock-open')}Admin unlocked`, locked: `${icon('lock')}Admin locked`, closed: '' }[st] || '';
+      chip.className = `admin-chip is-${st}`;
+    }, bar);
+    const checkAdmin = () => watcher.check();
     const drawMoves = () => {
       bar.querySelector('.author-status').className = `author-status status-${n.status}`;
       bar.querySelector('.author-status').textContent = n.status;

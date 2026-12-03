@@ -21,7 +21,9 @@ export const TYPES = ['theory', 'practical', 'project', 'intro', 'paper'];
 export const TAGS = ['interview'];
 
 // Section 10
-export const STATUSES = ['planned', 'draft', 'reviewed', 'published'];
+// Plan v4.1 (decision 56): a note is draft or reviewed. An old "status: published" is read as reviewed.
+export const STATUSES = ['planned', 'draft', 'reviewed'];
+export const STATUS_ALIASES = { published: 'reviewed' };
 
 // Section 8.1 front matter
 export const REQUIRED_FIELDS = ['id', 'title', 'subject', 'level', 'type', 'status'];

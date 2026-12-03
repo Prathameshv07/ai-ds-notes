@@ -755,3 +755,17 @@ test('icon flows and cards (plan 8.5, decision 55): parsed, checked, icons bundl
   assert.deepEqual(Object.keys(icons).sort(), ['cpu', 'id-card', 'shield', 'timer', 'user']);
   assert.match(icons.cpu, /<rect|<path/);
 });
+
+test('statuses are draft and reviewed; an old "published" is read as reviewed (plan v4.1, decision 56)', () => {
+  const root = validTree();
+  const f = path.join(root, 'content/concepts/databases/aa.md');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^status: \w+/m, 'status: published'));
+  let r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
+  assert.equal(m.notes.aa.status, 'reviewed');
+  assert.match(fs.readFileSync(path.join(root, 'REGISTRY.md'), 'utf8'), /\| aa \|[^\n]*\| reviewed \|/);
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^status: \w+/m, 'status: final'));
+  r = build({ root });
+  assert.ok(errors(r).some((e) => e.includes('status "final" is not one of: planned, draft, reviewed')));
+});
