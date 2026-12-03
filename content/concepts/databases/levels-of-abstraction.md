@@ -27,6 +27,22 @@ A college database has the same problem. A student wants to see their marks, not
 
 A DBMS describes data at three levels (physical, logical and view), so that each user sees only what they need and changes at one level do not break the others.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: Three levels of data abstraction
+  accDescr: Three user views at the top (student, accounts and library) each map to one logical level describing the tables. The logical level maps to one physical level that describes how the data is stored on disk.
+  V1[Student view] --> L
+  V2[Accounts view] --> L
+  V3[Library view] --> L
+  L[Logical level<br/>tables and relationships] --> P[Physical level<br/>files, indexes, disk]
+```
+
+## Analogy and real-life example
+
+A railway station. Passengers see the departure board: train, platform, time (view level). The station master sees the full timetable of every train, platform and crew (logical level). The signalling engineers see tracks, switches and cables (physical level). When engineers replace a cable, the board does not change. When a new train is added to the timetable, a passenger's board can simply show one more line.
+
 ## Explained
 
 ### Q1. What is data abstraction? [2M]
@@ -83,22 +99,6 @@ Data independence is the main payoff of the levels: ==you can change one level w
 | ==Conceptual model== | The whole organisation's data, independent of any DBMS (usually an ER diagram) | Logical |
 | ==Internal model== | The conceptual model adapted to a chosen DBMS (for example, relational tables) | Logical |
 | ==Physical model== | How the data is stored on disks | Physical |
-
-## Analogy and real-life example
-
-A railway station. Passengers see the departure board: train, platform, time (view level). The station master sees the full timetable of every train, platform and crew (logical level). The signalling engineers see tracks, switches and cables (physical level). When engineers replace a cable, the board does not change. When a new train is added to the timetable, a passenger's board can simply show one more line.
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: Three levels of data abstraction
-  accDescr: Three user views at the top (student, accounts and library) each map to one logical level describing the tables. The logical level maps to one physical level that describes how the data is stored on disk.
-  V1[Student view] --> L
-  V2[Accounts view] --> L
-  V3[Library view] --> L
-  L[Logical level<br/>tables and relationships] --> P[Physical level<br/>files, indexes, disk]
-```
 
 ## Worked example
 

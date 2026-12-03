@@ -33,6 +33,27 @@ You can't. Summary numbers compress 731 values into one or two. A **graph of the
 
 A histogram shows the shape of a numerical variable by counting how many values fall in each interval; a box plot summarises it with five numbers (minimum, Q1, median, Q3, maximum) and marks outliers.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Choosing a chart for a distribution
+  accDescr: For one numerical variable, use a histogram to see the shape. If it shows two humps, split by a category and plot again. To compare several groups or flag outliers, use side-by-side box plots. Report the median and IQR when the data is skewed.
+  A[One numerical variable] --> B[Histogram: see the shape]
+  B --> C{Two humps?}
+  C -- Yes --> D[Split by a category and plot again]
+  C -- No --> E{Compare groups or flag outliers?}
+  E -- Yes --> F[Side-by-side box plots]
+  E -- No --> G[Report centre and spread]
+  F --> G
+```
+
+## Analogy and real-life example
+
+A histogram is a **photograph of a crowd taken from above**: you see where people bunch up, where the crowd thins out, and whether there are two separate groups.
+
+A box plot is the **security guard's summary**: "Half the crowd is between gate 3 and gate 5, the middle person is at gate 4, and these 15 people are standing far away from everyone." Quick and comparable across many events, but it would not notice that the crowd was really two groups.
+
 ## Explained
 
 ### Q1. What is a distribution, and why graph it? [2M]
@@ -175,27 +196,6 @@ Use them together: the histogram for shape, the box plot for comparison and outl
 
 > [!beyond] Beyond the syllabus
 > When bins have **unequal widths**, bar height must show **frequency density** (frequency ÷ width), so that area, not height, is proportional to the count. A **violin plot** combines a box plot with a smoothed histogram on each side, so it shows humps as well as quartiles.
-
-## Analogy and real-life example
-
-A histogram is a **photograph of a crowd taken from above**: you see where people bunch up, where the crowd thins out, and whether there are two separate groups.
-
-A box plot is the **security guard's summary**: "Half the crowd is between gate 3 and gate 5, the middle person is at gate 4, and these 15 people are standing far away from everyone." Quick and comparable across many events, but it would not notice that the crowd was really two groups.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Choosing a chart for a distribution
-  accDescr: For one numerical variable, use a histogram to see the shape. If it shows two humps, split by a category and plot again. To compare several groups or flag outliers, use side-by-side box plots. Report the median and IQR when the data is skewed.
-  A[One numerical variable] --> B[Histogram: see the shape]
-  B --> C{Two humps?}
-  C -- Yes --> D[Split by a category and plot again]
-  C -- No --> E{Compare groups or flag outliers?}
-  E -- Yes --> F[Side-by-side box plots]
-  E -- No --> G[Report centre and spread]
-  F --> G
-```
 
 ## Worked example
 

@@ -26,6 +26,31 @@ If the staff simply ask whoever is standing near the entrance on a weekday morni
 
 Sampling is the selection of a part of a population to study so that conclusions can be drawn about the whole, and probability sampling gives every unit a known, non-zero chance of being selected.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Types of sampling
+  accDescr: Sampling methods split into probability methods, where each unit has a known chance of selection (simple random, systematic, stratified, cluster and multistage), and non-probability methods (convenience, judgement, quota and snowball).
+  A[Sampling methods] --> P[Probability: known chance of selection]
+  A --> N[Non-probability: chance unknown]
+  P --> P1[Simple random]
+  P --> P2[Systematic: every k-th]
+  P --> P3[Stratified: random within groups]
+  P --> P4[Cluster: whole groups]
+  P --> P5[Multistage]
+  N --> N1[Convenience]
+  N --> N2[Judgement]
+  N --> N3[Quota]
+  N --> N4[Snowball]
+```
+
+## Analogy and real-life example
+
+To check whether a large pot of dal needs salt, a cook stirs it well and tastes one spoonful. Stirring is randomisation: it makes any spoonful represent the whole pot. Tasting only the top layer of an unstirred pot is convenience sampling, and it can mislead badly.
+
+A classic warning: in 1936, the American magazine *Literary Digest* collected over 2 million replies from people drawn mainly from telephone and car-ownership lists, and predicted the wrong winner of the US presidential election. A much smaller but better-designed sample by George Gallup got it right. Size could not cure a biased frame.
+
 ## Explained
 
 ### Q1. What are the key terms? ⭐
@@ -104,31 +129,6 @@ They are quick and cheap, but ==selection probabilities are unknown, so sampling
    - Second year: $60 \times 400/1200 = 20$
    - Third year: $60 \times 200/1200 = 10$
 3. ==Systematic interval: k is N ÷ n== $= 1200/60 = 20$: choose a random start from 1 to 20, then every 20th student.
-
-## Analogy and real-life example
-
-To check whether a large pot of dal needs salt, a cook stirs it well and tastes one spoonful. Stirring is randomisation: it makes any spoonful represent the whole pot. Tasting only the top layer of an unstirred pot is convenience sampling, and it can mislead badly.
-
-A classic warning: in 1936, the American magazine *Literary Digest* collected over 2 million replies from people drawn mainly from telephone and car-ownership lists, and predicted the wrong winner of the US presidential election. A much smaller but better-designed sample by George Gallup got it right. Size could not cure a biased frame.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Types of sampling
-  accDescr: Sampling methods split into probability methods, where each unit has a known chance of selection (simple random, systematic, stratified, cluster and multistage), and non-probability methods (convenience, judgement, quota and snowball).
-  A[Sampling methods] --> P[Probability: known chance of selection]
-  A --> N[Non-probability: chance unknown]
-  P --> P1[Simple random]
-  P --> P2[Systematic: every k-th]
-  P --> P3[Stratified: random within groups]
-  P --> P4[Cluster: whole groups]
-  P --> P5[Multistage]
-  N --> N1[Convenience]
-  N --> N2[Judgement]
-  N --> N3[Quota]
-  N --> N4[Snowball]
-```
 
 ## Worked example
 

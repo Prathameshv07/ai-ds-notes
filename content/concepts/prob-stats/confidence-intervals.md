@@ -26,6 +26,27 @@ A single number from a sample is almost never exactly right; a different sample 
 
 A confidence interval is a range of values, computed from a sample, that is expected to contain the population parameter with a stated confidence level such as 95%: estimate ± margin of error.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Building a confidence interval
+  accDescr: Start with a sample. Compute the point estimate and its standard error. Choose a confidence level to get the critical value, z or t. The margin of error is the critical value times the standard error. The interval is the estimate plus or minus the margin of error.
+  A[Sample] --> B[Point estimate: x̄ or p̂]
+  A --> C[Standard error: s / √n]
+  L[Confidence level] --> K[Critical value: z or t]
+  C --> M[Margin of error: critical value × SE]
+  K --> M
+  B --> I[Interval: estimate ± margin of error]
+  M --> I
+```
+
+## Analogy and real-life example
+
+Estimating with a single number is like trying to catch a fish with a spear: you will almost surely miss by a little. A confidence interval is a net. A wider net (higher confidence) catches the fish more often but tells you less precisely where it is. A bigger sample lets you use a smaller net with the same success rate.
+
+Real use: election surveys in India often report vote shares with a margin of error; A/B tests on e-commerce sites report "conversion rose by 1.2 points, 95% CI 0.4 to 2.0 points" before a change is rolled out.
+
 ## Explained
 
 ### Q1. What are point and interval estimates? ⭐
@@ -107,27 +128,6 @@ $$n = \left(\frac{z^* \sigma}{E}\right)^2$$
 ==The margin of error is the half-width of a confidence interval==: critical value × standard error.
 
 For a mean with σ known it is $z^* \sigma/\sqrt{n}$. ==It shrinks with a larger sample and grows with higher confidence.==
-
-## Analogy and real-life example
-
-Estimating with a single number is like trying to catch a fish with a spear: you will almost surely miss by a little. A confidence interval is a net. A wider net (higher confidence) catches the fish more often but tells you less precisely where it is. A bigger sample lets you use a smaller net with the same success rate.
-
-Real use: election surveys in India often report vote shares with a margin of error; A/B tests on e-commerce sites report "conversion rose by 1.2 points, 95% CI 0.4 to 2.0 points" before a change is rolled out.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Building a confidence interval
-  accDescr: Start with a sample. Compute the point estimate and its standard error. Choose a confidence level to get the critical value, z or t. The margin of error is the critical value times the standard error. The interval is the estimate plus or minus the margin of error.
-  A[Sample] --> B[Point estimate: x̄ or p̂]
-  A --> C[Standard error: s / √n]
-  L[Confidence level] --> K[Critical value: z or t]
-  C --> M[Margin of error: critical value × SE]
-  K --> M
-  B --> I[Interval: estimate ± margin of error]
-  M --> I
-```
 
 ## Worked example
 

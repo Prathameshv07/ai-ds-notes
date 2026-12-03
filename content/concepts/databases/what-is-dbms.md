@@ -27,6 +27,33 @@ Nobody made a mistake. The setup is the problem: the same fact lives in three pl
 
 A DBMS is software that keeps data in one shared, organised place and controls how it is defined, accessed, updated and protected.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: File processing versus the database approach
+  accDescr: In file processing, the admissions, exam and library programs each keep their own separate file. In the database approach, all three programs go through one DBMS to one shared database.
+  subgraph FP["File-processing approach"]
+    A1[Admissions program] --> F1[(admissions.xlsx)]
+    A2[Exam program] --> F2[(exam.xlsx)]
+    A3[Library program] --> F3[(library.xlsx)]
+  end
+  subgraph DA["Database approach"]
+    B1[Admissions] --> D[DBMS]
+    B2[Exam] --> D
+    B3[Library] --> D
+    D --> S[(One shared database)]
+  end
+```
+
+## Analogy and real-life example
+
+Picture a college with no library: every student keeps books on their own shelf at home. Copies multiply, nobody knows who has what, and two people may claim the same book.
+
+A library with a librarian is the DBMS. There is one catalogue (the structure), one collection (the database), rules on who may borrow what (security and integrity), a register that stops two people taking the same copy (concurrency control), and duplicate records in case one register is lost (backup).
+
+IRCTC Tatkal booking shows this at scale. Thousands of people try to book the last berth in the same second, and the DBMS makes sure exactly one booking succeeds.
+
 ## Explained
 
 ### Q1. What are data, a database and a DBMS? ⭐
@@ -79,33 +106,6 @@ Apps no longer need to know how data is laid out on disk; they simply ask the DB
 | Rules enforced in one place | Heavier than a simple file for a tiny, single-user task |
 | ==Safe multi-user access==, better security | |
 | ==Backup and recovery== | |
-
-## Analogy and real-life example
-
-Picture a college with no library: every student keeps books on their own shelf at home. Copies multiply, nobody knows who has what, and two people may claim the same book.
-
-A library with a librarian is the DBMS. There is one catalogue (the structure), one collection (the database), rules on who may borrow what (security and integrity), a register that stops two people taking the same copy (concurrency control), and duplicate records in case one register is lost (backup).
-
-IRCTC Tatkal booking shows this at scale. Thousands of people try to book the last berth in the same second, and the DBMS makes sure exactly one booking succeeds.
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: File processing versus the database approach
-  accDescr: In file processing, the admissions, exam and library programs each keep their own separate file. In the database approach, all three programs go through one DBMS to one shared database.
-  subgraph FP["File-processing approach"]
-    A1[Admissions program] --> F1[(admissions.xlsx)]
-    A2[Exam program] --> F2[(exam.xlsx)]
-    A3[Library program] --> F3[(library.xlsx)]
-  end
-  subgraph DA["Database approach"]
-    B1[Admissions] --> D[DBMS]
-    B2[Exam] --> D
-    B3[Library] --> D
-    D --> S[(One shared database)]
-  end
-```
 
 ## Worked example
 

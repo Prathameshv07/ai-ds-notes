@@ -27,6 +27,25 @@ The manager does not care about "the chance of a high-sales day" in general. She
 
 Conditional probability $P(A \mid B)$ is the probability that $A$ happens given that $B$ has already happened, found by restricting attention to the cases where $B$ is true.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: From a joint table to conditional probability and Bayes
+  accDescr: Start with all cases. Learning that B happened restricts attention to the B cases. Within them, the share where A also happened is P of A given B. Bayes' theorem reverses the direction, from P of B given A to P of A given B, using the prior P of A.
+  S[All cases] -->|we learn B happened| B[Only the B cases]
+  B --> C[Share of B cases where A also happened: P of A given B]
+  P[Prior P of A] --> Bay[Bayes theorem]
+  L[P of B given A] --> Bay
+  Bay --> Post[Posterior P of A given B]
+```
+
+## Analogy and real-life example
+
+A cricket captain wins the toss. The chance of winning the match was, say, 50%. "Given we won the toss and the pitch suits our spinners", it might be 65%. Commentators update win probabilities after every over: each one is a conditional probability given the match so far.
+
+Banks do the same with fraud. A ₹2 lakh transaction at 3 a.m. from a new city is far more likely to be fraud than an average transaction. The alert system computes $P(\text{fraud} \mid \text{these details})$.
+
 ## Explained
 
 ### Q1. What is conditional probability? ⭐
@@ -94,25 +113,6 @@ $$P(B) = P(B \mid A)\,P(A) + P(B \mid A')\,P(A')$$
 | ==Example== | One bill paid fully by UPI or fully by cash | Two separate coin tosses |
 
 ==Mutually exclusive events (with non-zero probabilities) are always dependent==: if one happens, the other's probability drops to 0.
-
-## Analogy and real-life example
-
-A cricket captain wins the toss. The chance of winning the match was, say, 50%. "Given we won the toss and the pitch suits our spinners", it might be 65%. Commentators update win probabilities after every over: each one is a conditional probability given the match so far.
-
-Banks do the same with fraud. A ₹2 lakh transaction at 3 a.m. from a new city is far more likely to be fraud than an average transaction. The alert system computes $P(\text{fraud} \mid \text{these details})$.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: From a joint table to conditional probability and Bayes
-  accDescr: Start with all cases. Learning that B happened restricts attention to the B cases. Within them, the share where A also happened is P of A given B. Bayes' theorem reverses the direction, from P of B given A to P of A given B, using the prior P of A.
-  S[All cases] -->|we learn B happened| B[Only the B cases]
-  B --> C[Share of B cases where A also happened: P of A given B]
-  P[Prior P of A] --> Bay[Bayes theorem]
-  L[P of B given A] --> Bay
-  Bay --> Post[Posterior P of A given B]
-```
 
 ## Worked example
 

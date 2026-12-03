@@ -26,6 +26,27 @@ The answer is that sample averages are themselves random, and they follow a pred
 
 The sampling distribution of a statistic is the distribution of its values across all possible samples of the same size; for the sample mean it is centred on μ with standard error $\sigma/\sqrt{n}$, and by the central limit theorem it is approximately normal for large samples.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: From population to the sampling distribution of the mean
+  accDescr: A population with mean mu and SD sigma, of any shape, gives many random samples of size n. Each sample has its own mean. Those means form a sampling distribution centred on mu with standard error sigma over root n, approximately normal when n is large.
+  P[Population: mean μ, SD σ, any shape] --> S1[Sample 1: mean x̄1]
+  P --> S2[Sample 2: mean x̄2]
+  P --> S3[Many more samples]
+  S1 --> D[Sampling distribution of x̄]
+  S2 --> D
+  S3 --> D
+  D --> R[Centre μ, SE σ / √n, about normal for large n]
+```
+
+## Analogy and real-life example
+
+Ask one person to guess the weight of a cow at a village fair, and the guess may be far off. Average the guesses of 500 visitors and the average lands remarkably close to the true weight: individual errors in both directions cancel out. The averages of many such crowds would form a narrow bell curve around the truth. That is the CLT and the shrinking standard error at work.
+
+Real use: an exit poll of a few thousand voters can estimate a party's vote share in a large state to within a few percentage points, because the SE of a proportion depends on the sample size, not the population size.
+
 ## Explained
 
 ### Q1. What is a sampling distribution? ⭐
@@ -95,27 +116,6 @@ Together: big samples give averages that are close to the truth, and we can say 
 - ==Standard error measures the spread of a statistic==, such as the sample mean, across repeated samples: $SE = \sigma/\sqrt{n}$.
 
 The SE shrinks as the sample grows; the SD does not.
-
-## Analogy and real-life example
-
-Ask one person to guess the weight of a cow at a village fair, and the guess may be far off. Average the guesses of 500 visitors and the average lands remarkably close to the true weight: individual errors in both directions cancel out. The averages of many such crowds would form a narrow bell curve around the truth. That is the CLT and the shrinking standard error at work.
-
-Real use: an exit poll of a few thousand voters can estimate a party's vote share in a large state to within a few percentage points, because the SE of a proportion depends on the sample size, not the population size.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: From population to the sampling distribution of the mean
-  accDescr: A population with mean mu and SD sigma, of any shape, gives many random samples of size n. Each sample has its own mean. Those means form a sampling distribution centred on mu with standard error sigma over root n, approximately normal when n is large.
-  P[Population: mean μ, SD σ, any shape] --> S1[Sample 1: mean x̄1]
-  P --> S2[Sample 2: mean x̄2]
-  P --> S3[Many more samples]
-  S1 --> D[Sampling distribution of x̄]
-  S2 --> D
-  S3 --> D
-  D --> R[Centre μ, SE σ / √n, about normal for large n]
-```
 
 ## Worked example
 

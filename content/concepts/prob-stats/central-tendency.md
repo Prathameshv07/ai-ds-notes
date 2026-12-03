@@ -30,6 +30,25 @@ The middle salary, ₹6 lakh, would have told the real story. Choosing the right
 
 A measure of central tendency is a single value that represents the centre, or typical value, of a dataset; the three main ones are the mean, the median and the mode.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Choosing a measure of central tendency
+  accDescr: If the data are categories without order, use the mode. If they are ordered categories, use the median. If they are numbers, check for skew or outliers: with skew or outliers use the median, otherwise use the mean.
+  A{What kind of data?} -->|Categories, no order| M[Mode]
+  A -->|Ordered categories| D[Median]
+  A -->|Numbers| B{Skewed or outliers?}
+  B -->|Yes| D
+  B -->|No| N[Mean]
+```
+
+## Analogy and real-life example
+
+A batter scores 0, 2, 1, 3 and 150 in five innings. The batting average (mean) is $156 / 5 = 31.2$. The median innings is 2.
+
+Which number describes a *typical* innings? The median: on most days this batter gets out cheaply. The mean says how many runs the batter adds over a season; the median says what to expect next time. Both are true; they answer different questions.
+
 ## Explained
 
 ### Q1. What is central tendency, and what makes a good average? ⭐
@@ -122,25 +141,6 @@ It needs only an order, so ==it also works for ordinal data==, such as ratings f
 3. ==Mode: the most frequent value.== 15 appears three times, so mode $= 15$.
 
 ==Interpretation:== the mean (15.78) is slightly above the median and mode (15) because the larger values 20 and 22 pull it up: a mild right skew.
-
-## Analogy and real-life example
-
-A batter scores 0, 2, 1, 3 and 150 in five innings. The batting average (mean) is $156 / 5 = 31.2$. The median innings is 2.
-
-Which number describes a *typical* innings? The median: on most days this batter gets out cheaply. The mean says how many runs the batter adds over a season; the median says what to expect next time. Both are true; they answer different questions.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Choosing a measure of central tendency
-  accDescr: If the data are categories without order, use the mode. If they are ordered categories, use the median. If they are numbers, check for skew or outliers: with skew or outliers use the median, otherwise use the mean.
-  A{What kind of data?} -->|Categories, no order| M[Mode]
-  A -->|Ordered categories| D[Median]
-  A -->|Numbers| B{Skewed or outliers?}
-  B -->|Yes| D
-  B -->|No| N[Mean]
-```
 
 ## Worked example
 

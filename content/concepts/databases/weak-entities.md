@@ -27,6 +27,32 @@ Some things in the real world simply cannot be identified on their own; they bor
 
 A weak entity cannot exist without its parent and borrows part of its primary key from it; the relationship that gives it this key is a strong (identifying) relationship.
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: Weak entity CLASS identified through COURSE
+  accDescr: A course has zero or many classes, and each class belongs to exactly one course through a solid, identifying line. The primary key of CLASS is the course code together with the section. A department offers courses through a dashed, non-identifying line.
+  DEPARTMENT ||..o{ COURSE : offers
+  COURSE ||--o{ CLS : "runs as"
+  DEPARTMENT {
+    string dept_code PK
+  }
+  COURSE {
+    string course_code PK
+    string dept_code FK
+  }
+  CLS["CLASS"] {
+    string course_code PK, FK
+    string section PK
+    string room
+  }
+```
+
+## Analogy and real-life example
+
+Flat numbers in a housing society. "Flat 302" means nothing on its own; every building has a 302. "Building B, Flat 302" is unique. The flat is a weak entity: it cannot exist without its building, and its full address borrows the building's name.
+
 ## Explained
 
 ### Q1. What is relationship strength? ⭐
@@ -65,32 +91,6 @@ In Elmasri and Navathe's terms, the weak entity's own part of the key (such as s
 - If an entity is existence-dependent but has **its own** primary key, it is not weak.
 - Example: a college gives every class a unique class code such as "C1042". The class still cannot exist without a course, but its key no longer includes the course code. The relationship becomes weak (non-identifying), and CLASS is no longer a weak entity.
 - So ==the **designer's choice of primary key** decides whether an entity is weak==.
-
-## Analogy and real-life example
-
-Flat numbers in a housing society. "Flat 302" means nothing on its own; every building has a 302. "Building B, Flat 302" is unique. The flat is a weak entity: it cannot exist without its building, and its full address borrows the building's name.
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: Weak entity CLASS identified through COURSE
-  accDescr: A course has zero or many classes, and each class belongs to exactly one course through a solid, identifying line. The primary key of CLASS is the course code together with the section. A department offers courses through a dashed, non-identifying line.
-  DEPARTMENT ||..o{ COURSE : offers
-  COURSE ||--o{ CLS : "runs as"
-  DEPARTMENT {
-    string dept_code PK
-  }
-  COURSE {
-    string course_code PK
-    string dept_code FK
-  }
-  CLS["CLASS"] {
-    string course_code PK, FK
-    string section PK
-    string room
-  }
-```
 
 ## Worked example
 

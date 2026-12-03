@@ -27,6 +27,28 @@ If the database doesn't know these limits, it will happily accept a class with n
 
 Connectivity names the relationship type (1:1, 1:M, M:N), cardinality gives the minimum and maximum number of linked instances, and participation says whether a link is optional or mandatory.
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: Professor teaches class, with cardinality and participation
+  accDescr: One professor teaches zero or many classes, so a professor's participation is optional. Each class is taught by exactly one professor, so a class's participation is mandatory.
+  PROFESSOR ||..o{ CLS : teaches
+  PROFESSOR {
+    string prof_id PK
+    string name
+  }
+  CLS["CLASS"] {
+    string class_code PK
+    string room
+    string prof_id FK
+  }
+```
+
+## Analogy and real-life example
+
+A cricket team sheet. Each team (one) has many players (connectivity 1:M). A playing eleven has exactly 11 players (cardinality 11,11). A player may be in the squad without playing today (optional participation in "plays in match"), but every player on the field must belong to a team (mandatory).
+
 ## Explained
 
 ### Q1. What is connectivity? ⭐ [2M]
@@ -77,28 +99,6 @@ A **circle** always means "zero is allowed", that is, optional.
 - Example: an EXAM_SEAT record exists only for a STUDENT who has registered for the exam.
 - An entity that can exist on its own is **existence-independent** (also called a strong or regular entity), such as STUDENT or COURSE.
 - Existence dependence is the first step towards **weak entities** (see [[weak-entities]]).
-
-## Analogy and real-life example
-
-A cricket team sheet. Each team (one) has many players (connectivity 1:M). A playing eleven has exactly 11 players (cardinality 11,11). A player may be in the squad without playing today (optional participation in "plays in match"), but every player on the field must belong to a team (mandatory).
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: Professor teaches class, with cardinality and participation
-  accDescr: One professor teaches zero or many classes, so a professor's participation is optional. Each class is taught by exactly one professor, so a class's participation is mandatory.
-  PROFESSOR ||..o{ CLS : teaches
-  PROFESSOR {
-    string prof_id PK
-    string name
-  }
-  CLS["CLASS"] {
-    string class_code PK
-    string room
-    string prof_id FK
-  }
-```
 
 ## Worked example
 

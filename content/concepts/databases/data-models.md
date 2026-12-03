@@ -26,6 +26,21 @@ Databases work the same way. If you start creating tables before you understand 
 
 A data model is a simple, usually graphical, picture of real-world data: what things exist, what we store about them, how they are related, and which rules they must follow.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: From real world to database through a data model
+  accDescr: Real-world processes are written as business rules. Business rules are turned into a data model of entities, attributes, relationships and constraints. The data model is then built as a database.
+  R[Real world<br/>how the college works] --> B[Business rules]
+  B --> M[Data model<br/>entities, attributes,<br/>relationships, constraints]
+  M --> D[(Database)]
+```
+
+## Analogy and real-life example
+
+A wedding caterer plans a menu before cooking. The guest list (entities), each guest's food preference (attributes), which guests sit at which table (relationships), and "no onion or garlic at table 4" (a constraint) all go on paper first. If the plan is wrong, two hundred plates are wrong.
+
 ## Explained
 
 ### Q1. What is a data model? ⭐ [2M]
@@ -91,21 +106,6 @@ Example: "A **department** *offers* many **courses**; each **course** is *offere
 - Entities: DEPARTMENT, COURSE
 - Relationship: offers
 - Type: 1:M (read both directions)
-
-## Analogy and real-life example
-
-A wedding caterer plans a menu before cooking. The guest list (entities), each guest's food preference (attributes), which guests sit at which table (relationships), and "no onion or garlic at table 4" (a constraint) all go on paper first. If the plan is wrong, two hundred plates are wrong.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: From real world to database through a data model
-  accDescr: Real-world processes are written as business rules. Business rules are turned into a data model of entities, attributes, relationships and constraints. The data model is then built as a database.
-  R[Real world<br/>how the college works] --> B[Business rules]
-  B --> M[Data model<br/>entities, attributes,<br/>relationships, constraints]
-  M --> D[(Database)]
-```
 
 ## Worked example
 

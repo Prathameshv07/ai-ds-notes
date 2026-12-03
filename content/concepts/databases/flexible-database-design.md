@@ -25,6 +25,31 @@ These are not rare bugs. They are standard design traps, and textbooks teach the
 
 Flexible database design handles four common cases correctly: placing the foreign key in 1:1 relationships, keeping history of time-variant data, avoiding fan traps, and removing redundant relationships.
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: Fixing a fan trap in a sports league
+  accDescr: The corrected design links a league to zero or many teams, and each team to zero or many players. Each player belongs to exactly one team, and each team to exactly one league, so a player's team and league are both known.
+  LEAGUE ||..o{ TEAM : has
+  TEAM ||..o{ PLAYER : has
+  LEAGUE {
+    string league_id PK
+  }
+  TEAM {
+    string team_id PK
+    string league_id FK
+  }
+  PLAYER {
+    string player_id PK
+    string team_id FK
+  }
+```
+
+## Analogy and real-life example
+
+A school's records register. Writing a new class teacher's name over the old one each year loses history (time-variant data). Listing students under "school" and teachers under "school", but never students under their class teacher, makes it impossible to say whose student is whose (a fan trap).
+
 ## Explained
 
 ### Q1. How do you implement a 1:1 relationship?
@@ -61,31 +86,6 @@ Flexible database design handles four common cases correctly: placing the foreig
 - The city's country is already known through its state, so ==the direct COUNTRY–CITY link is redundant==.
 - Danger: ==the two paths can **disagree**== (a city's state is in India, but its direct country link says Nepal).
 - Fix: remove the redundant relationship, unless it is needed for speed and its consistency is controlled.
-
-## Analogy and real-life example
-
-A school's records register. Writing a new class teacher's name over the old one each year loses history (time-variant data). Listing students under "school" and teachers under "school", but never students under their class teacher, makes it impossible to say whose student is whose (a fan trap).
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: Fixing a fan trap in a sports league
-  accDescr: The corrected design links a league to zero or many teams, and each team to zero or many players. Each player belongs to exactly one team, and each team to exactly one league, so a player's team and league are both known.
-  LEAGUE ||..o{ TEAM : has
-  TEAM ||..o{ PLAYER : has
-  LEAGUE {
-    string league_id PK
-  }
-  TEAM {
-    string team_id PK
-    string league_id FK
-  }
-  PLAYER {
-    string player_id PK
-    string team_id FK
-  }
-```
 
 ## Worked example
 

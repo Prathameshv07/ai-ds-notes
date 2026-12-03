@@ -28,6 +28,23 @@ Questions like "how many?" (buyers, defects, calls, returns, failed payments) ha
 
 A discrete probability distribution lists every possible value of a countable random variable together with its probability, and its expected value is the long-run average of that variable.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Choosing between binomial and Poisson
+  accDescr: For a count, ask whether there is a fixed number of trials with two outcomes and constant probability. If yes, use the binomial with mean n times p. If instead events occur at an average rate over an interval with no fixed number of trials, use the Poisson with mean lambda. If n is large and p small, the Poisson approximates the binomial.
+  A{Counting what?} -->|Successes in n fixed trials, constant p| B[Binomial: mean np, variance np times 1 − p]
+  A -->|Events in an interval at average rate λ| P[Poisson: mean and variance λ]
+  B -->|n large, p small| P
+```
+
+## Analogy and real-life example
+
+A binomial is a fixed number of coin tosses with a biased coin: 5 visitors, each a "toss" that comes up "buy" 64% of the time. A Poisson is like counting raindrops on a window pane in one minute: no fixed number of "tries", just a steady average rate.
+
+Real uses: banks model the number of loan defaults in a portfolio (binomial), call centres plan staffing from calls per hour (Poisson), and quality teams count defects per batch.
+
 ## Explained
 
 ### Q1. What is a random variable? [2M]
@@ -112,23 +129,6 @@ About 1 hour in 20 brings no orders at all.
 | ==Example== | Buyers among 5 visitors | Calls per hour |
 
 ==Poisson approximates binomial when n is large and p small==, with $\lambda = np$.
-
-## Analogy and real-life example
-
-A binomial is a fixed number of coin tosses with a biased coin: 5 visitors, each a "toss" that comes up "buy" 64% of the time. A Poisson is like counting raindrops on a window pane in one minute: no fixed number of "tries", just a steady average rate.
-
-Real uses: banks model the number of loan defaults in a portfolio (binomial), call centres plan staffing from calls per hour (Poisson), and quality teams count defects per batch.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Choosing between binomial and Poisson
-  accDescr: For a count, ask whether there is a fixed number of trials with two outcomes and constant probability. If yes, use the binomial with mean n times p. If instead events occur at an average rate over an interval with no fixed number of trials, use the Poisson with mean lambda. If n is large and p small, the Poisson approximates the binomial.
-  A{Counting what?} -->|Successes in n fixed trials, constant p| B[Binomial: mean np, variance np times 1 − p]
-  A -->|Events in an interval at average rate λ| P[Poisson: mean and variance λ]
-  B -->|n large, p small| P
-```
 
 ## Worked example
 

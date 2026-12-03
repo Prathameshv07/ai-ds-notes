@@ -30,6 +30,26 @@ Businesses think the same way. A delivery app promises "90% of orders within 35 
 
 Quartiles, deciles and percentiles are values that divide ordered data into 4, 10 and 100 equal parts, and the interquartile range (Q3 − Q1) measures the spread of the middle half of the data.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Five-number summary
+  accDescr: Ordered data run from the minimum to Q1, the median, Q3 and the maximum. Each of the four gaps holds 25 percent of the values. The interquartile range spans Q1 to Q3, the middle 50 percent.
+  A[Minimum] -- 25% --> B[Q1]
+  B -- 25% --> C[Median Q2]
+  C -- 25% --> D[Q3]
+  D -- 25% --> E[Maximum]
+```
+
+IQR = Q3 − Q1 covers the middle 50%.
+
+## Analogy and real-life example
+
+Line up 100 students by height. The student at position 25 is $Q_1$, the one at 50 is the median, the one at 75 is $Q_3$. The IQR is the height range of the middle 50 students.
+
+If the tallest student is replaced by a 7-foot basketball player, the range changes a lot, but the middle 50 students, and so the IQR, do not change at all. That is what "robust" means.
+
 ## Explained
 
 ### Q1. What are quartiles, deciles and percentiles? ⭐
@@ -102,26 +122,6 @@ The median (22) is closer to $Q_3$ than to $Q_1$, so the lower half is more spre
 - ==A percentile is a position among others==: the 85th percentile is the value below which 85% of the data lie.
 
 A 60% score can be the 99th percentile in a very tough exam.
-
-## Analogy and real-life example
-
-Line up 100 students by height. The student at position 25 is $Q_1$, the one at 50 is the median, the one at 75 is $Q_3$. The IQR is the height range of the middle 50 students.
-
-If the tallest student is replaced by a 7-foot basketball player, the range changes a lot, but the middle 50 students, and so the IQR, do not change at all. That is what "robust" means.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Five-number summary
-  accDescr: Ordered data run from the minimum to Q1, the median, Q3 and the maximum. Each of the four gaps holds 25 percent of the values. The interquartile range spans Q1 to Q3, the middle 50 percent.
-  A[Minimum] -- 25% --> B[Q1]
-  B -- 25% --> C[Median Q2]
-  C -- 25% --> D[Q3]
-  D -- 25% --> E[Maximum]
-```
-
-IQR = Q3 − Q1 covers the middle 50%.
 
 ## Worked example
 

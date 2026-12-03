@@ -30,6 +30,29 @@ Fifteen minutes of looking at the data first would have caught it. That first lo
 
 Exploratory data analysis (EDA) is the first, open-minded examination of a dataset, using summary numbers and simple charts, to understand its structure, check its quality and find patterns, relationships and outliers before any formal analysis or model.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: The steps of exploratory data analysis
+  accDescr: Start with a question and a dataset. Understand the structure, then check data quality. Quality problems go to data cleaning and come back. Then analyse one variable at a time, then relationships between variables, then examine outliers, and finally summarise findings as insights and questions for modelling or testing.
+  Q[Question + dataset] --> S[1. Understand structure]
+  S --> C[2. Check quality]
+  C -- problems found --> CL[Data cleaning]
+  CL --> C
+  C --> U[3. Univariate analysis]
+  U --> B[4. Bivariate analysis]
+  B --> O[5. Outliers: error or real?]
+  O --> F[6. Summarise findings]
+  F --> N[Modelling or hypothesis testing]
+```
+
+## Analogy and real-life example
+
+EDA is like a doctor's first examination. Before ordering an MRI (the model), the doctor checks temperature, pulse, weight and blood pressure, and asks what is wrong. Most problems are spotted here, and the basic checks decide which expensive test makes sense.
+
+A real example: a food-delivery company plans to predict delivery time. EDA shows that 3% of orders have a delivery time of 0 minutes (cancelled orders recorded as delivered), that times are much longer on rainy evenings, and that one city has twice the average. Each finding changes the model: remove the bad rows, add rainfall as a factor, treat that city separately.
+
 ## Explained
 
 ### Q1. What is EDA, and who introduced it? ⭐
@@ -115,29 +138,6 @@ Never delete an outlier automatically. First ask **why** it is there:
 - ==**It hides the spread:**== two stores with the same mean footfall can be steady or wildly variable.
 - ==**One extreme value pulls it:**== in the worked example below, one Diwali day of 920 visitors lifts the week's mean to 542, though the other six days average 479 and the median is 480.
 - So report the ==median, a measure of spread and a chart== along with the mean.
-
-## Analogy and real-life example
-
-EDA is like a doctor's first examination. Before ordering an MRI (the model), the doctor checks temperature, pulse, weight and blood pressure, and asks what is wrong. Most problems are spotted here, and the basic checks decide which expensive test makes sense.
-
-A real example: a food-delivery company plans to predict delivery time. EDA shows that 3% of orders have a delivery time of 0 minutes (cancelled orders recorded as delivered), that times are much longer on rainy evenings, and that one city has twice the average. Each finding changes the model: remove the bad rows, add rainfall as a factor, treat that city separately.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: The steps of exploratory data analysis
-  accDescr: Start with a question and a dataset. Understand the structure, then check data quality. Quality problems go to data cleaning and come back. Then analyse one variable at a time, then relationships between variables, then examine outliers, and finally summarise findings as insights and questions for modelling or testing.
-  Q[Question + dataset] --> S[1. Understand structure]
-  S --> C[2. Check quality]
-  C -- problems found --> CL[Data cleaning]
-  CL --> C
-  C --> U[3. Univariate analysis]
-  U --> B[4. Bivariate analysis]
-  B --> O[5. Outliers: error or real?]
-  O --> F[6. Summarise findings]
-  F --> N[Modelling or hypothesis testing]
-```
 
 ## Worked example
 

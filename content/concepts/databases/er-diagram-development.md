@@ -26,6 +26,24 @@ Good designers follow a fixed, repeatable process. They don't draw the perfect d
 
 An ER diagram is developed iteratively: write the narrative, extract business rules, find entities and relationships, draw, add attributes and keys, then review and revise.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: Iterative steps to develop an ER diagram
+  accDescr: Write the narrative, identify business rules, identify entities and relationships, draw the initial ERD, add attributes and primary keys, then review and revise. Review loops back to identifying entities and relationships until the users agree.
+  N[1. Narrative] --> B[2. Business rules]
+  B --> E[3. Entities and relationships]
+  E --> D[4. Initial ERD]
+  D --> A[5. Attributes and keys]
+  A --> R[6. Review and revise]
+  R -.repeat until users agree.-> E
+```
+
+## Analogy and real-life example
+
+An architect designing a house for a family follows the same loop: listen to the family (narrative), note their needs ("three bedrooms, parents on the ground floor": business rules), sketch a plan, add measurements (attributes), and show it to them. They say "the kitchen is too far from the dining room", and the architect redraws.
+
 ## Explained
 
 ### Q1. What are the steps to develop an ER diagram? ⭐
@@ -79,24 +97,6 @@ erDiagram
   DELIVERY_PARTNER ||..o{ ORDER : delivers
   ORDER ||--|{ ORDER_ITEM : contains
   MENU_ITEM ||--o{ ORDER_ITEM : "appears in"
-```
-
-## Analogy and real-life example
-
-An architect designing a house for a family follows the same loop: listen to the family (narrative), note their needs ("three bedrooms, parents on the ground floor": business rules), sketch a plan, add measurements (attributes), and show it to them. They say "the kitchen is too far from the dining room", and the architect redraws.
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: Iterative steps to develop an ER diagram
-  accDescr: Write the narrative, identify business rules, identify entities and relationships, draw the initial ERD, add attributes and primary keys, then review and revise. Review loops back to identifying entities and relationships until the users agree.
-  N[1. Narrative] --> B[2. Business rules]
-  B --> E[3. Entities and relationships]
-  E --> D[4. Initial ERD]
-  D --> A[5. Attributes and keys]
-  A --> R[6. Review and revise]
-  R -.repeat until users agree.-> E
 ```
 
 ## Worked example

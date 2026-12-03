@@ -33,6 +33,28 @@ Same mean. But you can plan your evening around Partner A, while Partner B's cus
 
 A measure of dispersion tells how spread out the values of a dataset are around its centre; the main ones are the range, variance, standard deviation and coefficient of variation.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Measures of dispersion
+  accDescr: Measures of dispersion split into absolute measures, in the data's units (range, quartile deviation, mean absolute deviation, variance and standard deviation), and relative measures without units (coefficient of variation).
+  A[Measures of dispersion] --> B[Absolute: data's units]
+  A --> C[Relative: no units]
+  B --> B1[Range]
+  B --> B2[Quartile deviation]
+  B --> B3[Mean absolute deviation]
+  B --> B4[Variance, squared units]
+  B4 --> B5[Standard deviation]
+  C --> C1[Coefficient of variation]
+```
+
+## Analogy and real-life example
+
+Two mutual funds both returned an average of 12% a year over ten years. Fund A's yearly returns stayed between 10% and 14%. Fund B swung from −8% to +35%.
+
+In finance, the **standard deviation of returns is called volatility**, and it is the standard measure of risk. An investor who needs the money next year should prefer Fund A, even at the same average return. Same mean, different spread, different decision.
+
 ## Explained
 
 ### Q1. What is dispersion, and what kinds of measures are there? ⭐
@@ -120,28 +142,6 @@ Example: a Supermarket's daily footfall has SD 450; an Express store's has SD 15
 4. ==Sample variance: sum of squares ÷ (n − 1)== $= 40/4 = 10$.
 5. ==Standard deviation: square root of the variance== $= \sqrt{10} = 3.16$.
 6. ==CV: SD ÷ mean × 100== $= 3.16/8 \times 100 = 39.5\%$.
-
-## Analogy and real-life example
-
-Two mutual funds both returned an average of 12% a year over ten years. Fund A's yearly returns stayed between 10% and 14%. Fund B swung from −8% to +35%.
-
-In finance, the **standard deviation of returns is called volatility**, and it is the standard measure of risk. An investor who needs the money next year should prefer Fund A, even at the same average return. Same mean, different spread, different decision.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Measures of dispersion
-  accDescr: Measures of dispersion split into absolute measures, in the data's units (range, quartile deviation, mean absolute deviation, variance and standard deviation), and relative measures without units (coefficient of variation).
-  A[Measures of dispersion] --> B[Absolute: data's units]
-  A --> C[Relative: no units]
-  B --> B1[Range]
-  B --> B2[Quartile deviation]
-  B --> B3[Mean absolute deviation]
-  B --> B4[Variance, squared units]
-  B4 --> B5[Standard deviation]
-  C --> C1[Coefficient of variation]
-```
 
 ## Worked example
 

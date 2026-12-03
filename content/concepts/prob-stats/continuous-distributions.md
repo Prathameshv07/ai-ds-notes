@@ -27,6 +27,23 @@ Time, money, weight and distance are not counts: a delivery can take 31.4 minute
 
 A continuous probability distribution describes a variable that can take any value in a range, and the probability of falling in an interval is the area under its density curve over that interval.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Probability as area under a density curve
+  accDescr: A continuous variable has a density curve with total area 1. The probability of an interval is the area over it, found as a difference of cumulative distribution values. The probability of a single exact value is zero.
+  A[Density curve, total area 1] --> B[Probability of interval a to b = area]
+  B --> C[Compute as F of b minus F of a]
+  A --> D[Single exact value: probability 0]
+```
+
+## Analogy and real-life example
+
+A discrete distribution is like a staircase of separate blocks, one block per value. A continuous distribution is like sand poured into a smooth heap: you cannot ask how much sand sits at one exact point, only how much lies between two marks.
+
+Real uses: telecom companies model call durations, maintenance teams model the time until a machine part fails (exponential), and simulation models of a supermarket's billing queue use exponential gaps between arrivals.
+
 ## Explained
 
 ### Q1. How does a continuous distribution give probabilities? ⭐
@@ -106,23 +123,6 @@ About 1 part in 5 lasts beyond 800 hours, and 1 in 3 fails within 200 hours, eve
 | ==Probability of one value== | Can be positive | Always 0 |
 | ==Probabilities found by== | Adding $P(x)$ values | Area under the curve |
 | ==Examples== | Binomial, Poisson | Uniform, exponential, normal |
-
-## Analogy and real-life example
-
-A discrete distribution is like a staircase of separate blocks, one block per value. A continuous distribution is like sand poured into a smooth heap: you cannot ask how much sand sits at one exact point, only how much lies between two marks.
-
-Real uses: telecom companies model call durations, maintenance teams model the time until a machine part fails (exponential), and simulation models of a supermarket's billing queue use exponential gaps between arrivals.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Probability as area under a density curve
-  accDescr: A continuous variable has a density curve with total area 1. The probability of an interval is the area over it, found as a difference of cumulative distribution values. The probability of a single exact value is zero.
-  A[Density curve, total area 1] --> B[Probability of interval a to b = area]
-  B --> C[Compute as F of b minus F of a]
-  A --> D[Single exact value: probability 0]
-```
 
 ## Worked example
 

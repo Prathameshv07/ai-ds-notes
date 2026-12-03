@@ -26,6 +26,34 @@ The first two link an entity **to itself**. The third links **three** entities a
 
 The degree of a relationship is the number of entity types in it: unary (one, also called recursive), binary (two) or ternary (three).
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: Recursive and ternary relationships
+  accDescr: An employee manages zero or many employees, and each employee has zero or one manager, which is a recursive one-to-many relationship. A prescription links one doctor, one patient and one drug, which is how a ternary relationship is usually implemented.
+  EMPLOYEE |o..o{ EMPLOYEE : manages
+  DOCTOR ||..o{ PRESCRIPTION : writes
+  PATIENT ||..o{ PRESCRIPTION : receives
+  DRUG ||..o{ PRESCRIPTION : "appears in"
+  EMPLOYEE {
+    string emp_id PK
+    string name
+    string manager_id FK
+  }
+  PRESCRIPTION {
+    string presc_id PK
+    string doctor_id FK
+    string patient_id FK
+    string drug_code FK
+    date presc_date
+  }
+```
+
+## Analogy and real-life example
+
+A family tree is a recursive relationship: PERSON *is parent of* PERSON. Everyone in it is the same kind of thing, yet each link has two roles, parent and child. A wedding photo with the bride, groom and priest is closer to a ternary relationship: the event needs all three at once.
+
 ## Explained
 
 ### Q1. What is relationship degree? ⭐
@@ -64,34 +92,6 @@ The degree of a relationship is the number of entity types in it: unary (one, al
 - Example: a DOCTOR writes a prescription of a DRUG for a PATIENT.
 - Why not three binary relationships? "Doctor treats patient", "patient takes drug" and "doctor prescribes drug" ==lose the fact of **which doctor** prescribed **which drug** to **which patient**==.
 - In practice, a ternary relationship is usually implemented as an associative entity, here PRESCRIPTION, linked to all three.
-
-## Analogy and real-life example
-
-A family tree is a recursive relationship: PERSON *is parent of* PERSON. Everyone in it is the same kind of thing, yet each link has two roles, parent and child. A wedding photo with the bride, groom and priest is closer to a ternary relationship: the event needs all three at once.
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: Recursive and ternary relationships
-  accDescr: An employee manages zero or many employees, and each employee has zero or one manager, which is a recursive one-to-many relationship. A prescription links one doctor, one patient and one drug, which is how a ternary relationship is usually implemented.
-  EMPLOYEE |o..o{ EMPLOYEE : manages
-  DOCTOR ||..o{ PRESCRIPTION : writes
-  PATIENT ||..o{ PRESCRIPTION : receives
-  DRUG ||..o{ PRESCRIPTION : "appears in"
-  EMPLOYEE {
-    string emp_id PK
-    string name
-    string manager_id FK
-  }
-  PRESCRIPTION {
-    string presc_id PK
-    string doctor_id FK
-    string patient_id FK
-    string drug_code FK
-    date presc_date
-  }
-```
 
 ## Worked example
 

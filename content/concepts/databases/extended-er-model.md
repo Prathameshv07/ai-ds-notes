@@ -27,6 +27,21 @@ The **extended ER model** solves this by letting one entity have specialised sub
 
 The extended ER model adds supertypes and subtypes (with inheritance and constraints) to the ER model, and entity clustering groups many entities into one virtual entity to simplify large diagrams.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: Specialization hierarchy for college staff
+  accDescr: STAFF is the supertype with staff ID, name and joining date. The discriminator staff type leads to two disjoint subtypes: TEACHER with subject and qualification, and DRIVER with licence number and route. Both inherit all STAFF attributes.
+  S[STAFF<br/>staff_id PK, name, joining_date, staff_type] --> X{staff_type<br/>discriminator<br/>disjoint}
+  X -- T --> T[TEACHER<br/>staff_id PK/FK, subject, qualification]
+  X -- D --> R[DRIVER<br/>staff_id PK/FK, licence_no, route]
+```
+
+## Analogy and real-life example
+
+Vehicle registration. Every VEHICLE has a registration number, owner and colour (supertype). A TRUCK also has load capacity and a goods permit; a BUS has seating capacity and a route permit (subtypes). The vehicle type written in the RC book is the discriminator. A vehicle is a truck or a bus, never both: disjoint.
+
 ## Explained
 
 ### Q1. What are supertypes and subtypes? ⭐
@@ -71,21 +86,6 @@ The extended ER model adds supertypes and subtypes (with inheritance and constra
 - It is drawn as one box (often dashed) to **hide detail** in a large diagram, for example "ADMISSIONS" standing for APPLICANT, APPLICATION, DOCUMENT and MERIT_LIST.
 - ==It is not a real entity: it never becomes a table==.
 - Rule: ==avoid showing **attributes**== on clusters, to keep the diagram clean and avoid confusion.
-
-## Analogy and real-life example
-
-Vehicle registration. Every VEHICLE has a registration number, owner and colour (supertype). A TRUCK also has load capacity and a goods permit; a BUS has seating capacity and a route permit (subtypes). The vehicle type written in the RC book is the discriminator. A vehicle is a truck or a bus, never both: disjoint.
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: Specialization hierarchy for college staff
-  accDescr: STAFF is the supertype with staff ID, name and joining date. The discriminator staff type leads to two disjoint subtypes: TEACHER with subject and qualification, and DRIVER with licence number and route. Both inherit all STAFF attributes.
-  S[STAFF<br/>staff_id PK, name, joining_date, staff_type] --> X{staff_type<br/>discriminator<br/>disjoint}
-  X -- T --> T[TEACHER<br/>staff_id PK/FK, subject, qualification]
-  X -- D --> R[DRIVER<br/>staff_id PK/FK, licence_no, route]
-```
 
 ## Worked example
 

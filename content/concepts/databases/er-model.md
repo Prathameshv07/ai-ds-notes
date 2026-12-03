@@ -27,6 +27,35 @@ That picture is an **ER diagram**. It is the most common design drawing in the d
 
 The ER model describes a database design as entities, their attributes and the relationships between them, drawn as an ER diagram (ERD).
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: ER diagram of departments, courses and students
+  accDescr: A department offers many courses; each course belongs to one department. A student enrols in many courses and a course has many students. Each entity box lists its attributes, with the identifier marked PK.
+  DEPARTMENT ||..o{ COURSE : offers
+  STUDENT }o..o{ COURSE : "enrols in"
+  DEPARTMENT {
+    string dept_code PK
+    string dept_name
+  }
+  COURSE {
+    string course_code PK
+    string title
+    int credits
+  }
+  STUDENT {
+    string roll_no PK
+    string first_name
+    string last_name
+    date dob
+  }
+```
+
+## Analogy and real-life example
+
+An ER diagram is like a seating plan for a wedding. The guests are entity instances, the tables are entity sets, each guest's details (name, side of the family, food choice) are attributes, and "sits with" or "is related to" are relationships. The plan is drawn and checked before anyone arrives.
+
 ## Explained
 
 ### Q1. What is the ER model? ⭐ [2M]
@@ -77,35 +106,6 @@ The set of allowed values of an attribute is its **domain**: marks from 0 to 100
 | How many | Numbers such as 1 and M | Symbols at line ends (bar, circle, "crow's foot") |
 
 Chen notation is common in textbooks and exams. Crow's foot is common in industry tools, and is used in these notes' diagrams.
-
-## Analogy and real-life example
-
-An ER diagram is like a seating plan for a wedding. The guests are entity instances, the tables are entity sets, each guest's details (name, side of the family, food choice) are attributes, and "sits with" or "is related to" are relationships. The plan is drawn and checked before anyone arrives.
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: ER diagram of departments, courses and students
-  accDescr: A department offers many courses; each course belongs to one department. A student enrols in many courses and a course has many students. Each entity box lists its attributes, with the identifier marked PK.
-  DEPARTMENT ||..o{ COURSE : offers
-  STUDENT }o..o{ COURSE : "enrols in"
-  DEPARTMENT {
-    string dept_code PK
-    string dept_name
-  }
-  COURSE {
-    string course_code PK
-    string title
-    int credits
-  }
-  STUDENT {
-    string roll_no PK
-    string first_name
-    string last_name
-    date dob
-  }
-```
 
 ## Worked example
 

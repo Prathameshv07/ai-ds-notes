@@ -30,6 +30,26 @@ Mean and SD describe the centre and spread. **Skewness** describes whether the d
 
 Skewness measures the lack of symmetry of a distribution (which side its long tail is on), and kurtosis measures how heavy its tails and how sharp its peak are compared with a normal distribution.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Reading the shape of a distribution
+  accDescr: Compare the mean and median. If the mean is greater than the median, the data are positively skewed. If they are about equal, the data are roughly symmetric. If the mean is smaller, the data are negatively skewed. Separately, kurtosis above 3 means heavy tails and below 3 means light tails.
+  A{Mean vs median?} -->|Mean > median| P[Positive skew: long right tail]
+  A -->|About equal| S[Roughly symmetric]
+  A -->|Mean < median| N[Negative skew: long left tail]
+  K{Kurtosis β2?} -->|> 3| L[Leptokurtic: heavy tails]
+  K -->|= 3| M[Mesokurtic: normal]
+  K -->|< 3| F[Platykurtic: light tails]
+```
+
+## Analogy and real-life example
+
+Think of a see-saw holding the data. The mean is the balance point. When a few heavy children (large values) sit far out on the right, the balance point moves right, away from where most children sit: that is positive skew.
+
+Real example: in most countries, including India, income is strongly right-skewed. Most earners cluster at modest incomes, and a small number earn enormous amounts. This is why the median income is the better "typical" figure.
+
 ## Explained
 
 ### Q1. What is skewness? ⭐
@@ -110,26 +130,6 @@ $$\beta_2 = \frac{m_4}{m_2^2}$$
 - ==Kurtosis measures the heaviness of the tails== compared with a normal distribution, whose $\beta_2$ is 3.
 
 A distribution can be symmetric (no skew) and still have heavy tails.
-
-## Analogy and real-life example
-
-Think of a see-saw holding the data. The mean is the balance point. When a few heavy children (large values) sit far out on the right, the balance point moves right, away from where most children sit: that is positive skew.
-
-Real example: in most countries, including India, income is strongly right-skewed. Most earners cluster at modest incomes, and a small number earn enormous amounts. This is why the median income is the better "typical" figure.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Reading the shape of a distribution
-  accDescr: Compare the mean and median. If the mean is greater than the median, the data are positively skewed. If they are about equal, the data are roughly symmetric. If the mean is smaller, the data are negatively skewed. Separately, kurtosis above 3 means heavy tails and below 3 means light tails.
-  A{Mean vs median?} -->|Mean > median| P[Positive skew: long right tail]
-  A -->|About equal| S[Roughly symmetric]
-  A -->|Mean < median| N[Negative skew: long left tail]
-  K{Kurtosis β2?} -->|> 3| L[Leptokurtic: heavy tails]
-  K -->|= 3| M[Mesokurtic: normal]
-  K -->|< 3| F[Platykurtic: light tails]
-```
 
 ## Worked example
 

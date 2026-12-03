@@ -30,6 +30,21 @@ Correlation is the most used, and most misused, number in business analytics. Kn
 
 The correlation coefficient r measures the strength and direction of the linear relationship between two numerical variables, on a scale from −1 to +1.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Why ad spend and revenue are correlated across Sahyadri Mart stores
+  accDescr: Store size raises both ad spend and revenue, so the two are strongly correlated across the chain, r about 0.61. Ad spend also has a smaller direct effect on revenue, visible as r about 0.27 within each store.
+  S[Store size: Supermarket or Express] -->|bigger budget| A[Ad spend]
+  S -->|more customers| R[Revenue]
+  A -->|smaller direct effect, r ≈ 0.27 within a store| R
+```
+
+## Analogy and real-life example
+
+Ice-cream sales and drowning cases both rise in summer. Banning ice-cream would not save swimmers: hot weather drives both. The same trap appears in business all the time: a city with more ATMs has more thefts, and stores with more staff have more complaints. Both pairs are mostly driven by size.
+
 ## Explained
 
 ### Q1. What is Karl Pearson's correlation coefficient? ⭐
@@ -116,21 +131,6 @@ Reading it:
 - ==**Outliers and groups:**== isolated points or separate clusters warn that r may mislead.
 
 It should always be drawn before calculating r ([[scatter-plot]]).
-
-## Analogy and real-life example
-
-Ice-cream sales and drowning cases both rise in summer. Banning ice-cream would not save swimmers: hot weather drives both. The same trap appears in business all the time: a city with more ATMs has more thefts, and stores with more staff have more complaints. Both pairs are mostly driven by size.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Why ad spend and revenue are correlated across Sahyadri Mart stores
-  accDescr: Store size raises both ad spend and revenue, so the two are strongly correlated across the chain, r about 0.61. Ad spend also has a smaller direct effect on revenue, visible as r about 0.27 within each store.
-  S[Store size: Supermarket or Express] -->|bigger budget| A[Ad spend]
-  S -->|more customers| R[Revenue]
-  A -->|smaller direct effect, r ≈ 0.27 within a store| R
-```
 
 ## Worked example
 

@@ -27,6 +27,26 @@ Every one of these is a question about **uncertainty**. Probability is the langu
 
 Probability is a number between 0 and 1 that measures how likely an event is to happen, where 0 means impossible and 1 means certain.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: From experiment to probability
+  accDescr: A random experiment has a sample space of all outcomes. An event is a set of outcomes. Its probability can be assigned in three ways: classical, empirical or subjective.
+  A[Random experiment] --> B[Sample space: all outcomes]
+  B --> C[Event: a set of outcomes]
+  C --> D[Probability between 0 and 1]
+  D --> E[Classical: equally likely outcomes]
+  D --> F[Empirical: past frequency]
+  D --> G[Subjective: judgement]
+```
+
+## Analogy and real-life example
+
+A weather forecast of "70% chance of rain" is an empirical probability: on past days with similar conditions, it rained on about 70 out of 100. It does not mean it will rain for 70% of the day, or over 70% of the city.
+
+Insurance companies live on the law of large numbers. They cannot predict which customer will claim, but across lakhs of policies the claim rate is very stable, so they can price premiums safely.
+
 ## Explained
 
 ### Q1. What are the basic terms? ⭐
@@ -92,26 +112,6 @@ Toss a fair coin 10 times and you may get 7 heads (70%). Toss it 10,000 times an
    $P(\text{neither}) = 1 - \frac{16}{52} = \frac{36}{52} = 0.692$.
 
 The queen of spades must be subtracted once, or it is counted twice.
-
-## Analogy and real-life example
-
-A weather forecast of "70% chance of rain" is an empirical probability: on past days with similar conditions, it rained on about 70 out of 100. It does not mean it will rain for 70% of the day, or over 70% of the city.
-
-Insurance companies live on the law of large numbers. They cannot predict which customer will claim, but across lakhs of policies the claim rate is very stable, so they can price premiums safely.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: From experiment to probability
-  accDescr: A random experiment has a sample space of all outcomes. An event is a set of outcomes. Its probability can be assigned in three ways: classical, empirical or subjective.
-  A[Random experiment] --> B[Sample space: all outcomes]
-  B --> C[Event: a set of outcomes]
-  C --> D[Probability between 0 and 1]
-  D --> E[Classical: equally likely outcomes]
-  D --> F[Empirical: past frequency]
-  D --> G[Subjective: judgement]
-```
 
 ## Worked example
 

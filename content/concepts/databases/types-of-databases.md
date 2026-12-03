@@ -26,6 +26,29 @@ Picking the wrong type is costly. A single-user tool collapses under a sale-day 
 
 Databases are classified by how many users they serve, where the data is kept, what the data is used for, and how structured the data is.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Four ways to classify databases
+  accDescr: Databases are classified by users (single-user or multiuser), by location (centralised, distributed or cloud), by usage (operational or analytical) and by structure (structured, semi-structured or unstructured).
+  T[Types of databases] --> U[By users]
+  T --> L[By location]
+  T --> P[By usage]
+  T --> S[By structure]
+  U --> U1[Single-user / Multiuser]
+  L --> L1[Centralised / Distributed / Cloud]
+  P --> P1[Operational / Analytical]
+  S --> S1[Structured / Semi-structured / Unstructured]
+```
+
+## Analogy and real-life example
+
+One UPI payment touches several types. When you pay, the bank's **operational, multiuser, distributed** database records it within seconds. Every night, the day's payments are copied into an **analytical** database. Next morning, analysts ask "Which merchants grew fastest this month?" there, not on the live system, so payments never slow down because of a report.
+
+> [!beyond] Beyond the syllabus
+> In data careers, the analytical side is where most of the work happens. Data analysts and data scientists rarely query the live operational database; they work on copies in a warehouse or a "data lake", built by data engineers using pipelines that move data every night or even every few minutes.
+
 ## Explained
 
 ### Q1. On what basis do we classify databases? [2M]
@@ -72,29 +95,6 @@ Every database has one answer to each question. Your college ERP is multiuser, c
 - ==**Unstructured data** has no predefined format==: photos, videos, PDFs, voice notes.
 
 Semi-structured and very large data sets are often kept in **NoSQL databases**, such as MongoDB, which do not force every record into the same columns (see [[nosql-databases]]).
-
-## Analogy and real-life example
-
-One UPI payment touches several types. When you pay, the bank's **operational, multiuser, distributed** database records it within seconds. Every night, the day's payments are copied into an **analytical** database. Next morning, analysts ask "Which merchants grew fastest this month?" there, not on the live system, so payments never slow down because of a report.
-
-> [!beyond] Beyond the syllabus
-> In data careers, the analytical side is where most of the work happens. Data analysts and data scientists rarely query the live operational database; they work on copies in a warehouse or a "data lake", built by data engineers using pipelines that move data every night or even every few minutes.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Four ways to classify databases
-  accDescr: Databases are classified by users (single-user or multiuser), by location (centralised, distributed or cloud), by usage (operational or analytical) and by structure (structured, semi-structured or unstructured).
-  T[Types of databases] --> U[By users]
-  T --> L[By location]
-  T --> P[By usage]
-  T --> S[By structure]
-  U --> U1[Single-user / Multiuser]
-  L --> L1[Centralised / Distributed / Cloud]
-  P --> P1[Operational / Analytical]
-  S --> S1[Structured / Semi-structured / Unstructured]
-```
 
 ## Worked example
 

@@ -26,6 +26,34 @@ Every business decision has this shape: choose today, find out tomorrow. Decisio
 
 Decision analysis is a structured way to choose among alternatives when the outcomes are uncertain, using a payoff table or decision tree and a criterion such as maximum expected monetary value.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Decision tree for the Diwali stock order
+  accDescr: A decision node offers three order sizes. Each leads to a chance node with high, medium or low demand at probabilities 0.3, 0.5 and 0.2. Rolling back gives expected monetary values of 88 thousand rupees for a large order, 90 for a medium order and 56 for a small order, so the medium order is chosen.
+  D[Order size?] --> L((Large: EMV 88))
+  D --> M((Medium: EMV 90))
+  D --> S((Small: EMV 56))
+  L -->|High 0.3| L1[200]
+  L -->|Medium 0.5| L2[80]
+  L -->|Low 0.2| L3[−60]
+  M -->|High 0.3| M1[120]
+  M -->|Medium 0.5| M2[100]
+  M -->|Low 0.2| M3[20]
+  S -->|High 0.3| S1[60]
+  S -->|Medium 0.5| S2[60]
+  S -->|Low 0.2| S3[40]
+```
+
+Payoffs in ₹ thousand of profit. Square = decision node, circle = chance node.
+
+## Analogy and real-life example
+
+Choosing whether to carry an umbrella is a decision under risk. Alternatives: carry or not. States: rain or no rain. Payoffs: getting wet is very bad, carrying a useless umbrella is mildly annoying. With a 30% forecast, the expected "cost" of getting wet often outweighs the nuisance of carrying, so you carry it. A forecast is valuable exactly because it changes such decisions; that value is what EVPI measures.
+
+Businesses use the same logic for stock orders, new-product launches, oil drilling, legal settlements and insurance.
+
 ## Explained
 
 ### Q1. What are the elements of a decision problem? [2M]
@@ -102,34 +130,6 @@ Monte Carlo simulation (Unit 4) extends this to many uncertain inputs at once.
 3. ==Maximin: best worst case.== Worst cases: A −10, B 10, so **plan B**.
 4. ==EV with perfect information: best payoff in each state.== $0.6(50) + 0.4(10) = 34$.
 5. ==EVPI: EV with perfect information − best EMV== $= 34 - 26 = 8$, that is ₹8,000.
-
-## Analogy and real-life example
-
-Choosing whether to carry an umbrella is a decision under risk. Alternatives: carry or not. States: rain or no rain. Payoffs: getting wet is very bad, carrying a useless umbrella is mildly annoying. With a 30% forecast, the expected "cost" of getting wet often outweighs the nuisance of carrying, so you carry it. A forecast is valuable exactly because it changes such decisions; that value is what EVPI measures.
-
-Businesses use the same logic for stock orders, new-product launches, oil drilling, legal settlements and insurance.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Decision tree for the Diwali stock order
-  accDescr: A decision node offers three order sizes. Each leads to a chance node with high, medium or low demand at probabilities 0.3, 0.5 and 0.2. Rolling back gives expected monetary values of 88 thousand rupees for a large order, 90 for a medium order and 56 for a small order, so the medium order is chosen.
-  D[Order size?] --> L((Large: EMV 88))
-  D --> M((Medium: EMV 90))
-  D --> S((Small: EMV 56))
-  L -->|High 0.3| L1[200]
-  L -->|Medium 0.5| L2[80]
-  L -->|Low 0.2| L3[−60]
-  M -->|High 0.3| M1[120]
-  M -->|Medium 0.5| M2[100]
-  M -->|Low 0.2| M3[20]
-  S -->|High 0.3| S1[60]
-  S -->|Medium 0.5| S2[60]
-  S -->|Low 0.2| S3[40]
-```
-
-Payoffs in ₹ thousand of profit. Square = decision node, circle = chance node.
 
 ## Worked example
 

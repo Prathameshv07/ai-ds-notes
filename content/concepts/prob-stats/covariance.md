@@ -30,6 +30,27 @@ Covariance is the first, simplest measure of how two variables move together.
 
 Covariance measures whether two numerical variables tend to move in the same direction (positive), in opposite directions (negative), or show no linear pattern (near zero).
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: Sign of covariance from the four quadrants
+  accDescr: Each data point's deviations from the two means are multiplied. Points above both means or below both means give positive products. Points high on one and low on the other give negative products. If positive products dominate, covariance is positive; if negative products dominate, it is negative; if they balance, it is near zero.
+  A[For each pair: multiply x − x̄ by y − ȳ] --> B[Above both means or below both: product +]
+  A --> C[High on one, low on the other: product −]
+  B --> D{Which products dominate the sum?}
+  C --> D
+  D -->|Positive| P[Cov > 0: move together]
+  D -->|Negative| N[Cov < 0: move opposite]
+  D -->|Balanced| Z[Cov ≈ 0: no linear pattern]
+```
+
+## Analogy and real-life example
+
+Two friends walk through a crowded market. If they keep stepping left together and right together, their movements have positive covariance. If one steps left whenever the other steps right (dodging each other), negative covariance. If each wanders independently, near zero.
+
+Business example: across a year of days at a Mumbai shop, rainfall and umbrella sales have positive covariance; rainfall and cold-drink sales have negative covariance.
+
 ## Explained
 
 ### Q1. What does covariance measure? ⭐
@@ -107,27 +128,6 @@ The fix is to ==divide by both SDs==, which removes the units. That gives the co
 4. ==Covariance: sum of products ÷ (n − 1)== $= 6/4 = 1.5$.
 
 ==Positive covariance:== $x$ and $y$ tend to rise together. The [[correlation]] note's Q6 measures how strongly.
-
-## Analogy and real-life example
-
-Two friends walk through a crowded market. If they keep stepping left together and right together, their movements have positive covariance. If one steps left whenever the other steps right (dodging each other), negative covariance. If each wanders independently, near zero.
-
-Business example: across a year of days at a Mumbai shop, rainfall and umbrella sales have positive covariance; rainfall and cold-drink sales have negative covariance.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: Sign of covariance from the four quadrants
-  accDescr: Each data point's deviations from the two means are multiplied. Points above both means or below both means give positive products. Points high on one and low on the other give negative products. If positive products dominate, covariance is positive; if negative products dominate, it is negative; if they balance, it is near zero.
-  A[For each pair: multiply x − x̄ by y − ȳ] --> B[Above both means or below both: product +]
-  A --> C[High on one, low on the other: product −]
-  B --> D{Which products dominate the sum?}
-  C --> D
-  D -->|Positive| P[Cov > 0: move together]
-  D -->|Negative| N[Cov < 0: move opposite]
-  D -->|Balanced| Z[Cov ≈ 0: no linear pattern]
-```
 
 ## Worked example
 

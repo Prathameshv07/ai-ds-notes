@@ -29,6 +29,31 @@ The data is not the problem. The problem is that nobody can *see* it quickly. Bu
 
 Business intelligence (BI) is the set of tools and processes that collect business data into one place and present it as reports, dashboards and charts, so that people can monitor performance and make decisions quickly.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: How a BI system works
+  accDescr: Source systems such as billing, ERP and Excel files feed an ETL step that extracts, cleans and loads data into a data warehouse. A BI tool analyses the warehouse data and presents it as dashboards and reports, which managers use to make decisions.
+  S1[Billing] --> E
+  S2[ERP / CRM] --> E
+  S3[Excel files] --> E
+  E[ETL: extract, clean, load] --> W[(Data warehouse)]
+  W --> T[BI tool: analyse]
+  T --> D[Dashboards]
+  T --> R[Reports]
+  D --> X((Decision))
+  R --> X
+```
+
+## Analogy and real-life example
+
+A BI system is like a car's dashboard and the car's service record.
+
+The **dashboard** in front of the driver shows only a few numbers (speed, fuel, engine warning), updated every second, so the driver can act immediately. The **service report** from the garage is long and detailed, read once every few months, and kept as a record. Nobody wants the full service report while driving, and nobody wants just a speedometer when buying a used car.
+
+A real example: food-delivery companies run live operational dashboards showing orders, delivery times and available riders in each area. When rain slows deliveries in one area, the operations team sees it on the dashboard within minutes and moves riders there. At month end, the finance team reads a detailed scheduled report of the same data.
+
 ## Explained
 
 ### Q1. What is business intelligence? ⭐
@@ -174,31 +199,6 @@ Examples: monthly revenue against target; average delivery time per order.
 ### Q13. What is drill-down? [2M]
 
 ==Drill-down is moving from summary data to more detailed data by clicking on a value==, for example from region → city → store → product. Moving back up to the summary is called roll-up.
-
-## Analogy and real-life example
-
-A BI system is like a car's dashboard and the car's service record.
-
-The **dashboard** in front of the driver shows only a few numbers (speed, fuel, engine warning), updated every second, so the driver can act immediately. The **service report** from the garage is long and detailed, read once every few months, and kept as a record. Nobody wants the full service report while driving, and nobody wants just a speedometer when buying a used car.
-
-A real example: food-delivery companies run live operational dashboards showing orders, delivery times and available riders in each area. When rain slows deliveries in one area, the operations team sees it on the dashboard within minutes and moves riders there. At month end, the finance team reads a detailed scheduled report of the same data.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: How a BI system works
-  accDescr: Source systems such as billing, ERP and Excel files feed an ETL step that extracts, cleans and loads data into a data warehouse. A BI tool analyses the warehouse data and presents it as dashboards and reports, which managers use to make decisions.
-  S1[Billing] --> E
-  S2[ERP / CRM] --> E
-  S3[Excel files] --> E
-  E[ETL: extract, clean, load] --> W[(Data warehouse)]
-  W --> T[BI tool: analyse]
-  T --> D[Dashboards]
-  T --> R[Reports]
-  D --> X((Decision))
-  R --> X
-```
 
 ## Worked example
 

@@ -27,6 +27,29 @@ The billing software already knows exactly what sold, where and when, for the la
 
 Business analytics is the use of data, statistical and quantitative methods, and computer tools to understand business performance and to make better, fact-based decisions.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Four types of business analytics
+  accDescr: Descriptive analytics asks what happened, diagnostic asks why, predictive asks what will happen, and prescriptive asks what we should do. Value and difficulty increase from left to right, and the chain ends in a decision.
+  D[Descriptive<br/>What happened?] --> G[Diagnostic<br/>Why did it happen?]
+  G --> P[Predictive<br/>What will happen?]
+  P --> R[Prescriptive<br/>What should we do?]
+  R --> X((Decision))
+```
+
+## Analogy and real-life example
+
+Business analytics works like a doctor treating a patient:
+
+- **Descriptive:** the thermometer says 102°F. *What is happening?*
+- **Diagnostic:** blood tests show a viral infection. *Why?*
+- **Predictive:** "the fever should go in three days." *What will happen?*
+- **Prescriptive:** "take this medicine twice a day and rest." *What should you do?*
+
+A real example is a food-delivery app at dinner time. It reports orders per area (descriptive), finds that rain caused a spike (diagnostic), forecasts orders for the next hour (predictive), and decides how many delivery partners to move to each area and what surge fee to show (prescriptive).
+
 ## Explained
 
 ### Q1. What is business analytics? ⭐
@@ -127,29 +150,6 @@ The boundaries overlap in practice; job titles vary between companies.
 | Looks at | The past | The future |
 | Example | Last month's sales by store | Next month's expected sales |
 | Methods | Totals, averages, charts | Regression, forecasting |
-
-## Analogy and real-life example
-
-Business analytics works like a doctor treating a patient:
-
-- **Descriptive:** the thermometer says 102°F. *What is happening?*
-- **Diagnostic:** blood tests show a viral infection. *Why?*
-- **Predictive:** "the fever should go in three days." *What will happen?*
-- **Prescriptive:** "take this medicine twice a day and rest." *What should you do?*
-
-A real example is a food-delivery app at dinner time. It reports orders per area (descriptive), finds that rain caused a spike (diagnostic), forecasts orders for the next hour (predictive), and decides how many delivery partners to move to each area and what surge fee to show (prescriptive).
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Four types of business analytics
-  accDescr: Descriptive analytics asks what happened, diagnostic asks why, predictive asks what will happen, and prescriptive asks what we should do. Value and difficulty increase from left to right, and the chain ends in a decision.
-  D[Descriptive<br/>What happened?] --> G[Diagnostic<br/>Why did it happen?]
-  G --> P[Predictive<br/>What will happen?]
-  P --> R[Prescriptive<br/>What should we do?]
-  R --> X((Decision))
-```
 
 ## Worked example
 

@@ -26,6 +26,34 @@ Many-to-many relationships are everywhere: orders and products, doctors and pati
 
 An associative (composite, bridge) entity turns an M:N relationship into two 1:M relationships, and stores the facts that belong to each pair.
 
+## Diagram
+
+```mermaid
+erDiagram
+  accTitle: Associative entity ENROL between STUDENT and COURSE
+  accDescr: A student has zero or many enrolments and a course has zero or many enrolments. Each enrolment belongs to exactly one student and exactly one course. ENROL's primary key is roll number plus course code, and it stores the grade.
+  STUDENT ||--o{ ENROL : has
+  COURSE ||--o{ ENROL : has
+  STUDENT {
+    string roll_no PK
+    string name
+  }
+  COURSE {
+    string course_code PK
+    string title
+  }
+  ENROL {
+    string roll_no PK, FK
+    string course_code PK, FK
+    string grade
+    date enrol_date
+  }
+```
+
+## Analogy and real-life example
+
+A wedding guest list for two families. Many guests come from each family, and some guests are related to both. The **invitation card** is the associative entity: one card links one guest to one event, and it records the pair's own facts, such as the number of people invited and whether they replied.
+
 ## Explained
 
 ### Q1. Why can't an M:N relationship be stored directly? [2M]
@@ -59,34 +87,6 @@ An associative (composite, bridge) entity turns an M:N relationship into two 1:M
 - ==**M:N recursive relationships**==: COURSE is a prerequisite for COURSE becomes PREREQUISITE (course code, needs course code).
 - ==**Ternary relationships**==: DOCTOR, PATIENT and DRUG become PRESCRIPTION (see [[relationship-degree]]).
 - ==**When the pair has its own facts**==: quantity in an order, marks in an exam, role in a film.
-
-## Analogy and real-life example
-
-A wedding guest list for two families. Many guests come from each family, and some guests are related to both. The **invitation card** is the associative entity: one card links one guest to one event, and it records the pair's own facts, such as the number of people invited and whether they replied.
-
-## Diagram
-
-```mermaid
-erDiagram
-  accTitle: Associative entity ENROL between STUDENT and COURSE
-  accDescr: A student has zero or many enrolments and a course has zero or many enrolments. Each enrolment belongs to exactly one student and exactly one course. ENROL's primary key is roll number plus course code, and it stores the grade.
-  STUDENT ||--o{ ENROL : has
-  COURSE ||--o{ ENROL : has
-  STUDENT {
-    string roll_no PK
-    string name
-  }
-  COURSE {
-    string course_code PK
-    string title
-  }
-  ENROL {
-    string roll_no PK, FK
-    string course_code PK, FK
-    string grade
-    date enrol_date
-  }
-```
 
 ## Worked example
 

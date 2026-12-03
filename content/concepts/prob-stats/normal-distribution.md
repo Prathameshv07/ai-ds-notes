@@ -27,6 +27,24 @@ Questions like this come up in quality control, exam score scaling, finance and 
 
 The normal distribution is a symmetric, bell-shaped continuous distribution completely described by its mean μ and standard deviation σ, written $X \sim N(\mu, \sigma^2)$.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: Steps to find a normal probability
+  accDescr: Start with a value x from a normal distribution with mean mu and SD sigma. Convert it to a z-score. Look up the area to the left of z in the standard normal table. Use the complement or a difference of two areas to get the probability you need.
+  A[Value x] -->|z is x minus μ, divided by σ| B[z-score]
+  B --> C[Area left of z: Φ of z]
+  C --> D[Right tail: 1 − Φ of z]
+  C --> E[Interval: Φ of b − Φ of a]
+```
+
+## Analogy and real-life example
+
+Think of a Galton board: balls dropped through rows of pins bounce left or right at random, and pile up in a bell shape at the bottom. Each ball's final position is the sum of many small random nudges, and sums of many small independent effects tend to be normal. That is why filling weights, which are pushed by many small machine variations, are close to normal.
+
+Real use: Six Sigma quality programmes aim for processes so tight that the nearest specification limit is 6 SDs from the mean, making defects extremely rare.
+
 ## Explained
 
 ### Q1. What are the properties of the normal curve? ⭐
@@ -95,24 +113,6 @@ But not everything is normal: incomes, sales and waiting times are usually right
 1. ==Convert to z-scores: z is (x − μ) ÷ σ.== For 65: $z = -1$; for 80: $z = 2$; for 78: $z = 1.6$.
 2. ==Between 65 and 80: Φ(2) − Φ(−1)== $= 0.9772 - (1 - 0.8413) = 0.9772 - 0.1587 = 0.8185$, about **81.9%**.
 3. ==Above 78: right tail, 1 − Φ(1.6)== $= 1 - 0.9452 = 0.0548$, about **5.5%**.
-
-## Analogy and real-life example
-
-Think of a Galton board: balls dropped through rows of pins bounce left or right at random, and pile up in a bell shape at the bottom. Each ball's final position is the sum of many small random nudges, and sums of many small independent effects tend to be normal. That is why filling weights, which are pushed by many small machine variations, are close to normal.
-
-Real use: Six Sigma quality programmes aim for processes so tight that the nearest specification limit is 6 SDs from the mean, making defects extremely rare.
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: Steps to find a normal probability
-  accDescr: Start with a value x from a normal distribution with mean mu and SD sigma. Convert it to a z-score. Look up the area to the left of z in the standard normal table. Use the complement or a difference of two areas to get the probability you need.
-  A[Value x] -->|z is x minus μ, divided by σ| B[z-score]
-  B --> C[Area left of z: Φ of z]
-  C --> D[Right tail: 1 − Φ of z]
-  C --> E[Interval: Φ of b − Φ of a]
-```
 
 ## Worked example
 

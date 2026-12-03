@@ -27,6 +27,25 @@ When something goes wrong (the app is slow, an order vanishes, data leaks), you 
 
 DBMS architecture describes the parts of a database system, the people who use and run it, and how a request travels from a user to the stored data and back.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: Internal structure of a DBMS
+  accDescr: Users and applications send requests to the query processor, which contains the DDL interpreter, DML compiler and query evaluation engine. It passes them to the storage manager, which contains the authorisation, transaction, file and buffer managers. The storage manager reads and writes the disk, which holds data files, the data dictionary and indices.
+  U[Users and applications] --> Q
+  subgraph DBMS
+    Q[Query processor<br/>DDL interpreter, DML compiler,<br/>query evaluation engine]
+    S[Storage manager<br/>authorisation, transaction,<br/>file and buffer managers]
+    Q --> S
+  end
+  S --> D[(Disk<br/>data files, data dictionary, indices)]
+```
+
+## Analogy and real-life example
+
+A restaurant kitchen. Customers (end users) never enter the kitchen; they tell the waiter (application server) what they want. The head chef (query processor) reads the order and plans how to cook it. The storekeeper (storage manager) fetches ingredients from the store room (disk) and keeps a register of what is where (data dictionary). The manager (DBA) decides who may enter the store room and checks stock every night (backup).
+
 ## Explained
 
 ### Q1. What are the components of a database system? ⭐
@@ -84,25 +103,6 @@ The DBMS has two main parts above the stored data. The first is the query proces
 
 - ==**Two-tier architecture:** the application on the user's computer talks directly to the database server==. Simple, but every computer holds the database connection details, which is risky for large systems.
 - **Three-tier architecture:** ==In a three-tier architecture, the client talks to an application server, which talks to the database.== Almost every web and mobile app today is three-tier.
-
-## Analogy and real-life example
-
-A restaurant kitchen. Customers (end users) never enter the kitchen; they tell the waiter (application server) what they want. The head chef (query processor) reads the order and plans how to cook it. The storekeeper (storage manager) fetches ingredients from the store room (disk) and keeps a register of what is where (data dictionary). The manager (DBA) decides who may enter the store room and checks stock every night (backup).
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: Internal structure of a DBMS
-  accDescr: Users and applications send requests to the query processor, which contains the DDL interpreter, DML compiler and query evaluation engine. It passes them to the storage manager, which contains the authorisation, transaction, file and buffer managers. The storage manager reads and writes the disk, which holds data files, the data dictionary and indices.
-  U[Users and applications] --> Q
-  subgraph DBMS
-    Q[Query processor<br/>DDL interpreter, DML compiler,<br/>query evaluation engine]
-    S[Storage manager<br/>authorisation, transaction,<br/>file and buffer managers]
-    Q --> S
-  end
-  S --> D[(Disk<br/>data files, data dictionary, indices)]
-```
 
 ## Worked example
 

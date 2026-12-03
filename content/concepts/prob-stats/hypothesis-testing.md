@@ -26,6 +26,26 @@ Every business that experiments faces this question: **is the difference real, o
 
 Hypothesis testing is a procedure that uses sample data to decide whether there is enough evidence to reject a claim about a population, the null hypothesis, at a chosen risk of error.
 
+## Diagram
+
+```mermaid
+flowchart TD
+  accTitle: The hypothesis-testing procedure
+  accDescr: State the null and alternative hypotheses, choose alpha, compute the test statistic and its p-value. If the p-value is at most alpha, reject the null hypothesis; this risks a Type I error. Otherwise fail to reject it; this risks a Type II error.
+  A[State H0 and H1] --> B[Choose α, usually 0.05]
+  B --> C[Compute test statistic from the sample]
+  C --> D[Find the p-value]
+  D --> E{p-value ≤ α?}
+  E -->|Yes| R[Reject H0: risk of Type I error]
+  E -->|No| F[Fail to reject H0: risk of Type II error]
+```
+
+## Analogy and real-life example
+
+A court trial is a hypothesis test. $H_0$: the accused is innocent. The evidence must be strong ("beyond reasonable doubt", a small α) to reject it. Convicting an innocent person is a **Type I error**; letting a guilty person go is a **Type II error**. A stricter standard of proof means fewer wrongful convictions but more guilty people walking free. A verdict of "not guilty" does not prove innocence, just as failing to reject $H_0$ does not prove it.
+
+In business: an A/B test on a website checks $H_0$: "the new button does not change conversion". A Type I error launches a useless change; a Type II error discards a good one.
+
 ## Explained
 
 ### Q1. What are the null and alternative hypotheses? ⭐
@@ -107,26 +127,6 @@ With a huge sample, a 0.1% rise in sales can be "significant" but worthless. Rep
 - ==One-tailed: $H_1$ uses > or <==; the whole rejection region is in one tail (1.645 at α = 0.05).
 
 The direction must be chosen before seeing the data.
-
-## Analogy and real-life example
-
-A court trial is a hypothesis test. $H_0$: the accused is innocent. The evidence must be strong ("beyond reasonable doubt", a small α) to reject it. Convicting an innocent person is a **Type I error**; letting a guilty person go is a **Type II error**. A stricter standard of proof means fewer wrongful convictions but more guilty people walking free. A verdict of "not guilty" does not prove innocence, just as failing to reject $H_0$ does not prove it.
-
-In business: an A/B test on a website checks $H_0$: "the new button does not change conversion". A Type I error launches a useless change; a Type II error discards a good one.
-
-## Diagram
-
-```mermaid
-flowchart TD
-  accTitle: The hypothesis-testing procedure
-  accDescr: State the null and alternative hypotheses, choose alpha, compute the test statistic and its p-value. If the p-value is at most alpha, reject the null hypothesis; this risks a Type I error. Otherwise fail to reject it; this risks a Type II error.
-  A[State H0 and H1] --> B[Choose α, usually 0.05]
-  B --> C[Compute test statistic from the sample]
-  C --> D[Find the p-value]
-  D --> E{p-value ≤ α?}
-  E -->|Yes| R[Reject H0: risk of Type I error]
-  E -->|No| F[Fail to reject H0: risk of Type II error]
-```
 
 ## Worked example
 

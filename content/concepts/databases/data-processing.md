@@ -25,6 +25,21 @@ That chain of steps is **data processing**. Every database exists to serve it, a
 
 Data processing is the series of steps (collect, prepare, input, process, output, store) that turns raw data into useful information.
 
+## Diagram
+
+```mermaid
+flowchart LR
+  accTitle: The data processing cycle
+  accDescr: Six stages in a loop. Collection leads to preparation, then input, processing, output and storage. Storage feeds back into collection for the next cycle.
+  A[Collection] --> B[Preparation] --> C[Input]
+  C --> D[Processing] --> E[Output] --> F[Storage]
+  F -.-> A
+```
+
+## Analogy and real-life example
+
+A dhaba kitchen follows the same cycle. Vegetables arrive from the market (collection), get washed and chopped (preparation), go into the pot (input), are cooked (processing), and are served on a plate (output). Leftover gravy goes into the fridge for tomorrow (storage). The chef cooks dal in one large batch every morning (batch processing) but makes each roti fresh when you order it (online processing).
+
 ## Explained
 
 ### Q1. What is data processing? ⭐ [2M]
@@ -77,21 +92,6 @@ Data processing is not a one-off task. Its output (stored results) often becomes
 | ==Rules and security inside each program== | ==Rules and security enforced by the DBMS== |
 
 The full list of file-system problems is in [[what-is-dbms]].
-
-## Analogy and real-life example
-
-A dhaba kitchen follows the same cycle. Vegetables arrive from the market (collection), get washed and chopped (preparation), go into the pot (input), are cooked (processing), and are served on a plate (output). Leftover gravy goes into the fridge for tomorrow (storage). The chef cooks dal in one large batch every morning (batch processing) but makes each roti fresh when you order it (online processing).
-
-## Diagram
-
-```mermaid
-flowchart LR
-  accTitle: The data processing cycle
-  accDescr: Six stages in a loop. Collection leads to preparation, then input, processing, output and storage. Storage feeds back into collection for the next cycle.
-  A[Collection] --> B[Preparation] --> C[Input]
-  C --> D[Processing] --> E[Output] --> F[Storage]
-  F -.-> A
-```
 
 ## Worked example
 

@@ -27,6 +27,22 @@ A **key** is how a database tells instances apart with certainty. Choosing the r
 
 A key is one or more attributes that uniquely identify each row; the primary key is the one chosen for this, and entity integrity requires it to be unique and never empty.
 
+## Diagram
+
+```mermaid
+flowchart TB
+  accTitle: How the types of keys nest inside each other
+  accDescr: Superkeys are any attribute sets that identify rows. Candidate keys are the minimal superkeys. One candidate key is chosen as the primary key; the rest become alternate keys. A foreign key in another table refers to the primary key.
+  S[Superkeys<br/>any unique attribute set] --> C[Candidate keys<br/>minimal superkeys]
+  C --> P[Primary key<br/>the one chosen]
+  C --> A[Alternate keys<br/>candidates not chosen]
+  P -.referred to by.- F[Foreign key<br/>in another table]
+```
+
+## Analogy and real-life example
+
+Train travel. Your name and age are on the ticket, but the railway identifies the booking by its **PNR number**. The PNR is a key: unique, never empty, and meaningless on its own. Two passengers called "Rahul Sharma" on the same train cause no confusion, because their PNRs differ.
+
 ## Explained
 
 ### Q1. What is a key? [2M]
@@ -74,22 +90,6 @@ Coronel, Morris and Rob give six guidelines:
 4. ==**Preferably single-attribute**==: simpler foreign keys.
 5. ==**Preferably numeric**==: easy to generate and fast to compare.
 6. ==**Security-compliant**==: never sensitive data such as a PAN, Aadhaar or phone number.
-
-## Analogy and real-life example
-
-Train travel. Your name and age are on the ticket, but the railway identifies the booking by its **PNR number**. The PNR is a key: unique, never empty, and meaningless on its own. Two passengers called "Rahul Sharma" on the same train cause no confusion, because their PNRs differ.
-
-## Diagram
-
-```mermaid
-flowchart TB
-  accTitle: How the types of keys nest inside each other
-  accDescr: Superkeys are any attribute sets that identify rows. Candidate keys are the minimal superkeys. One candidate key is chosen as the primary key; the rest become alternate keys. A foreign key in another table refers to the primary key.
-  S[Superkeys<br/>any unique attribute set] --> C[Candidate keys<br/>minimal superkeys]
-  C --> P[Primary key<br/>the one chosen]
-  C --> A[Alternate keys<br/>candidates not chosen]
-  P -.referred to by.- F[Foreign key<br/>in another table]
-```
 
 ## Worked example
 
