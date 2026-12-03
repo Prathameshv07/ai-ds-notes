@@ -425,8 +425,10 @@ export function build(opts = {}) {
       for (let k = 1; k < present.length; k++) {
         const prev = present.slice(0, k).reduce((a, b) => (b.i > a.i ? b : a));
         if (present[k].i < prev.i) {
-          const after = present.slice(0, k).filter((x) => x.i < present[k].i).at(-1);
-          warn(f, `line ${present[k].s.line}: "## ${present[k].s.name}" is out of order; it comes before "## ${prev.s.name}" (plan Section 8${fm.type === 'practical' ? '.2' : '.1'})`,
+          // where it belongs: just after the nearest section that comes before it in the plan's order
+          const after = present.filter((x) => x.i < present[k].i).sort((a, b) => b.i - a.i)[0];
+          const ref = fm.type === 'practical' ? 'Section 8.2' : C.name === 'class-notes' ? 'Section 18' : 'Section 8.1';
+          warn(f, `line ${present[k].s.line}: "## ${present[k].s.name}" is out of order; it comes before "## ${prev.s.name}" (plan ${ref})`,
             `move the whole section ${after ? `to just after "## ${after.s.name}"` : 'to the top'}; order: ${C.SECTION_ORDER[fm.type].join(' → ')}`);
         }
       }

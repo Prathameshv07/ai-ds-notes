@@ -698,3 +698,25 @@ test('author tools: manifest headings carry their file line; site carries the re
   assert.ok(n.headings.length > 3);
   for (const h of n.headings) assert.ok(src[h.line - 1].startsWith('#'.repeat(h.level) + ' '), `line ${h.line}: ${src[h.line - 1]}`);
 });
+
+test('theory order (plan v4.0, decision 53): out-of-order sections warn; reorder script moves whole sections only', async () => {
+  const { reorder } = await import('../scripts/reorder-sections.mjs');
+  const note = '---\nid: t\ntitle: T\ntype: theory\n---\nIntro line.\n\n## Why should you care?\nWhy.\n\n## In one line\nOne.\n\n## Explained\n### Q1. A?\nA.\n\n```md\n## Not a heading\n```\n\n## Extra section\nKept with Explained.\n\n## Analogy and real-life example\nLike a library.\n\n## Diagram\nDiagram text.\n\n## Sources\n- S';
+  const r = reorder(note);
+  assert.ok(r.changed);
+  const order = [...r.out.matchAll(/^## (.*)$/gm)].map((m) => m[1]);
+  assert.deepEqual(order, ['Why should you care?', 'In one line', 'Diagram', 'Analogy and real-life example', 'Explained', 'Not a heading', 'Extra section', 'Sources']);
+  const lines = (t) => t.split('\n').filter((l) => l.trim()).sort();
+  assert.deepEqual(lines(r.out), lines(note), 'same lines, only moved');
+  assert.ok(r.out.startsWith('---\nid: t\ntitle: T\ntype: theory\n---\nIntro line.\n\n## Why should you care?'), 'front matter and preamble untouched');
+  assert.ok(r.out.endsWith('## Sources\n- S'), 'file ending kept');
+  assert.equal(reorder(r.out).changed, false, 'running again changes nothing');
+  assert.equal(reorder(note.replace('type: theory', 'type: practical')), null, 'only theory notes');
+  // build warning names the target position
+  const root = validTree();
+  fs.writeFileSync(path.join(root, 'content/concepts/databases/aa.md'), fs.readFileSync(path.join(root, 'content/concepts/databases/aa.md'), 'utf8').replace(/(## Diagram[\s\S]*?)(?=\n## )/, '').replace('## Self-check', '## Diagram\n\n```mermaid\nflowchart LR\n  accTitle: x\n  accDescr: y\n  A-->B\n```\n\n## Self-check'));
+  const w = build({ root }).problems.filter((p) => p.msg.includes('out of order'));
+  assert.equal(w.length, 1);
+  assert.match(w[0].msg, /"## Diagram" is out of order; it comes before "## Key facts and formulas" \(plan Section 8\.1\)/);
+  assert.match(w[0].fix, /to just after "## In one line"/);
+});

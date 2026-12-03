@@ -75,9 +75,13 @@ export const PENDING_SECTIONS = {
 // Section order per note type (plan v4.0). Sections not listed here (e.g. Flashcards) are not checked.
 // A section out of order is a warning, naming where it belongs.
 export const SECTION_ORDER = {
+  // plan 8.1 (v4.0, decision 53): Diagram and Analogy come before Explained
+  theory: ['Why should you care?', 'In one line', 'Diagram', 'Analogy and real-life example', 'Explained', 'Worked example',
+    'Try it', 'Key facts and formulas', 'Common mistakes', 'Think deeper', 'Self-check', 'Flashcards', 'Sources'],
   practical: ['Aim', 'Before the lab', 'Diagram', 'Steps', 'Verify it worked', 'Output', 'Common errors and fixes',
     'Journal', 'Full configuration', 'Why it works', 'Try it', 'Viva questions', 'Sources'],
 };
+const BASE_PRACTICAL_ORDER = SECTION_ORDER.practical;
 // Old practical sections replaced in v4.0 (decision 51), with where their content goes now.
 export const RETIRED_SECTIONS = {
   practical: {
@@ -199,6 +203,11 @@ export const PROFILES = {
       // Section 8.2 in full: every class-notes practical has the three guided sections, so they are errors here
       practical: ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes', 'Viva questions', 'Sources'],
       intro: ['Why this subject matters', 'A short story', 'Where it is used today', 'What you will be able to do', 'Careers that use it', 'Map of the subject', 'Sources'],
+    },
+    // Section 18 theory order (v4.0, decision 53); practicals as in 8.2
+    SECTION_ORDER: {
+      theory: ['Why should you care?', 'In one line', 'Diagram', 'Analogy and real-life example', 'Explained', 'Key points', 'Common mistakes', 'Sources'],
+      practical: BASE_PRACTICAL_ORDER,
     },
     // still missing from every class-notes practical (plan v4.0): warnings for now
     PENDING_SECTIONS: { practical: ['Verify it worked', 'Journal', 'Why it works'] },

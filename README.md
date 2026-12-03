@@ -151,6 +151,24 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Section order and the reorder script (plan v4.0, decision 53)
+
+The build warns when a note's `##` sections are out of the plan's order (`SECTION_ORDER` in
+`scripts/config.mjs`: theory per 8.1 or Section 18, practicals per 8.2), naming where the section belongs.
+
+`scripts/reorder-sections.mjs` moves whole sections of **theory** notes into that order without changing
+any wording (one-off, run by the engine chat only after the owner approves):
+
+```
+node scripts/reorder-sections.mjs                                   # dry run, ai-ds-notes
+node scripts/reorder-sections.mjs --profile=class-notes --root=../class-notes --verbose
+node scripts/reorder-sections.mjs ... --write                       # change the files
+```
+
+Each section moves as a block, keeping its own blank lines; a section the order doesn't name stays
+attached to the one before it. Before writing it checks that every line is still there and every section's
+text is unchanged, and stops without writing if not. `git diff --color-moved` then shows moves only.
+
 ## Author tools, Step A (plan 12, decision 54)
 
 On every note, for the owner only: **Edit on GitHub**, **Copy file path**, **History** (GitHub's version
