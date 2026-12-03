@@ -664,7 +664,7 @@ test('⭐ important questions: kept out of heading text, flagged, and checked (p
   assert.ok(!w.some((x) => x.includes('"What is aa?" is starred')), 'starred with highlights is fine');
   assert.ok(w.some((x) => x.includes('not at the end')), 'misplaced star warns');
   const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
-  const hs = m.notes.aa.headings.filter((h) => h.starred);
+  const hs = m.notes.aa.headings.filter((h) => h.starred).map(({ line, ...h }) => h);
   assert.deepEqual(hs, [{ level: 3, text: 'What is aa?', starred: true }, { level: 3, text: 'Why aa?', starred: true }]);
 });
 
@@ -678,7 +678,7 @@ test('[2M] marks tag: either order with ⭐, kept out of the heading, other mark
   assert.ok(w.some((x) => x.includes('"### List cc. [5M]" ends with [5M]')) && r.problems.some((p) => p.fix === 'remove it: 5 marks is the default'));
   assert.ok(w.some((x) => x.includes('[2M] that is not at the end')));
   assert.ok(!w.some((x) => x.includes('not at the end, so it is not read as "important"')), 'the ⭐ before [2M] counts as trailing');
-  const hs = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8')).notes.aa.headings.filter((h) => h.marks || h.starred);
+  const hs = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8')).notes.aa.headings.filter((h) => h.marks || h.starred).map(({ line, ...h }) => h);
   assert.deepEqual(hs, [
     { level: 3, text: 'Define aa.', marks: 2 },
     { level: 3, text: 'Explain aa.', starred: true, marks: 2 },
