@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Author tools, Step B (plan 12, decision 54). This page holds the GitHub token, so it follows the
+     teacher-desk safeguards (TEACHER_DESK_PLAN.md Section 3): no outside scripts or fonts, a strict
+     Content-Security-Policy, no inline scripts, no analytics. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Author admin · Sutra</title>
+<link rel="stylesheet" href="assets/notes.css">
+</head>
+<body data-page="admin" class="admin-page">
+<header class="site-header">
+  <a class="brand-link" href="index.html"><div class="brand" id="brand">Sutra</div></a>
+  <div class="header-actions">
+    <span class="admin-state" id="adminState" aria-live="polite"></span>
+    <button type="button" class="btn" id="lockBtn" hidden>Lock</button>
+  </div>
+</header>
+<main id="app" class="admin-main"><p class="loading">Loading…</p></main>
+<script src="assets/icons.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

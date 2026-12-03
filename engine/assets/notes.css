@@ -635,3 +635,40 @@ html.overlay-open, html.overlay-open body{ overflow:hidden; }
 .sec-edit:hover, .sec-edit:focus-visible{ opacity:1; color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
 @media print{ .author-bar, .sec-edit{ display:none !important; } }
 .present .sec-edit, .notebook-page .sec-edit{ display:none !important; }
+
+/* Author tools, Step B: admin page (plan 12) */
+.admin-chip:empty{ display:none; }
+.admin-chip{ display:inline-flex; align-items:center; gap:.25rem; font-size:.78rem; color:var(--muted); }
+.admin-chip.is-unlocked{ color:#1f7a45; }
+.admin-page .site-header .admin-state{ display:inline-flex; align-items:center; gap:.3rem; font-size:.88rem; color:var(--muted); margin-right:.5rem; }
+.admin-main{ max-width:1180px; margin:0 auto; padding:1.2rem 1rem 3rem; }
+.admin-card{ max-width:640px; margin:1.5rem auto; padding:1.2rem 1.4rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+.admin-card.admin-narrow{ max-width:440px; }
+.admin-card h1, .admin-top h1{ display:flex; align-items:center; gap:.5rem; font-size:1.3rem; margin:0 0 .8rem; }
+.admin-form{ display:grid; gap:.7rem; margin-top:1rem; }
+.admin-form label{ display:grid; gap:.25rem; font-size:.9rem; color:var(--muted); }
+.admin-form input, .admin-filters select, .admin-filters input{ font:inherit; padding:.45rem .6rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+.admin-form .btn{ justify-self:start; }
+.admin-msg{ min-height:1.3em; margin:0; color:#b4232c; font-size:.9rem; }
+.admin-small{ font-size:.84rem; color:var(--muted); }
+.admin-help{ margin:.6rem 0; font-size:.9rem; }
+.admin-help ol{ padding-left:1.2rem; }
+.admin-info, .admin-warn{ display:flex; gap:.4rem; align-items:center; font-size:.9rem; margin:.3rem 0; }
+.admin-warn{ color:#8a5a00; }
+.admin-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.4rem 1rem; }
+.admin-repo{ font:500 .8rem/1 'IBM Plex Mono', ui-monospace, monospace; color:var(--muted); }
+.admin-counts{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.6rem 0; }
+.count-chip{ font:inherit; font-size:.88rem; padding:.25rem .7rem; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; }
+.count-chip.is-on{ border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.admin-total{ margin-left:auto; font-size:.88rem; color:var(--muted); }
+.admin-filters{ display:flex; flex-wrap:wrap; gap:.6rem; margin:.4rem 0 .8rem; }
+.admin-filters label{ display:grid; gap:.2rem; font-size:.8rem; color:var(--muted); }
+.admin-filters label.grow{ flex:1 1 200px; }
+.admin-table{ width:100%; border-collapse:collapse; font-size:.9rem; }
+.admin-table th, .admin-table td{ text-align:left; padding:.45rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.admin-table th{ font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+.admin-id{ font:400 .74rem/1.3 'IBM Plex Mono', ui-monospace, monospace; color:var(--muted); }
+.admin-actions{ white-space:nowrap; }
+.admin-actions .btn, .btn.btn-small{ font-size:.8rem; padding:.2rem .55rem; margin:0 .2rem .2rem 0; }
+.admin-log{ margin-top:1rem; font-size:.88rem; }
+.linklike{ background:none; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer; }

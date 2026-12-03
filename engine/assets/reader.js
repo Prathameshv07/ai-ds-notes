@@ -1244,6 +1244,7 @@
   // page with ?author=on, off with ?author=off or the "Turn off" button. These are only links; GitHub
   // itself decides who may edit.
   const AUTHOR_KEY = 'sutra_author_v1';
+  const ADMIN_STORE_KEY = 'sutra_admin_token_v1'; // set by admin.html (Step B); its presence means "author device"
   function authorOn() {
     const q = new URLSearchParams(location.search).get('author');
     if (q === 'on' || q === 'off') {
@@ -1252,8 +1253,31 @@
       history.replaceState(null, '', u.pathname + u.search + u.hash);
       toast(q === 'on' ? 'Author tools on (this browser only)' : 'Author tools off');
     }
-    try { return localStorage.getItem(AUTHOR_KEY) === '1'; } catch (e) { return false; }
+    try { return localStorage.getItem(AUTHOR_KEY) === '1' || !!localStorage.getItem(ADMIN_STORE_KEY); } catch (e) { return false; }
   }
+  // Step B: status changes go through the admin tab (admin.html), the only page that holds the token.
+  const STATUS_MOVES = {
+    reviewed: { from: ['draft'], label: 'Mark reviewed', icon: 'circle-check-big' },
+    published: { from: ['reviewed'], label: 'Publish', icon: 'rocket' },
+    draft: { from: ['reviewed', 'published'], label: 'Back to draft', icon: 'pencil' },
+  };
+  function adminRequest(msg, ms = 2500) {
+    return new Promise((resolve, reject) => {
+      if (!('BroadcastChannel' in window)) { reject(new Error('This browser cannot talk to the admin page.')); return; }
+      const ch = new BroadcastChannel('sutra-admin');
+      const reqId = Math.random().toString(36).slice(2);
+      const done = (fn, v) => { clearTimeout(timer); ch.close(); fn(v); };
+      const timer = setTimeout(() => done(reject, Object.assign(new Error('The admin page is not open.'), { noAdmin: true })), ms);
+      ch.onmessage = (ev) => {
+        const d = ev.data || {};
+        if (d.repo !== M.site.repo) return;
+        if (msg.type === 'ping' && d.type === 'pong') done(resolve, d);
+        if (d.type === 'result' && d.reqId === reqId) done(resolve, d);
+      };
+      ch.postMessage({ ...msg, reqId, repo: M.site.repo });
+    });
+  }
+  const openAdmin = () => { const w = window.open('admin.html', 'sutra-admin'); if (w) w.focus(); };
   const ghFile = (path) => path.split('/').map(encodeURIComponent).join('/');
   function ghLinks(n) {
     const repo = M.site.repo, br = encodeURIComponent(M.site.branch || 'main');
@@ -1279,11 +1303,57 @@
       <button type="button" class="btn" data-act="copy-path" title="${esc(n.path)}">${icon('copy')}Copy file path</button>
       <a class="btn" href="${gh.history}" target="_blank" rel="noopener">${icon('history')}History</a>
       <span class="author-status status-${esc(n.status)}">${esc(n.status)}</span>
+      <span class="author-moves"></span>
+      <span class="admin-chip" title="The admin page holds the GitHub token; status changes go through it"></span>
+      <a class="btn" href="admin.html" target="sutra-admin" data-act="admin">${icon('layout-dashboard')}Admin</a>
       <button type="button" class="btn author-off" data-act="author-off" title="Hide the author tools in this browser">Turn off</button>`;
     document.querySelector('.note-head .note-actions').before(bar);
     bar.querySelector('[data-act="copy-path"]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(n.path); toast('File path copied'); } catch (e) { toast(n.path); }
     });
+    const moves = bar.querySelector('.author-moves');
+    // know the admin tab's state before a tap, so the tap itself can open it (no popup blocking)
+    let adminState = 'unknown';
+    const chip = bar.querySelector('.admin-chip');
+    const checkAdmin = async () => {
+      try { adminState = (await adminRequest({ type: 'ping' }, 800)).unlocked ? 'unlocked' : 'locked'; } catch (e) { adminState = 'closed'; }
+      chip.innerHTML = { unlocked: `${icon('lock-open')}Admin unlocked`, locked: `${icon('lock')}Admin locked`, closed: '' }[adminState] || '';
+      chip.className = `admin-chip is-${adminState}`;
+    };
+    checkAdmin();
+    const pinger = setInterval(() => { if (!document.body.contains(bar)) clearInterval(pinger); else if (!document.hidden) checkAdmin(); }, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAdmin(); });
+    const drawMoves = () => {
+      bar.querySelector('.author-status').className = `author-status status-${n.status}`;
+      bar.querySelector('.author-status').textContent = n.status;
+      moves.innerHTML = Object.entries(STATUS_MOVES).filter(([, mv]) => mv.from.includes(n.status))
+        .map(([to, mv]) => `<button type="button" class="btn" data-to="${to}">${icon(mv.icon)}${mv.label}</button>`).join('');
+      moves.querySelectorAll('[data-to]').forEach((b) => b.addEventListener('click', async () => {
+        if (adminState !== 'unlocked') {
+          openAdmin(); // inside the tap, so the browser allows it
+          toast(adminState === 'locked' ? 'Unlock the admin page, then tap again.' : 'Opening the admin page: unlock it, then tap again.');
+          checkAdmin();
+          return;
+        }
+        b.disabled = true;
+        try {
+          const r = await adminRequest({ type: 'set-status', id: n.id || params.get('id'), to: b.dataset.to }, 20000);
+          if (!r.ok) {
+            toast(r.error || 'Could not change the status.');
+            if (r.locked) { adminState = 'locked'; checkAdmin(); }
+            b.disabled = false; return;
+          }
+          n.status = r.status;
+          drawMoves();
+          toast(`Now ${r.status}. The site updates in a minute or two.`);
+        } catch (e) {
+          b.disabled = false;
+          toast(e.noAdmin ? 'The admin page did not answer. Open it and unlock it, then tap again.' : e.message);
+          if (e.noAdmin) checkAdmin();
+        }
+      }));
+    };
+    drawMoves();
     bar.querySelector('[data-act="author-off"]').addEventListener('click', () => {
       try { localStorage.removeItem(AUTHOR_KEY); } catch (e) { /* ignore */ }
       document.body.classList.remove('author-on');

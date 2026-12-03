@@ -720,3 +720,17 @@ test('theory order (plan v4.0, decision 53): out-of-order sections warn; reorder
   assert.match(w[0].msg, /"## Diagram" is out of order; it comes before "## Key facts and formulas" \(plan Section 8\.1\)/);
   assert.match(w[0].fix, /to just after "## In one line"/);
 });
+
+test('admin page (author tools Step B): strict CSP, only own scripts, no inline script, no outside fonts', () => {
+  const html = fs.readFileSync(new URL('../engine/admin.html', import.meta.url), 'utf8');
+  const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  for (const d of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'self' https://api.github.com", "base-uri 'none'", "form-action 'none'"]) assert.ok(csp.includes(d), d);
+  assert.ok(!/unsafe-(inline|eval)/.test(csp));
+  const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 2 && scripts.every((m) => /src="assets\//.test(m[1]) && !m[2].trim()), 'only src scripts from assets/');
+  assert.ok(!/https?:\/\/(?!api\.github\.com)/.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no outside URLs');
+  const js = fs.readFileSync(new URL('../engine/assets/admin.js', import.meta.url), 'utf8');
+  assert.ok(!/console\.(log|info|debug)/.test(js), 'admin.js does not log');
+  assert.ok(!/style="/.test(js), 'no inline styles (blocked by the CSP)');
+  assert.ok(/PBKDF2/.test(js) && /AES-GCM/.test(js) && /15 \* 60 \* 1000/.test(js));
+});

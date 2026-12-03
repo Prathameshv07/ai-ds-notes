@@ -123,6 +123,8 @@ export const SITE = {
   tagline: 'AI, ML and Data Science, one concept at a time',
   // Author tools (plan 12): links to the notes on GitHub
   repo: 'Prathameshv07/ai-ds-notes', branch: 'main',
+  // Step B: the one token must reach both repos (checked when it is set up on a device)
+  adminRepos: ['Prathameshv07/ai-ds-notes', 'Prathameshv07/class-notes'],
 };
 
 // Section 12: "Was this clear?" link on every note, opening one Google Form with the note ID prefilled.
@@ -192,7 +194,7 @@ export const PROFILES = {
     registry: false,         // no registry: IDs listed in a subject's _index.md count as planned
     courses: false,          // no career paths
     fixedSubjects: false,    // any kebab-case subject folder
-    SITE: { title: 'Sutra · Class Notes', tagline: 'Lecture notes for BSc IT and Data Science classes', repo: 'Prathameshv07/class-notes', branch: 'main' },
+    SITE: { title: 'Sutra · Class Notes', tagline: 'Lecture notes for BSc IT and Data Science classes', repo: 'Prathameshv07/class-notes', branch: 'main', adminRepos: ['Prathameshv07/ai-ds-notes', 'Prathameshv07/class-notes'] },
     TYPES: ['theory', 'practical', 'intro'],
     REQUIRED_FIELDS: ['id', 'title', 'subject', 'type', 'status'],
     RECOMMENDED_FIELDS: ['sources'],

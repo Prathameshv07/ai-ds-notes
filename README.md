@@ -151,6 +151,27 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Author tools, Step B: admin unlock (plan 12, decision 54)
+
+`admin.html` (on both sites) holds the GitHub token; no other page ever sees it. It follows the
+teacher-desk safeguards: a strict Content-Security-Policy (scripts only from the site, network only to
+the site and api.github.com, no inline scripts, no outside fonts), refuses to run inside a frame, and
+never logs or shows the token.
+
+- **Set up once per device:** paste a fine-grained token (ai-ds-notes and class-notes only,
+  Contents: read and write, with an expiry date) and choose a passphrase (10+ characters). The page
+  checks the token against both repos, then stores it encrypted (PBKDF2-SHA256, 600,000 rounds +
+  AES-GCM). After that, unlock with the passphrase.
+- **Locks** after 15 minutes without activity, or with **Lock**. Shows "Token expires in N days"
+  from GitHub's own expiry header (warning from 14 days).
+- **Status dashboard:** every note with its status, subject, unit and type; filter by each, search,
+  and change a status in one tap: **Mark reviewed** (draft), **Publish** (reviewed), **Back to draft**.
+  Each change is one commit that edits only the `status:` line.
+- **On note pages** (author tools appear automatically on a device that has the token set up), the
+  same buttons sit in the author bar. They send the request to the open admin tab (BroadcastChannel),
+  which checks it and commits; with the admin tab closed or locked, the tap opens it instead.
+- Lost device: revoke the token on GitHub. Remove it from a device with "Remove the token".
+
 ## Section order and the reorder script (plan v4.0, decision 53)
 
 The build warns when a note's `##` sections are out of the plan's order (`SECTION_ORDER` in
