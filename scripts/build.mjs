@@ -150,7 +150,7 @@ function scanBody(body, startLine) {
         const raw = h[2].replace(/<!--.*?-->/g, '').trim();
         const t = h[1] === '###' ? C.headingTags(raw) : { name: raw };
         const name = t.name;
-        const hd = { level: h[1].length, text: name };
+        const hd = { level: h[1].length, text: name, line: lineNo }; // line: for "Edit this section" (plan 12)
         if (t.starred) hd.starred = true;
         if (t.marks) hd.marks = t.marks;
         headings.push(hd);

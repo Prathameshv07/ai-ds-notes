@@ -685,3 +685,16 @@ test('[2M] marks tag: either order with ⭐, kept out of the heading, other mark
     { level: 3, text: 'Explain bb.', starred: true, marks: 2 },
   ]);
 });
+
+test('author tools: manifest headings carry their file line; site carries the repo (plan 12, decision 54)', () => {
+  const root = validTree();
+  const r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
+  assert.equal(m.site.repo, 'Prathameshv07/ai-ds-notes');
+  assert.equal(m.site.branch, 'main');
+  const n = m.notes.aa;
+  const src = fs.readFileSync(path.join(root, n.path), 'utf8').split('\n');
+  assert.ok(n.headings.length > 3);
+  for (const h of n.headings) assert.ok(src[h.line - 1].startsWith('#'.repeat(h.level) + ' '), `line ${h.line}: ${src[h.line - 1]}`);
+});

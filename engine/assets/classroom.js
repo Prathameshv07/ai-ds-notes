@@ -32,7 +32,7 @@
   // A copy of part of the note, without the page-only controls and without duplicate heading IDs.
   function cleanCopy(node) {
     const c = node.cloneNode(true);
-    c.querySelectorAll('.anchor, .copy-btn').forEach((e) => e.remove());
+    c.querySelectorAll('.anchor, .copy-btn, .sec-edit').forEach((e) => e.remove());
     c.querySelectorAll('h2[id], h3[id], h4[id]').forEach((h) => h.removeAttribute('id'));
     c.querySelectorAll('details.callout-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
     return c;

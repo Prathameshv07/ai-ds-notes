@@ -151,6 +151,17 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Author tools, Step A (plan 12, decision 54)
+
+On every note, for the owner only: **Edit on GitHub**, **Copy file path**, **History** (GitHub's version
+list) and a small pencil beside each `##`/`###` heading, **Edit this section**, which opens the file on
+GitHub at that heading's line (`blob/main/<path>?plain=1#L<n>`; the pencil there opens the editor). The
+build records each heading's line in the manifest; the repo comes from `SITE.repo` in each profile.
+
+They are hidden from students. Until the admin unlock (Step B) exists, turn them on in a browser by
+opening any page with `?author=on` (remembered in that browser), and off with `?author=off` or the
+**Turn off** button. They are only links: GitHub decides who may edit.
+
 ## Practicals v4.0 (plan 8.2, decisions 51–52)
 
 Section order: Aim → Before the lab → Diagram → Steps → Verify it worked → Output → Common errors and

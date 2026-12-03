@@ -898,7 +898,7 @@
   // (used by Notebook view, present mode and printing).
   function cleanCopy(node) {
     const c = node.cloneNode(true);
-    c.querySelectorAll('.anchor, .copy-btn').forEach((e) => e.remove());
+    c.querySelectorAll('.anchor, .copy-btn, .sec-edit').forEach((e) => e.remove());
     c.querySelectorAll('[id]').forEach((e) => { if (!e.closest('svg')) e.removeAttribute('id'); });
     c.querySelectorAll('details.callout-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
     return c;
@@ -1231,9 +1231,97 @@
     document.getElementById('whiteboardBtn').addEventListener('click', () => window.open('https://excalidraw.com/', '_blank', 'noopener'));
     setupTocTracking();
     setupPrint();
+    setupAuthorTools(n, article);
 
     await Promise.all([mermaidCount ? renderMermaid(article) : null, codeCount ? highlightCode(article) : null]);
     jumpToHash();
+  }
+
+  // ---- Author tools, Step A (plan 12, decision 54) ----
+  // Links to the note on GitHub: Edit, Copy file path, History, and "Edit this section" beside each
+  // ##/### heading (the build records each heading's line). Students never see them: until the admin
+  // unlock (Step B) exists they are behind a switch kept in this browser only. Turn it on by opening any
+  // page with ?author=on, off with ?author=off or the "Turn off" button. These are only links; GitHub
+  // itself decides who may edit.
+  const AUTHOR_KEY = 'sutra_author_v1';
+  function authorOn() {
+    const q = new URLSearchParams(location.search).get('author');
+    if (q === 'on' || q === 'off') {
+      try { if (q === 'on') localStorage.setItem(AUTHOR_KEY, '1'); else localStorage.removeItem(AUTHOR_KEY); } catch (e) { /* ignore */ }
+      const u = new URL(location.href); u.searchParams.delete('author');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+      toast(q === 'on' ? 'Author tools on (this browser only)' : 'Author tools off');
+    }
+    try { return localStorage.getItem(AUTHOR_KEY) === '1'; } catch (e) { return false; }
+  }
+  const ghFile = (path) => path.split('/').map(encodeURIComponent).join('/');
+  function ghLinks(n) {
+    const repo = M.site.repo, br = encodeURIComponent(M.site.branch || 'main');
+    if (!repo || !n.path) return null;
+    const base = `https://github.com/${repo}`, p = ghFile(n.path);
+    return {
+      edit: `${base}/edit/${br}/${p}`,
+      history: `${base}/commits/${br}/${p}`,
+      line: (l) => `${base}/blob/${br}/${p}?plain=1#L${l}`,
+    };
+  }
+  function setupAuthorTools(n, article) {
+    const on = authorOn();
+    document.body.classList.toggle('author-on', on);
+    const gh = ghLinks(n);
+    if (!on || !gh) return;
+    const bar = document.createElement('div');
+    bar.className = 'author-bar';
+    bar.setAttribute('aria-label', 'Author tools');
+    bar.innerHTML = `
+      <span class="author-label">${icon('user-pen')}Author</span>
+      <a class="btn" href="${gh.edit}" target="_blank" rel="noopener">${icon('square-pen')}Edit on GitHub</a>
+      <button type="button" class="btn" data-act="copy-path" title="${esc(n.path)}">${icon('copy')}Copy file path</button>
+      <a class="btn" href="${gh.history}" target="_blank" rel="noopener">${icon('history')}History</a>
+      <span class="author-status status-${esc(n.status)}">${esc(n.status)}</span>
+      <button type="button" class="btn author-off" data-act="author-off" title="Hide the author tools in this browser">Turn off</button>`;
+    document.querySelector('.note-head .note-actions').before(bar);
+    bar.querySelector('[data-act="copy-path"]').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(n.path); toast('File path copied'); } catch (e) { toast(n.path); }
+    });
+    bar.querySelector('[data-act="author-off"]').addEventListener('click', () => {
+      try { localStorage.removeItem(AUTHOR_KEY); } catch (e) { /* ignore */ }
+      document.body.classList.remove('author-on');
+      bar.remove(); article.querySelectorAll('.sec-edit').forEach((a) => a.remove());
+      toast('Author tools off. Open any page with ?author=on to show them again.');
+    });
+    // "Edit this section": match the page's ##/### headings to the build's list. When the two lists have
+    // the same sequence of levels they line up one to one; otherwise match by text (maths read back
+    // from its TeX source), and leave a heading without a link rather than point at a wrong line.
+    const want = (n.headings || []).filter((h) => h.line && (h.level === 2 || h.level === 3));
+    const heads = [...article.querySelectorAll('h2, h3')].filter((h) => !h.closest('blockquote, .callout, .answer-key'));
+    const key = (t) => String(t).toLowerCase().replace(/\$/g, '').replace(/[^a-z0-9]+/g, '');
+    const textOf = (h) => {
+      const c = (h.querySelector('.h-text') || h).cloneNode(true);
+      c.querySelectorAll('.katex').forEach((k) => { const tex = k.querySelector('annotation'); k.replaceWith(tex ? tex.textContent : k.textContent); });
+      return c.textContent;
+    };
+    const sameShape = want.length === heads.length && want.every((w, i) => w.level === Number(heads[i].tagName[1]));
+    let k = 0;
+    heads.forEach((h, i) => {
+      let j;
+      if (sameShape) j = i;
+      else {
+        const t = key(textOf(h));
+        j = k;
+        while (j < want.length && j < k + 4 && !(want[j].level === Number(h.tagName[1]) && key(want[j].text) === t)) j++;
+        if (j >= want.length || j >= k + 4) return;
+        k = j + 1;
+      }
+      const a = document.createElement('a');
+      a.className = 'sec-edit';
+      a.href = gh.line(want[j].line);
+      a.target = '_blank'; a.rel = 'noopener';
+      a.title = `Edit this section on GitHub (line ${want[j].line})`;
+      a.setAttribute('aria-label', a.title);
+      a.innerHTML = icon('pencil');
+      h.appendChild(a);
+    });
   }
 
   function jumpToHash() {
@@ -1273,6 +1361,7 @@
   // ---------------- boot ----------------
 
   setupSettings();
+  authorOn(); // ?author=on / ?author=off work on every page
   loadManifest().then(() => {
     if (page === 'home') renderHome();
     else if (page === 'path') return renderPath();
