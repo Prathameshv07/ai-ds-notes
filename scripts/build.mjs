@@ -391,6 +391,46 @@ export function build(opts = {}) {
     for (const s of C.PENDING_SECTIONS[fm.type] ?? []) {
       if (!seen.has(norm(s))) warn(f, `missing required section: ## ${s} (warning for now; will become an error)`, `add a "## ${s}" heading with its content${tmpl(fm.type)}`);
     }
+    // Retired sections (plan v4.0): one warning per note, naming where each one's content goes now.
+    const baseName = (n) => norm(n).replace(/\s*\(.*\)\s*$/, '');
+    const retired = Object.entries(C.RETIRED_SECTIONS?.[fm.type] ?? {}).filter(([r]) => scan.sections.some((s) => baseName(s.name) === norm(r)));
+    if (retired.length) {
+      warn(f, `old practical section${retired.length > 1 ? 's' : ''} ${retired.map(([r]) => `"## ${r}"`).join(', ')} (plan v4.0 replaced ${retired.length > 1 ? 'them' : 'it'})`,
+        retired.map(([r, to]) => `${r} → ${to}`).join('; '));
+    }
+    // Steps (plan 8.2): numbered, about 12 at most; ⭐ at the end of a step's first line marks one of the
+    // 3–5 commands worth remembering (shown in the journal sheet).
+    if (fm.type === 'practical') {
+      const st = findSection(scan, 'Steps');
+      if (st) {
+        const items = st.lines.filter((l) => !l.inCode && /^\d+[.)]\s/.test(l.text));
+        const starredSteps = items.filter((l) => /\u2B50\uFE0F?\s*$/u.test(l.text));
+        if (C.PRACTICAL_MAX_STEPS && items.length > C.PRACTICAL_MAX_STEPS) {
+          warn(f, `Steps has ${items.length} numbered steps (plan 8.2: about ${C.PRACTICAL_MAX_STEPS} at most)`, 'merge small steps or drop ones not needed to perform or verify the practical');
+        }
+        if (C.PRACTICAL_MAX_STARRED_STEPS && starredSteps.length > C.PRACTICAL_MAX_STARRED_STEPS) {
+          warn(f, `Steps has ${starredSteps.length} ⭐ steps (plan 8.2: the 3–5 commands worth remembering)`, `keep ⭐ on at most ${C.PRACTICAL_MAX_STARRED_STEPS}`);
+        }
+        for (const l of st.lines) {
+          if (!l.inCode && /\u2B50/u.test(l.text) && !/\u2B50\uFE0F?\s*$/u.test(l.text)) {
+            warn(f, `line ${l.line}: a ⭐ in Steps that is not at the end of the line, so it does not mark the step`, 'put the ⭐ at the end of the step\'s first line: "3. ==Set the IP address== on R1 ⭐"');
+          }
+        }
+      }
+    }
+    // Section order (plan v4.0): the listed sections must appear in this order.
+    const order = (C.SECTION_ORDER?.[fm.type] ?? []).map(norm);
+    if (order.length) {
+      const present = scan.sections.map((s) => ({ s, i: order.indexOf(baseName(s.name)) })).filter((x) => x.i >= 0);
+      for (let k = 1; k < present.length; k++) {
+        const prev = present.slice(0, k).reduce((a, b) => (b.i > a.i ? b : a));
+        if (present[k].i < prev.i) {
+          const after = present.slice(0, k).filter((x) => x.i < present[k].i).at(-1);
+          warn(f, `line ${present[k].s.line}: "## ${present[k].s.name}" is out of order; it comes before "## ${prev.s.name}" (plan Section 8${fm.type === 'practical' ? '.2' : '.1'})`,
+            `move the whole section ${after ? `to just after "## ${after.s.name}"` : 'to the top'}; order: ${C.SECTION_ORDER[fm.type].join(' → ')}`);
+        }
+      }
+    }
 
     // flashcards
     const cards = [];
@@ -430,7 +470,7 @@ export function build(opts = {}) {
     }
 
     // write-down marking and [!beyond] (plan Sections 8.5 and 11)
-    const wdSections = new Set(C.WRITE_DOWN_SECTIONS.map(norm));
+    const wdSections = new Set((C.WRITE_DOWN_BY_TYPE?.[fm.type] ?? C.WRITE_DOWN_SECTIONS).map(norm));
     const readOnly = new Set(C.NO_HIGHLIGHT_SECTIONS.map(norm));
     const HL = /==(?=\S)[^=\n]*?\S==/g;
     let beyond = false;

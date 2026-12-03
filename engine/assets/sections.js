@@ -25,16 +25,21 @@ var SECTION_STYLES = {
   'self-check':                     { icon: 'list-checks',            level: 'P' },
   'flashcards':                     { icon: 'layers',                 level: 'M' },
   'sources':                        { icon: 'book-open',              level: 'N' },
-  // practical (8.2)
-  'aim':                            { icon: 'crosshair',              level: 'U' },
+  // practical (8.2, v4.0). Aim, Diagram, Output and Journal are the journal sheet (decision 52).
+  'aim':                            { icon: 'crosshair',              level: 'U', writeDown: true },
+  'before the lab':                 { icon: 'backpack',               level: 'U' },
+  'verify it worked':               { icon: 'circle-check-big',       level: 'U' },
+  'output':                         { icon: 'terminal',               level: 'U', writeDown: true },
+  'common errors and fixes':        { icon: 'bug',                    level: 'R' },
+  'journal':                        { icon: 'notebook-tabs',          level: 'M', writeDown: true },
+  'full configuration':             { icon: 'file-code',              level: 'N' },
+  'why it works':                   { icon: 'cog',                    level: 'U' },
+  'viva questions':                 { icon: 'mic',                    level: 'P' },
+  // old practical sections (before v4.0), still shown until the notes are updated
   'concepts used':                  { icon: 'link',                   level: 'N' },
   'setup':                          { icon: 'wrench',                 level: 'N' },
   'code':                           { icon: 'code',                   level: 'U' },
-  'output':                         { icon: 'terminal',               level: 'U' },
   'explanation':                    { icon: 'message-square-text',    level: 'U' },
-  'viva questions':                 { icon: 'mic',                    level: 'P' },
-  'before the lab':                 { icon: 'backpack',               level: 'U' },
-  'common errors and fixes':        { icon: 'bug',                    level: 'R' },
   // project (8.3)
   'problem':                        { icon: 'circle-help',            level: 'U' },
   'dataset':                        { icon: 'database',               level: 'N' },

@@ -613,3 +613,9 @@ html.overlay-open, html.overlay-open body{ overflow:hidden; }
 .star-badge + .marks-badge{ margin-left:.3rem; }
 .toc-marks{ font:600 .7em/1 'IBM Plex Mono', ui-monospace, monospace; color:var(--muted); border:1px solid var(--line); border-radius:3px; padding:0 .2em; }
 @media print{ .marks-badge{ color:#000; border-color:#999; background:none; } }
+
+/* Practical steps: ⭐ command worth remembering; journal sheet steps (plan v4.0, decision 52) */
+.star-badge.step-star{ padding:.05rem .3rem; margin-left:.4rem; }
+.notebook-lines.nb-steps ol{ padding-left:1.6rem; }
+.notebook-lines.nb-steps li{ margin:.35rem 0; }
+.notebook-lines.nb-steps li > .code-block, .notebook-lines.nb-steps li > pre{ margin:.4rem 0 .2rem; }

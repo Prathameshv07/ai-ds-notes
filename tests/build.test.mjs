@@ -569,21 +569,49 @@ test('Section 9 path rules: milestone stops at Free resources line; intro notes,
   assert.deepEqual(m.site.pathList.map((p) => p.id), ['data-analyst', 'data-scientist', 'data-engineer', 'ml-engineer', 'ai-engineer', 'mlops-engineer', 'ai-researcher']);
 });
 
-test('practicals: Before the lab, Steps, Common errors and fixes warn on ai-ds-notes, are errors on class-notes; Code no longer required', () => {
-  const prac = (sections) => `---\nid: p-practical\ntitle: P\nsubject: databases\nlevel: core\ntype: practical\npractical: 1\nstatus: draft\ntime: 5 min\nsources: [x]\n---\n` +
-    sections.map((h) => `## ${h}\n\nPlaceholder.\n`).join('\n');
-  let r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Output', 'Explanation', 'Viva questions', 'Sources']) }) });
+test('practicals v4.0 (8.2): required and pending sections, retired sections, order, steps, journal write-down', () => {
+  const prac = (sections, extra = {}) => `---\nid: p-practical\ntitle: P\nsubject: databases\nlevel: core\ntype: practical\npractical: 1\nstatus: draft\ntime: 5 min\nsources: [x]\n---\n` +
+    sections.map((h) => `## ${h}\n\n${extra[h] ?? 'Placeholder.'}\n`).join('\n');
+  const V4 = ['Aim', 'Before the lab', 'Diagram', 'Steps', 'Verify it worked', 'Output', 'Common errors and fixes', 'Journal', 'Full configuration', 'Why it works', 'Try it', 'Viva questions', 'Sources'];
+  const pendingOf = (r) => r.problems.filter((p) => p.msg.includes('will become an error')).map((p) => p.msg.match(/## (.*) \(/)[1]);
+  // a complete v4.0 practical: no problems about its structure
+  let r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(V4) }) });
   assert.deepEqual(errors(r), []);
-  const w = r.problems.filter((p) => p.level === 'warning' && p.msg.includes('will become an error'));
-  assert.deepEqual(w.map((p) => p.msg.match(/## (.*) \(/)[1]), ['Before the lab', 'Steps', 'Common errors and fixes']);
-  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Before the lab', 'Steps', 'Output', 'Explanation', 'Common errors and fixes', 'Viva questions', 'Sources']) }) });
-  assert.ok(!r.problems.some((p) => p.msg.includes('will become an error')));
-  // class-notes profile: every practical has them, so they are required (errors that name the fix)
-  r = build({ root: tree({ 'content/sec/p-practical.md': prac(['Aim', 'Output', 'Explanation', 'Viva questions', 'Sources']).replace('subject: databases', 'subject: sec'), 'content/sec/_index.md': '---\nid: sec\ntitle: S\ntype: index\n---\n## Practicals\n1. [[p-practical]]\n' }), profile: 'class-notes' });
+  assert.deepEqual(r.problems.filter((p) => p.file.endsWith('p-practical.md')).map((p) => p.msg), []);
+  // an old (v2.7) practical on ai-ds-notes: pending warnings, one retired-sections warning; Code/Explanation not required
+  const OLD = ['Aim', 'Concepts used (links)', 'Before the lab', 'Setup (Colab)', 'Steps', 'Code', 'Output', 'Explanation', 'Common errors and fixes', 'Try it', 'Viva questions', 'Flashcards', 'Sources'];
+  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(OLD) }) });
+  assert.deepEqual(errors(r), []);
+  assert.deepEqual(pendingOf(r), ['Verify it worked', 'Journal', 'Why it works']);
+  const ret = r.problems.filter((p) => p.msg.startsWith('old practical sections'));
+  assert.equal(ret.length, 1);
+  assert.match(ret[0].msg, /"## Concepts used", "## Setup", "## Code", "## Explanation"/);
+  assert.match(ret[0].fix, /Code → the step that uses each command.*Explanation → ## Why it works/);
+  assert.ok(!r.problems.some((p) => p.msg.includes('out of order')), 'old order is consistent for the sections it shares');
+  // ai-ds-notes still warns (not errors) for Before the lab / Steps / Common errors
+  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Output', 'Viva questions', 'Sources']) }) });
+  assert.deepEqual(errors(r), []);
+  assert.deepEqual(pendingOf(r), ['Before the lab', 'Steps', 'Verify it worked', 'Common errors and fixes', 'Journal', 'Why it works']);
+  // order: a section out of place names where it belongs
+  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Before the lab', 'Steps', 'Output', 'Verify it worked', 'Common errors and fixes', 'Journal', 'Why it works', 'Viva questions', 'Sources']) }) });
+  const ord = r.problems.filter((p) => p.msg.includes('out of order'));
+  assert.equal(ord.length, 1);
+  assert.match(ord[0].msg, /"## Verify it worked" is out of order; it comes before "## Output"/);
+  assert.match(ord[0].fix, /to just after "## Steps"/);
+  // steps: more than 12, more than 5 stars, a misplaced star; highlights inside Output / Journal warn
+  const steps = Array.from({ length: 14 }, (_, i) => `${i + 1}. Step ${i + 1}${i < 6 ? ' ⭐' : ''}`).join('\n') + '\n\n   A ⭐ in the middle.';
+  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(V4, { Steps: steps, Output: '==highlighted==', Journal: '==highlighted==' }) }) });
+  const w = warnings(r);
+  assert.ok(w.some((x) => x.includes('Steps has 14 numbered steps')));
+  assert.ok(w.some((x) => x.includes('Steps has 6 ⭐ steps')));
+  assert.ok(w.some((x) => x.includes('a ⭐ in Steps that is not at the end')));
+  assert.ok(w.some((x) => x.includes('"## Output" is already a write-down section')) && w.some((x) => x.includes('"## Journal" is already a write-down section')));
+  // class-notes: Before the lab / Steps / Common errors are errors; the v4.0 additions warn
+  r = build({ root: tree({ 'content/sec/p-practical.md': prac(['Aim', 'Output', 'Viva questions', 'Sources']).replace('subject: databases', 'subject: sec'), 'content/sec/_index.md': '---\nid: sec\ntitle: S\ntype: index\n---\n## Practicals\n1. [[p-practical]]\n' }), profile: 'class-notes' });
   const e = r.problems.filter((p) => p.level === 'error');
   assert.deepEqual(e.map((p) => p.msg), ['Before the lab', 'Steps', 'Common errors and fixes'].map((x) => `missing required section: ## ${x}`));
-  assert.ok(e.every((p) => p.file === 'content/sec/p-practical.md' && p.fix.includes('templates/practical-note.md')), JSON.stringify(e[0]));
-  assert.ok(!r.problems.some((p) => p.msg.includes('will become an error')));
+  assert.ok(e.every((p) => p.file === 'content/sec/p-practical.md' && p.fix.includes('templates/practical-note.md')));
+  assert.deepEqual(pendingOf(r), ['Verify it worked', 'Journal', 'Why it works']);
 });
 
 test('syllabus pages: a note with several codes appears under each; a combined subject is listed once (decisions 49, 50)', () => {

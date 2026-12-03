@@ -904,6 +904,59 @@
     return c;
   }
 
+  // Practical Steps (plan 8.2, v4.0): a ⭐ at the end of a step's first line marks one of the commands
+  // worth remembering. The star is taken out of the text and shown as a small badge; the journal sheet
+  // then shows that step's code.
+  const STEP_BLOCKS = new Set(['UL', 'OL', 'PRE', 'DIV', 'P', 'TABLE', 'BLOCKQUOTE', 'FIGURE', 'DETAILS']);
+  function stepHead(li) {
+    const first = li.firstElementChild;
+    const before = (el) => { let t = ''; for (let n = li.firstChild; n && n !== el; n = n.nextSibling) t += n.textContent; return t; };
+    if (first && first.tagName === 'P' && !before(first).trim()) return first; // "loose" list
+    const span = document.createElement('span');
+    span.className = 'step-head';
+    while (li.firstChild && !(li.firstChild.nodeType === 1 && STEP_BLOCKS.has(li.firstChild.tagName))) span.appendChild(li.firstChild);
+    li.prepend(span);
+    return span;
+  }
+  function markStarredSteps(root) {
+    root.querySelectorAll('.note-section[data-section="steps"] > ol > li').forEach((li) => {
+      const head = stepHead(li);
+      const t = takeTags(head);
+      if (!t.starred) return;
+      li.classList.add('is-starred-step');
+      head.insertAdjacentHTML('beforeend', `<span class="star-badge step-star" title="Command worth remembering">${icon('star')}</span>`);
+    });
+  }
+  // "Main steps" of the journal sheet: each step's highlighted phrases, plus the code of ⭐ steps.
+  function stepsPart(sec) {
+    const lis = [...sec.querySelectorAll(':scope > ol > li')];
+    const rows = lis.map((li, i) => {
+      const marks = [...li.querySelectorAll('mark.wd')].filter((m) => !m.closest('.callout-beyond'));
+      const star = li.classList.contains('is-starred-step');
+      if (!marks.length && !star) return null;
+      const row = document.createElement('li');
+      row.value = i + 1;
+      if (marks.length) marks.forEach((m, k) => { if (k) row.append(' · '); row.appendChild(m.cloneNode(true)); });
+      else row.append(li.querySelector('.step-head, :scope > p').textContent.trim());
+      if (star) {
+        row.classList.add('is-starred-step');
+        row.insertAdjacentHTML('beforeend', `<span class="star-badge step-star" title="Command worth remembering">${icon('star')}</span>`);
+        li.querySelectorAll('pre').forEach((pre) => row.appendChild(cleanCopy(pre.closest('.code-block') || pre)));
+      }
+      return row;
+    }).filter(Boolean);
+    if (!rows.length) return null;
+    const box = document.createElement('section');
+    box.className = 'note-section notebook-lines nb-steps';
+    const h = document.createElement('h3');
+    h.className = 'nb-section';
+    h.innerHTML = sec.querySelector(':scope > h2 .h-text').innerHTML;
+    const ol = document.createElement('ol');
+    rows.forEach((r) => ol.appendChild(r));
+    box.append(h, ol);
+    return box;
+  }
+
   // The write-down parts of a rendered note, in note order (plan 8.5 and 12): the write-down sections
   // in full, then elsewhere only ==highlighted== lines, grouped under their section and question.
   // Anything inside a [!beyond] box is left out. Returns an array of elements.
@@ -915,6 +968,11 @@
         c.querySelectorAll('.callout-beyond').forEach((b) => b.remove());
         if (c.querySelector('h3.is-starred')) c.dataset.starred = '';
         out.push(c);
+        return;
+      }
+      if (sec.dataset.section === 'steps' && sec.querySelector(':scope > ol > li')) {
+        const part = stepsPart(sec);
+        if (part) out.push(part);
         return;
       }
       // Answer skeletons (plan v2.6, decision 42): each ### question heading above its highlighted
@@ -1073,6 +1131,7 @@
     const { mermaidCount, codeCount } = convertCode(article);
     addHeadingIds(article);
     wrapSections(article);
+    markStarredSteps(article);
     convertFlashcards(article);
     wrapTables(article);
     captionImages(article);

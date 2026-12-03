@@ -35,8 +35,9 @@ export const REQUIRED_SECTIONS = {
     'Why should you care?', 'In one line', 'Explained',
     'Key facts and formulas', 'Self-check', 'Flashcards', 'Sources',
   ],
-  // Code is required only when the practical has code (plan 8.2), so the build cannot insist on it.
-  practical: ['Aim', 'Output', 'Explanation', 'Viva questions', 'Sources'],
+  // Plan v4.0 (8.2, decision 51). Code is no longer a section: commands sit inside the steps.
+  // The sections still missing from existing practicals are in PENDING_SECTIONS (warnings for now).
+  practical: ['Aim', 'Output', 'Viva questions', 'Sources'],
   project: ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this', 'Sources'],
   // Section 8.6: subject intro note, ID <subject-id>-intro, first in the subject index.
   intro: [
@@ -51,6 +52,12 @@ export const REQUIRED_SECTIONS = {
 // per ### answer, a definition plus at most 6 key phrases.
 // Keep in step with writeDown in engine/assets/sections.js.
 export const WRITE_DOWN_SECTIONS = ['In one line', 'Key facts and formulas', 'Diagram'];
+// Per note type, where it differs (plan v4.0, decision 52): a practical's write-down parts are the
+// journal sheet: Aim, Diagram, Output, Journal, plus the ==highlighted== step phrases and ⭐ commands.
+export const WRITE_DOWN_BY_TYPE = { practical: ['Aim', 'Diagram', 'Output', 'Journal'] };
+// Plan 8.2: about 12 steps at most; ⭐ on the 3–5 commands worth remembering.
+export const PRACTICAL_MAX_STEPS = 12;
+export const PRACTICAL_MAX_STARRED_STEPS = 5;
 export const HIGHLIGHT_MAX_PER_ANSWER = 7;
 // Sections that are for reading, never for copying: no highlights here (Section 11).
 export const NO_HIGHLIGHT_SECTIONS = ['Why should you care?', 'Analogy and real-life example', 'Think deeper'];
@@ -59,10 +66,26 @@ export const NO_HIGHLIGHT_SECTIONS = ['Why should you care?', 'Analogy and real-
 // trimmed to about this many characters.
 export const REGISTRY_SUMMARY_MAX = 120;
 
-// Plan v2.7 (decision 44): newly required practical sections. They warn until the existing practicals
-// are updated; then move them into REQUIRED_SECTIONS above to make them errors.
+// Newly required practical sections (plan v2.7 decision 44, v4.0 decision 51). They warn until the
+// existing practicals are updated; then move them into REQUIRED_SECTIONS above to make them errors.
 export const PENDING_SECTIONS = {
-  practical: ['Before the lab', 'Steps', 'Common errors and fixes'],
+  practical: ['Before the lab', 'Steps', 'Verify it worked', 'Common errors and fixes', 'Journal', 'Why it works'],
+};
+
+// Section order per note type (plan v4.0). Sections not listed here (e.g. Flashcards) are not checked.
+// A section out of order is a warning, naming where it belongs.
+export const SECTION_ORDER = {
+  practical: ['Aim', 'Before the lab', 'Diagram', 'Steps', 'Verify it worked', 'Output', 'Common errors and fixes',
+    'Journal', 'Full configuration', 'Why it works', 'Try it', 'Viva questions', 'Sources'],
+};
+// Old practical sections replaced in v4.0 (decision 51), with where their content goes now.
+export const RETIRED_SECTIONS = {
+  practical: {
+    'Concepts used': 'Before the lab (what to revise, with links)',
+    'Setup': 'Before the lab (software, kit, files)',
+    'Code': 'the step that uses each command; the complete program can go in a collapsed "> [!example]- Full configuration (reference)" under ## Full configuration',
+    'Explanation': '## Why it works (at most about 120 words)',
+  },
 };
 
 // Career path files (plan Sections 6 and 9): sections besides the stages, kept as Markdown.
@@ -116,6 +139,13 @@ export const COURSES = {
       3: 'Normalization and Database Design', 4: 'Transactions, Performance and Security',
     },
   },
+  'UDSII-003': {
+    title: 'Advanced Python Programming & Database Management System Practical', programme: 'BSc Data Science · Semester II (practical)',
+    units: {
+      1: 'Advanced Python Utilities and Programming Concepts', 2: 'Data Analysis and Visualization using Python',
+      3: 'Database Fundamentals and Data Modelling', 4: 'Database Design, Transactions, and Security',
+    },
+  },
   'UDSVI-006': {
     title: 'Applied Business Analytics', programme: 'BSc Data Science · Semester VI (theory and practical)',
     units: {
@@ -165,10 +195,11 @@ export const PROFILES = {
       // "Exam questions" dropped (plan v3.0, decision 48): exam questions are the ⭐ ### questions in Explained
       theory: ['Why should you care?', 'In one line', 'Explained', 'Analogy and real-life example', 'Key points', 'Sources'],
       // Section 8.2 in full: every class-notes practical has the three guided sections, so they are errors here
-      practical: ['Aim', 'Before the lab', 'Steps', 'Output', 'Explanation', 'Common errors and fixes', 'Viva questions', 'Sources'],
+      practical: ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes', 'Viva questions', 'Sources'],
       intro: ['Why this subject matters', 'A short story', 'Where it is used today', 'What you will be able to do', 'Careers that use it', 'Map of the subject', 'Sources'],
     },
-    PENDING_SECTIONS: {},
+    // still missing from every class-notes practical (plan v4.0): warnings for now
+    PENDING_SECTIONS: { practical: ['Verify it worked', 'Journal', 'Why it works'] },
     WRITE_DOWN_SECTIONS: ['In one line', 'Key points', 'Diagram'],
     templates: { theory: 'templates/theory-note.md', practical: 'templates/practical-note.md', intro: 'templates/intro-note.md' },
     // Unit titles come from the "**Unit N · Title**" lines in each _index.md, so only names are needed here.

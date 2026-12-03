@@ -151,6 +151,23 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Practicals v4.0 (plan 8.2, decisions 51–52)
+
+Section order: Aim → Before the lab → Diagram → Steps → Verify it worked → Output → Common errors and
+fixes → Journal → Full configuration (collapsed `> [!example]-` box) → Why it works → Try it → Viva
+questions → Sources. The build warns when a section is out of order (naming where it belongs), when a
+practical still has the old Concepts used / Setup / Code / Explanation sections (one warning naming
+where each goes), when Steps has more than 12 numbered steps or more than 5 ⭐ steps.
+
+Required: Aim, Output, Viva questions, Sources are errors. Before the lab, Steps, Verify it worked,
+Common errors and fixes, Journal and Why it works are in `PENDING_SECTIONS` (warnings) until the
+existing practicals are rewritten; class-notes already requires Before the lab, Steps and Common errors.
+
+**Journal sheet.** For a practical, the write-down sections are Aim, Diagram, Output and Journal, so
+Notebook view (titled "Journal sheet") and the Notebook sheet print show those, plus **Main steps**: each
+step's `==highlighted==` phrase, numbered as in the note, and the code of every ⭐ step. A ⭐ at the end of
+a step's first line (`3. ==Set the IP address== on R1 ⭐`) marks it; the reader shows a small star badge.
+
 ## Important questions ⭐ (plan v2.9, decision 47)
 
 End a `###` question heading with ` ⭐` to mark it important: `### Q1. What is the CIA triad? ⭐`.

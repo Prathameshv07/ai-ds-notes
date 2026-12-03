@@ -466,7 +466,7 @@
     const root = overlay('notebook', 'Notebook view');
     root.innerHTML = `
       <div class="notebook-bar">
-        <span class="notebook-title">${icon('notebook-text')}<span>Write this down · ${esc(note.title)}</span></span>
+        <span class="notebook-title">${icon('notebook-text')}<span>${note.type === 'practical' ? 'Journal sheet' : 'Write this down'} · ${esc(note.title)}</span></span>
         <label class="nb-star-switch" title="Show only the questions marked important">
           <input type="checkbox" role="switch" data-act="starred"><span class="track" aria-hidden="true"></span><span>⭐ only</span></label>
         <button type="button" class="pbtn" data-act="close" aria-label="Close notebook view (Esc)" title="Close (Esc)">${icon('x')}</button>
