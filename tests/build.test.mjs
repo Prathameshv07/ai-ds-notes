@@ -734,3 +734,24 @@ test('admin page (author tools Step B): strict CSP, only own scripts, no inline 
   assert.ok(!/style="/.test(js), 'no inline styles (blocked by the CSP)');
   assert.ok(/PBKDF2/.test(js) && /AES-GCM/.test(js) && /15 \* 60 \* 1000/.test(js));
 });
+
+test('icon flows and cards (plan 8.5, decision 55): parsed, checked, icons bundled', async () => {
+  const { parseFlow } = await import('../scripts/build.mjs');
+  assert.deepEqual(parseFlow('user: User program -> cpu: CPU traps\n -> shield: Kernel runs the call'), [
+    { icon: 'user', label: 'User program' }, { icon: 'cpu', label: 'CPU traps' }, { icon: 'shield', label: 'Kernel runs the call' }]);
+  const root = validTree();
+  const f = path.join(root, 'content/concepts/databases/aa.md');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n## Sources/, '\n## Interview questions\n\n```flow\nuser: A -> cpu: B -> shield: C\n```\n\n```flow\nuser: A -> not-an-icon: B -> no icon here\n```\n\n> [!card] id-card · One\n> First.\n\n> [!card] timer · Two\n> Second.\n\n> [!card] Missing icon\n> Text.\n\n```flow\nuser: A -> cpu: B\n```\n\n## Sources'));
+  const r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const w = warnings(r);
+  assert.ok(w.some((x) => x.includes('"not-an-icon" is not a Lucide icon name')));
+  assert.ok(w.some((x) => x.includes('flow step "no icon here" has no icon')));
+  assert.ok(w.some((x) => x.includes('a flow with 2 steps')));
+  assert.ok(w.some((x) => x.includes('a [!card] needs "icon-name · Title"')));
+  assert.ok(w.some((x) => x.includes('4 flow/card blocks')), 'three flows + one row of cards = 4 blocks');
+  const js = fs.readFileSync(path.join(root, 'dist/assets/icons-extra.js'), 'utf8');
+  const icons = JSON.parse(js.match(/Object\.assign\(window\.ICONS \|\| \{\}, (\{[\s\S]*\})\);/)[1]);
+  assert.deepEqual(Object.keys(icons).sort(), ['cpu', 'id-card', 'shield', 'timer', 'user']);
+  assert.match(icons.cpu, /<rect|<path/);
+});

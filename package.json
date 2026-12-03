@@ -13,6 +13,7 @@
     "demo": "node scripts/build.mjs --root=tests/fixtures/site --out=../../../dist && node scripts/serve.mjs"
   },
   "dependencies": {
-    "js-yaml": "4.1.0"
+    "js-yaml": "4.1.0",
+    "lucide-static": "1.86.0"
   }
 }

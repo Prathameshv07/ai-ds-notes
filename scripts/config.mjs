@@ -109,6 +109,9 @@ export function headingTags(raw) {
   if (!m) return { name: raw, starred: false, marks: null };
   return { name: raw.slice(0, m.index).trimEnd(), starred: m[0].includes('\u2B50'), marks: m[0].includes('[2M]') ? 2 : null };
 }
+// Icon flows and cards (plan 8.5, decision 55): steps per flow, and blocks per note (a row of cards counts once).
+export const FLOW_STEPS = [3, 6];
+export const VISUAL_BLOCKS_MAX = 2;
 export const COURSE_SECTION_NAMES = { whatIs: 'What this job is', whereAmI: 'Where am I?', resources: 'Free resources' };
 export const COURSE_SECTIONS = { 'what this job is': 'whatIs', 'where am i': 'whereAmI', 'free resources': 'resources' };
 

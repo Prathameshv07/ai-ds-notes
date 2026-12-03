@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import * as BASE from './config.mjs';
+import { createRequire } from 'node:module';
 
 // The active profile's settings (plan Section 18): the ai-ds-notes defaults from config.mjs,
 // overridden by the chosen profile. Set at the start of every build.
@@ -34,6 +35,22 @@ export function profileConfig(name) {
 }
 
 const ENGINE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'engine');
+// Lucide icons for ```flow blocks and [!card] callouts (plan 8.5): only the ones the notes name are
+// bundled into assets/icons-extra.js, so pages never download the whole set.
+let LUCIDE_DIR = null;
+try { LUCIDE_DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('lucide-static/package.json')), 'icons'); } catch (e) {
+  const guess = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'node_modules', 'lucide-static', 'icons');
+  if (fs.existsSync(guess)) LUCIDE_DIR = guess;
+}
+const lucideHas = (name) => !!LUCIDE_DIR && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) && fs.existsSync(path.join(LUCIDE_DIR, `${name}.svg`));
+const usedIcons = new Set();
+// The steps of a flow block: "icon: Label -> icon: Label". Exported for tests.
+export function parseFlow(src) {
+  return src.replace(/\s*\n\s*/g, ' ').split(/\s*->\s*/).map((s) => s.trim()).filter(Boolean).map((s) => {
+    const m = s.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*:\s*(.+)$/);
+    return m ? { icon: m[1], label: m[2].trim() } : { icon: null, label: s };
+  });
+}
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const USAGE = 'Usage: node scripts/build.mjs [--check] [--strict] [--profile=ai-ds-notes|class-notes] [--root=<repo>] [--out=<dir>]';
 
@@ -277,6 +294,7 @@ function registryText(rows) {
 
 export function build(opts = {}) {
   C = profileConfig(opts.profile ?? 'ai-ds-notes');
+  usedIcons.clear();
   const flat = C.layout === 'flat';
   const root = path.resolve(opts.root ?? '.');
   const contentDir = path.join(root, 'content');
@@ -432,6 +450,39 @@ export function build(opts = {}) {
             `move the whole section ${after ? `to just after "## ${after.s.name}"` : 'to the top'}; order: ${C.SECTION_ORDER[fm.type].join(' → ')}`);
         }
       }
+    }
+
+    // icon flows and cards (plan 8.5, decision 55)
+    {
+      let blocks = 0;
+      const fenceRe = /^ {0,3}(`{3,}|~{3,})flow[ \t]*\r?\n([\s\S]*?)\r?\n {0,3}\1[ \t]*$/gm;
+      for (const m of body.matchAll(fenceRe)) {
+        blocks++;
+        const line = bodyLine + body.slice(0, m.index).split('\n').length - 1;
+        const steps = parseFlow(m[2]);
+        const bad = steps.filter((s) => !s.icon);
+        if (bad.length) warn(f, `line ${line}: flow step "${bad[0].label.slice(0, 40)}" has no icon`, 'write each step as "icon-name: Label", joined by "->", e.g. "user: User program -> cpu: CPU traps"');
+        const [lo, hi] = C.FLOW_STEPS;
+        if (steps.length < lo || steps.length > hi) warn(f, `line ${line}: a flow with ${steps.length} steps (plan 8.5: ${lo}–${hi})`, steps.length > hi ? 'split it, or use a Mermaid diagram for a longer process' : 'use a sentence instead, or add the missing steps');
+        for (const s of steps) if (s.icon) { if (lucideHas(s.icon)) usedIcons.add(s.icon); else warn(f, `line ${line}: "${s.icon}" is not a Lucide icon name`, 'pick a name from https://lucide.dev/icons (lowercase, with hyphens)'); }
+      }
+      let prevCard = false;
+      for (const sec of scan.sections) {
+        for (const l of sec.lines) {
+          if (l.inCode) continue;
+          const cm = l.text.match(/^\s*>\s*\[!card\][+-]?\s*(.*)$/i);
+          if (cm) {
+            if (!prevCard) blocks++; // a row of cards counts as one block
+            prevCard = true;
+            const t = cm[1].match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*·\s*(\S.*)$/);
+            if (!t) warn(f, `line ${l.line}: a [!card] needs "icon-name · Title"`, 'e.g. "> [!card] id-card · Process ID (PID)"');
+            else if (lucideHas(t[1])) usedIcons.add(t[1]);
+            else warn(f, `line ${l.line}: "${t[1]}" is not a Lucide icon name`, 'pick a name from https://lucide.dev/icons (lowercase, with hyphens)');
+          } else if (l.text.trim() && !/^\s*>/.test(l.text)) prevCard = false;
+        }
+        prevCard = false;
+      }
+      if (blocks > C.VISUAL_BLOCKS_MAX) warn(f, `${blocks} flow/card blocks (plan 8.5: at most about ${C.VISUAL_BLOCKS_MAX} per note)`, 'keep the ones where the picture carries meaning; use text or a Mermaid diagram for the rest');
     }
 
     // flashcards
@@ -926,6 +977,15 @@ export function build(opts = {}) {
   write('flashcards.json', flashcards);
   if (fs.existsSync(contentDir)) fs.cpSync(contentDir, path.join(outDir, 'content'), { recursive: true });
   if (fs.existsSync(ENGINE_DIR)) fs.cpSync(ENGINE_DIR, outDir, { recursive: true });
+  // icons named in flow blocks and cards, merged into window.ICONS by note.html
+  const extra = {};
+  for (const name of [...usedIcons].sort()) {
+    const svg = fs.readFileSync(path.join(LUCIDE_DIR, `${name}.svg`), 'utf8');
+    extra[name] = (svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/) || [])[1].replace(/\s*\n\s*/g, ' ').trim();
+  }
+  fs.mkdirSync(path.join(outDir, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'assets', 'icons-extra.js'),
+    `/* Lucide icons (ISC licence) named in this site's flow blocks and cards; generated by the build. */\nwindow.ICONS = Object.assign(window.ICONS || {}, ${JSON.stringify(extra)});\n`);
   fs.writeFileSync(path.join(outDir, '.nojekyll'), ''); // let GitHub Pages serve every file as-is
   if (C.registry && oldRegistry !== newRegistry) fs.writeFileSync(regPath, newRegistry);
 

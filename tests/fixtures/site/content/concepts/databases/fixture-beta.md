@@ -17,6 +17,17 @@ Placeholder.
 ## Explained
 ### Q1. Placeholder?
 Placeholder.
+### Q2. Placeholder flow and cards?
+```flow
+user: Placeholder program -> cpu: CPU **traps** -> shield: Kernel runs it -> user: Result returns
+```
+
+> [!card] id-card · Placeholder ID
+> Unique placeholder number, like an ID card.
+
+> [!card] timer · Placeholder timer
+> Counts placeholder ticks.
+
 ## Key facts and formulas
 - Placeholder.
 ## Self-check

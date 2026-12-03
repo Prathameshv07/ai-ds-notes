@@ -672,3 +672,48 @@ html.overlay-open, html.overlay-open body{ overflow:hidden; }
 .admin-actions .btn, .btn.btn-small{ font-size:.8rem; padding:.2rem .55rem; margin:0 .2rem .2rem 0; }
 .admin-log{ margin-top:1rem; font-size:.88rem; }
 .linklike{ background:none; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; cursor:pointer; }
+
+/* Icon flows and cards (plan 8.5, 12; decision 55) */
+.flow{ margin:1.2rem 0; padding:.9rem .6rem; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.flow-steps{ list-style:none; margin:0; padding:0; display:flex; align-items:flex-start; justify-content:center; flex-wrap:wrap; gap:.3rem 0; }
+.flow-step{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:.45rem; width:7.6rem; padding:.2rem .3rem; }
+.flow-icon{ display:grid; place-items:center; width:3rem; height:3rem; border-radius:50%; color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border:1.5px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.flow-icon .icon{ width:1.45rem; height:1.45rem; }
+.flow-label{ font-size:.86rem; line-height:1.3; }
+.flow-arrow{ align-self:flex-start; margin-top:1.5rem; width:2.2rem; height:2px; position:relative; flex:none;
+  background:repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 6px, transparent 6px 10px); background-size:20px 2px; }
+.flow-arrow::after{ content:""; position:absolute; right:-2px; top:-4px; border:5px solid transparent; border-left:7px solid color-mix(in srgb, var(--accent) 70%, transparent); border-right:0; }
+@media (max-width:560px){
+  .flow-steps{ flex-direction:column; align-items:center; }
+  .flow-step{ flex-direction:row; width:auto; min-width:14rem; text-align:left; }
+  .flow-arrow{ margin:0 0 0 0; width:2px; height:1.4rem; align-self:center;
+    background:repeating-linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 6px, transparent 6px 10px); background-size:2px 20px; }
+  .flow-arrow::after{ right:auto; left:-4px; top:auto; bottom:-3px; border:5px solid transparent; border-top:7px solid color-mix(in srgb, var(--accent) 70%, transparent); border-bottom:0; }
+}
+.card-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(12rem, 1fr)); gap:.8rem; margin:1.1rem 0; }
+.icard{ display:flex; flex-direction:column; gap:.35rem; padding:.9rem 1rem; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface);
+  border-top:3px solid color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.icard-icon{ display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:10px; color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.icard-icon .icon{ width:1.4rem; height:1.4rem; }
+.icard-title{ font-weight:600; }
+.icard-body{ font-size:.92rem; color:var(--ink); }
+.icard-body > :first-child{ margin-top:0; } .icard-body > :last-child{ margin-bottom:0; }
+
+/* Motion: only when allowed (JS adds .motion-ok), never with reduced motion, never in print */
+@media (prefers-reduced-motion: no-preference){
+  .flow-arrow{ animation:flow-dash 1.2s linear infinite; }
+  .motion-ok .note-body > .note-section:not(.in-view){ opacity:0; transform:translateY(10px); }
+  .motion-ok .note-body > .note-section.in-view:not(.no-anim){ animation:sec-in .45s ease-out both; }
+  .flow .flow-step{ animation:none; }
+  .motion-ok .note-body > .note-section.in-view:not(.no-anim) .flow-step{ animation:step-in .4s ease-out both; animation-delay:calc(var(--i, 0) * 90ms + .15s); }
+}
+@keyframes flow-dash{ from{ background-position:0 0; } to{ background-position:20px 0; } }
+@media (max-width:560px){ @keyframes flow-dash{ from{ background-position:0 0; } to{ background-position:0 20px; } } }
+@keyframes sec-in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@keyframes step-in{ from{ opacity:0; transform:scale(.92); } to{ opacity:1; transform:none; } }
+@media print{
+  .note-body > .note-section{ opacity:1 !important; transform:none !important; animation:none !important; }
+  .flow-arrow, .flow-step{ animation:none !important; }
+  .flow, .icard{ break-inside:avoid; }
+}

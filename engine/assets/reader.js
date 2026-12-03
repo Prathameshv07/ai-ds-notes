@@ -683,6 +683,7 @@
       const bodyHtml = br < 0 ? '' : rest.slice(br).replace(/^<br\s*\/?>\s*/i, '');
       if (bodyHtml.trim()) first.innerHTML = bodyHtml; else first.remove();
 
+      if (type === 'card') { bq.replaceWith(renderCard(titleHtml, bq)); return; }
       const style = CALLOUT_STYLES[type] || CALLOUT_STYLES.note;
       // "Answer: B" in a closed answer's title would give the answer away, so it shows only once opened.
       const hidesAnswer = type === 'answer' && fold === '-' && /answer\s*:/i.test(titleHtml.replace(/<[^>]+>/g, ''));
@@ -711,6 +712,30 @@
     });
   }
 
+  // Icon card (plan 8.5): "> [!card] id-card · Process ID (PID)" then its text. Cards next to each
+  // other form a grid (groupCards).
+  function renderCard(titleHtml, bq) {
+    const m = titleHtml.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*·\s*([\s\S]+)$/);
+    const card = document.createElement('div');
+    card.className = 'icard';
+    card.innerHTML = `<div class="icard-icon">${(m && icon(m[1])) || icon('square')}</div><div class="icard-title">${m ? m[2] : titleHtml}</div>`;
+    const body = document.createElement('div');
+    body.className = 'icard-body';
+    while (bq.firstChild) body.appendChild(bq.firstChild);
+    if (body.textContent.trim() || body.querySelector('img, svg, table')) card.appendChild(body);
+    return card;
+  }
+  function groupCards(root) {
+    root.querySelectorAll('.icard').forEach((c) => {
+      if (c.parentElement.classList.contains('card-grid')) return;
+      const grid = document.createElement('div');
+      grid.className = 'card-grid';
+      c.before(grid);
+      let n = c;
+      while (n && n.classList && n.classList.contains('icard')) { const next = n.nextElementSibling; grid.appendChild(n); n = next; }
+    });
+  }
+
   // (A) … (E) lines in a quiz become an option list. Stored as data for exit tickets (Phase 1.5).
   function formatQuiz(box, body) {
     body.querySelectorAll(':scope > p').forEach((p) => {
@@ -733,6 +758,24 @@
       flush();
       p.replaceWith(frag);
     });
+  }
+
+  // Icon flow (plan 8.5, decision 55): "icon: Label -> icon: Label" as icons joined by arrows.
+  // Alt text comes from the labels; arrows move gently unless the device asks for reduced motion.
+  function renderFlow(src) {
+    const steps = src.replace(/\s*\n\s*/g, ' ').split(/\s*->\s*/).map((s) => s.trim()).filter(Boolean).map((s) => {
+      const m = s.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*:\s*(.+)$/);
+      return m ? { icon: m[1], label: m[2] } : { icon: null, label: s };
+    });
+    const fig = document.createElement('figure');
+    fig.className = 'flow';
+    const plain = steps.map((s) => s.label.replace(/[*_`$]/g, ''));
+    fig.setAttribute('role', 'img');
+    fig.setAttribute('aria-label', `Flow: ${plain.join(', then ')}`);
+    const inline = (t) => (window.marked ? marked.parseInline(t) : esc(t));
+    fig.innerHTML = `<ol class="flow-steps" aria-hidden="true">${steps.map((s, i) =>
+      `${i ? '<li class="flow-arrow"><span></span></li>' : ''}<li class="flow-step" style="--i:${i}"><span class="flow-icon">${icon(s.icon) || icon('circle-dot')}</span><span class="flow-label">${inline(s.label)}</span></li>`).join('')}</ol>`;
+    return fig;
   }
 
   function convertCode(root) {
@@ -761,6 +804,8 @@
         if (accTitle) wrap.insertAdjacentHTML('beforeend', `<figcaption class="diagram-caption">${esc(accTitle)}</figcaption>`);
         pre.replaceWith(wrap);
         mermaidCount++;
+      } else if (lang === 'flow') {
+        pre.replaceWith(renderFlow(code.textContent));
       } else if (lang === 'output') {
         pre.className = 'output-block';
         pre.dataset.label = 'Output';
@@ -1128,6 +1173,7 @@
     article.className = 'note-body';
     article.innerHTML = marked.parse(body);
     convertCallouts(article);
+    groupCards(article);
     const { mermaidCount, codeCount } = convertCode(article);
     addHeadingIds(article);
     wrapSections(article);
@@ -1232,6 +1278,7 @@
     setupTocTracking();
     setupPrint();
     setupAuthorTools(n, article);
+    setupMotion(article);
 
     await Promise.all([mermaidCount ? renderMermaid(article) : null, codeCount ? highlightCode(article) : null]);
     jumpToHash();
@@ -1392,6 +1439,23 @@
       a.innerHTML = icon('pencil');
       h.appendChild(a);
     });
+  }
+
+  // Subtle motion (plan 12, decision 55): sections fade in as they scroll into view. Nothing moves when
+  // the device asks for reduced motion, and print always shows everything (CSS).
+  function setupMotion(article) {
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    const secs = [...article.querySelectorAll(':scope > .note-section')];
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    // sections already on screen (or above it, after a jump to a link) show at once, without animating
+    const vh = window.innerHeight;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top < vh) s.classList.add('in-view', 'no-anim'); else io.observe(s); });
+    document.documentElement.classList.add('motion-ok');
+    // a jump to a section further down (contents, #link) shows it at once
+    window.addEventListener('hashchange', () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const s = el && el.closest('.note-section'); if (s) s.classList.add('in-view'); });
   }
 
   function jumpToHash() {

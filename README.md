@@ -151,6 +151,27 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Icon flows, cards and motion (plan 8.5 and 12, decision 55)
+
+````
+```flow
+user: User program -> cpu: CPU traps -> shield: Kernel runs the call -> user: Result returns
+```
+
+> [!card] id-card · Process ID (PID)
+> Unique number given to each process, like an ID card.
+````
+
+- A **flow** is icons joined by arrows (`<lucide-icon>: <label>`, steps joined by `->`; 3–6 steps). Its
+  alt text is made from the labels; on phones it runs top to bottom.
+- **Cards** next to each other form a grid. Title: `<lucide-icon> · <title>`.
+- Icon names are any [Lucide](https://lucide.dev/icons) icon. The build copies only the icons the notes
+  name into `assets/icons-extra.js` (from the `lucide-static` package) and warns about unknown names,
+  malformed steps or titles, a flow outside 3–6 steps, and more than about 2 flow/card blocks per note
+  (a row of cards counts once).
+- **Motion:** sections fade in as they scroll into view, flow arrows move gently. All motion is off when
+  the device asks for reduced motion, and in print; a section reached by a link shows at once.
+
 ## Author tools, Step B: admin unlock (plan 12, decision 54)
 
 `admin.html` (on both sites) holds the GitHub token; no other page ever sees it. It follows the
