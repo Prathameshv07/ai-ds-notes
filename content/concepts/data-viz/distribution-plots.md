@@ -168,6 +168,10 @@ In exploratory data analysis ([[exploratory-data-analysis]]) use both: ==the his
 5. ==Draw and label the **axes**==: classes on the x-axis, frequency on the y-axis.
 6. ==Draw **touching bars**==, each as tall as its class frequency, and add a title.
 
+```flow
+ruler: Find the range -> grid-3x3: Choose the number of classes -> ruler-dimension-line: Fix the class width -> table: Count values per class -> chart-column: Draw touching bars
+```
+
 Example: S05 footfall has range 2,486 − 721 = 1,765. Nine classes give width 1,765 ÷ 9 ≈ 196, rounded up to 200, starting at 700 ([[histogram-practical]], Step 2).
 
 ### Q11. How do you draw a box plot?
@@ -178,6 +182,10 @@ Example: S05 footfall has range 2,486 − 721 = 1,765. Nine classes give width 1
 4. ==Draw the **box** from Q1 to Q3==, with a line across it at the median.
 5. ==Draw the **whiskers**== out to the smallest and largest values inside the fences.
 6. ==Mark each **outlier** as a dot== beyond the whiskers.
+
+```flow
+arrow-down-wide-narrow: Sort the data -> calculator: Find Q1, median, Q3 -> ruler: IQR and fences -> box: Box from Q1 to Q3 -> move-vertical: Whiskers to last values inside -> circle-dot: Outliers as dots
+```
 
 Example: the tiffin-service data in the Worked example below gives a box from 46 to 56.5, a median line at 50, whiskers ending at 42 and 58, and one outlier dot at 95.
 
