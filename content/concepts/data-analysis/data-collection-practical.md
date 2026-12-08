@@ -10,158 +10,105 @@ unit: 1
 prerequisites: [business-analytics]
 related: [exploratory-data-analysis-practical, types-of-variables]
 time: 45 min
-status: reviewed
+status: draft
 sources:
   - "pandas documentation: pandas.read_csv, https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
   - "Google Docs Editors Help: View & manage form responses, https://support.google.com/docs/answer/139706"
-  - "Sahyadri Mart sales dataset: content/assets/data/sahyadri-mart-sales.md (synthetic, this site)"
+  - "Sahyadri Mart sales dataset and sample customer survey: content/assets/data/ (synthetic, this site)"
 ---
 
 ## Aim
 
-To collect business datasets from real-life scenarios: **secondary data** from a company's own sales records, and **primary data** from a customer survey, and to load both into Python for analysis.
-
-## Concepts used
-
-- [[business-analytics]]: why a business collects data at all.
-- [[types-of-variables]]: each survey question produces a categorical or numerical variable.
-- [[exploratory-data-analysis]]: the next step after collecting data.
+To collect business datasets from real-life scenarios: **secondary data** from a company's sales records and **primary data** from a customer survey, and load both into Python for analysis.
 
 ## Before the lab
 
-- **Open:** a Google account signed in; the Colab link below opens in your browser. Nothing to install.
-- **Revise:** [[business-analytics]] Q1 (why businesses collect data) and what a CSV file is: a plain-text table, one row per line, values separated by commas.
-- **Prepare your survey (for Steps 8–10):** make a Google Form with 4–5 questions, at least one with numbers (e.g. monthly spend) and one with choices (e.g. how often you shop). Collect at least 10 responses from classmates before the lab.
+- **Software:** Jupyter Notebook from **Anaconda** (pandas is included).
+- **Files:** in one folder, save
+  - the company records [sahyadri-mart-sales.csv](https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv) (right-click → *Save link as…*);
+  - your survey as `customer_survey.csv`: make a Google Form with these 4 questions (store, how often you shop, rating 1–5, monthly spend in ₹) and collect at least 10 responses before the lab. No form? Save the [sample survey](https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sample-customer-survey.csv) under that name.
+- **Revise:** why businesses collect data, [[business-analytics]] Q1; categorical and numerical variables, [[types-of-variables]].
+- **Ready-made notebook (for checking):** [data-collection-practical.ipynb](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-analysis/data-collection-practical.ipynb). Type the code yourself first.
+- **Only a phone?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-analysis/data-collection-practical.ipynb); its cells show how to load both files from the internet.
 
-## Setup (Colab)
+## Diagram
 
-[Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-analysis/data-collection-practical.ipynb). Nothing to install: Colab already has pandas.
-
-- **Dataset:** Sahyadri Mart daily sales, 12 Maharashtra stores, 2024–2025 (synthetic; see its data card in `content/assets/data/`). The code loads it directly from GitHub.
-- **Your own survey (in class):** create a Google Form with 4–5 questions → *Responses* tab → *More* (⋮) → *Download responses (.csv)*. In Colab, run `from google.colab import files; files.upload()`, choose the file, and read it with `pd.read_csv("<file name>.csv", thousands=",")`.
-- The outputs below come from pandas 3. On pandas 2.x (current Colab), text columns show the type `object` instead of `str`; everything else is the same.
+```flow
+clipboard-list: Collect (records, survey) -> download: Download as CSV -> folder-open: Save in the notebook folder -> table: Load with pandas -> clipboard-check: Check and save
+```
 
 ## Steps
 
-1. **Open the notebook.** Click *Open in Colab*, then *File → Save a copy in Drive*, so your changes are kept. *You should see:* a notebook titled "Data Collection Practical" with 5 code cells.
-2. **Run Step 1** (click the cell, press Shift+Enter). *You should see:* `Rows, columns: (8772, 16)`, the period 2024-01-01 to 2025-12-31, `Stores: 12`, and 3 rows of sales.
-3. **Run Step 2.** *You should see:* `(6, 5)` and the column types; *Monthly spend (Rs)* is `float64`, a number.
-4. **Run Step 3.** *You should see:* the survey table with short column names and the timestamp as a date-time.
-5. **Run Step 4.** *You should see:* `monthly_spend` with 1 missing value; S04 Pune 4 responses, S05 Pune 2.
-6. **Run Step 5.** *You should see:* `(6, 5) rows and columns saved`, and `customer_survey.csv` in the Files panel (folder icon on the left).
-7. **Read the Explanation** below and note which data is primary and which is secondary.
-8. **Download your own survey.** In your form: *Responses → More (⋮) → Download responses (.csv)*. *You should see:* a ZIP file in your Downloads folder, with the CSV inside.
-9. **Upload it to Colab.** In a new cell, run `from google.colab import files; files.upload()` and choose the ZIP (or the extracted CSV). *You should see:* the file name and size printed under the cell.
-10. **Load it.** Run `my = pd.read_csv("<file name>", thousands=",")` and then `my.shape` and `my.isna().sum()`. *You should see:* one row per response and the count of missing answers in each column. pandas opens a ZIP holding one CSV directly.
+1. ==**Export your survey responses.**== Google Form → *Responses* → *More* (⋮) → *Download responses (.csv)*. Open the ZIP, extract the CSV into your folder and rename it `customer_survey.csv`.
+   → **You should see:** `sahyadri-mart-sales.csv` and `customer_survey.csv` side by side.
+2. ==**Open a new notebook in that folder.**== Anaconda Navigator → Jupyter Notebook → your folder → *New → Python 3*; name it `data_collection`. Run each cell with **Shift+Enter**.
+   → **You should see:** both CSV files in Jupyter's file list.
+3. ==**Load the company records.**== ⭐
+   ```python
+   import pandas as pd
+   sales = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])
+   sales.shape
+   ```
+   → **You should see:** `(8772, 16)`.
+4. ==**Look at the first rows.**==
+   ```python
+   sales.head(3)
+   ```
+   → **You should see:** three rows for store `S01`, Mumbai, from `2024-01-01`.
+5. ==**Check what the records cover.**==
+   ```python
+   print(sales["date"].min().date(), "to", sales["date"].max().date(), "|", sales["store_id"].nunique(), "stores")
+   ```
+   → **You should see:** `2024-01-01 to 2025-12-31 | 12 stores`.
+6. ==**Load the survey.**== ⭐
+   ```python
+   survey = pd.read_csv("customer_survey.csv", thousands=",")
+   survey.shape
+   ```
+   → **You should see:** `(12, 5)` for the sample; with your form, one row per response.
+7. ==**Give the columns short names.**==
+   ```python
+   survey.columns = ["timestamp", "store", "frequency", "rating", "monthly_spend"]
+   survey.head(3)
+   ```
+   → **You should see:** the same answers under the new names; `3,200` is now `3200.0`.
+8. ==**Check the data types.**==
+   ```python
+   survey.dtypes
+   ```
+   → **You should see:** `rating int64`, `monthly_spend float64`, the rest `object`.
+9. ==**Count missing answers.**== ⭐
+   ```python
+   survey.isna().sum()
+   ```
+   → **You should see:** `monthly_spend 1`, all other columns `0`.
+10. ==**Summarise the answers.**==
+    ```python
+    print(survey["store"].value_counts())
+    print("Average monthly spend (Rs):", round(survey["monthly_spend"].mean()))
+    ```
+    → **You should see:** `S04 Pune 7`, `S05 Pune 5` and `Average monthly spend (Rs): 3300`.
+11. ==**Save the cleaned survey.**== ⭐
+    ```python
+    survey.to_csv("customer_survey_clean.csv", index=False)
+    print(pd.read_csv("customer_survey_clean.csv").shape)
+    ```
+    → **You should see:** `(12, 5)` and the new file in your folder.
+12. ==**Label your data**== in a Markdown cell: which dataset is primary, which secondary, and why.
+    → **You should see:** two lines you can copy into the journal.
 
-## Code
+## Verify it worked
 
-### Step 1. Secondary data: the company's sales records
-
-```python
-# Step 1. Secondary data: the store chain's own daily sales records
-import pandas as pd
-
-url = ("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/"
-       "content/assets/data/sahyadri-mart-sales.csv")
-sales = pd.read_csv(url, parse_dates=["date"])
-
-print("Rows, columns:", sales.shape)
-print("Period:", sales["date"].min().date(), "to", sales["date"].max().date())
-print("Stores:", sales["store_id"].nunique())
-print(sales[["date", "store_id", "city", "footfall", "revenue_inr"]].head(3))
-```
-
-### Step 2. Primary data: a customer survey export
-
-```python
-# Step 2. Primary data: customer survey responses exported from Google Forms as CSV.
-# In class, use your own form's CSV: files.upload() in Colab, then pd.read_csv("your_file.csv").
-# Here, a sample export is written inline so the code runs anywhere.
-from io import StringIO
-
-survey_csv = """Timestamp,Which store do you visit?,How often do you shop?,Rate our service (1-5),Monthly spend (Rs)
-20/11/2026 10:02:11,S04 Pune,Weekly,4,"3,200"
-20/11/2026 10:05:40,S05 Pune,Daily,5,"6,500"
-20/11/2026 10:09:03,S04 Pune,Monthly,3,"1,200"
-20/11/2026 10:15:27,S05 Pune,Weekly,4,"2,800"
-20/11/2026 10:21:55,S04 Pune,Weekly,2,"2,500"
-20/11/2026 10:30:18,S04 Pune,Fortnightly,5,
-"""
-survey = pd.read_csv(StringIO(survey_csv), thousands=",")
-print(survey.shape)
-print(survey.dtypes)
-```
-
-### Step 3. Tidy the column names and types
-
-```python
-# Step 3. Tidy the column names so they are easy to type in code
-survey.columns = ["timestamp", "store", "frequency", "rating", "monthly_spend"]
-survey["timestamp"] = pd.to_datetime(survey["timestamp"], format="%d/%m/%Y %H:%M:%S")
-print(survey)
-```
-
-### Step 4. First quality check
-
-```python
-# Step 4. First quality check of the collected data
-print("Missing values per column:")
-print(survey.isna().sum())
-print("\nResponses per store:")
-print(survey["store"].value_counts())
-```
-
-### Step 5. Save the collected data
-
-```python
-# Step 5. Save the collected survey data for later analysis
-survey.to_csv("customer_survey.csv", index=False)
-print(pd.read_csv("customer_survey.csv").shape, "rows and columns saved")
-```
+- `sales.shape` is `(8772, 16)` and `survey.shape` has as many rows as your form's response count.
+- `customer_survey_clean.csv` opens with `pd.read_csv` and has the short column names.
 
 ## Output
 
-### Step 1
-
 ```output
-Rows, columns: (8772, 16)
-Period: 2024-01-01 to 2025-12-31
-Stores: 12
-        date store_id    city  footfall  revenue_inr
-0 2024-01-01      S01  Mumbai      1615       763590
-1 2024-01-02      S01  Mumbai      1601       807240
-2 2024-01-03      S01  Mumbai      1669       846930
-```
+(8772, 16)
+2024-01-01 to 2025-12-31 | 12 stores
 
-### Step 2
-
-```output
-(6, 5)
-Timestamp                        str
-Which store do you visit?        str
-How often do you shop?           str
-Rate our service (1-5)         int64
-Monthly spend (Rs)           float64
-dtype: object
-```
-
-### Step 3
-
-```output
-            timestamp     store    frequency  rating  monthly_spend
-0 2026-11-20 10:02:11  S04 Pune       Weekly       4         3200.0
-1 2026-11-20 10:05:40  S05 Pune        Daily       5         6500.0
-2 2026-11-20 10:09:03  S04 Pune      Monthly       3         1200.0
-3 2026-11-20 10:15:27  S05 Pune       Weekly       4         2800.0
-4 2026-11-20 10:21:55  S04 Pune       Weekly       2         2500.0
-5 2026-11-20 10:30:18  S04 Pune  Fortnightly       5            NaN
-```
-
-### Step 4
-
-```output
-Missing values per column:
+(12, 5)
 timestamp        0
 store            0
 frequency        0
@@ -169,88 +116,89 @@ rating           0
 monthly_spend    1
 dtype: int64
 
-Responses per store:
 store
-S04 Pune    4
-S05 Pune    2
+S04 Pune    7
+S05 Pune    5
 Name: count, dtype: int64
+Average monthly spend (Rs): 3300
 ```
-
-### Step 5
-
-```output
-(6, 5) rows and columns saved
-```
-
-## Explanation
-
-### What kinds of data did we collect?
-
-==Primary data is collected first-hand for the current purpose; secondary data already exists, collected earlier or by someone else.==
-
-| | Primary | Secondary |
-|---|---|---|
-| Example here | Customer survey (Step 2) | Sales records from the billing system (Step 1) |
-| Cost and time | High | Low |
-| Fits the question? | Exactly, you designed it | Partly, it was collected for another reason |
-| Typical sources | ==Surveys, interviews, observation, experiments== | ==Company records, government data== (data.gov.in), ==Kaggle, reports, APIs== |
-
-Data can also be ==**internal** (from inside the company==, like the sales records) or ==**external** (from outside==, like census or weather data).
-
-### What does each step show?
-
-- **Step 1:** one `read_csv` call loads two years of records: 8,772 rows = 12 stores × 731 days. Always check the shape, the date range and the number of stores first: they tell you whether you received what you expected.
-- **Step 2:** the survey questions become columns. `thousands=","` turns "3,200" into the number 3200; without it, monthly spend would be read as text.
-- **Step 3:** long question texts are renamed to short, code-friendly names, and the timestamp text is converted into a real date-time.
-- **Step 4:** one customer skipped the spend question, so `monthly_spend` has one missing value (`NaN`). Also, the survey has 4 responses from S04 and only 2 from S05: too few, and unbalanced, to compare the stores yet.
-- **Step 5:** the cleaned data is saved, so later practicals can load it without repeating these steps.
-
-### What makes collected data good?
-
-==Good data is **relevant** to the question, **accurate**, **complete**, **timely**, and **representative**== of the people or events it describes. ==Plan what to ask, whom to ask and how many before collecting.== A survey filled in only by happy weekend customers cannot describe all customers.
 
 ## Common errors and fixes
 
-| What you see | Why | Fix |
+| Message or symptom | Cause | Fix |
 |---|---|---|
-| `FileNotFoundError: [Errno 2] No such file or directory: 'your_file.csv'` | The file was not uploaded, or the name is spelt differently | Run `files.upload()` again; copy the exact name from the Files panel |
-| `HTTPError: HTTP Error 404: Not Found` | A typo in the dataset URL | Copy the URL again from the data card or Step 1 |
-| `TypeError` when you take `.mean()` of monthly spend (the wording differs between pandas versions) | Without `thousands=","`, "3,200" is read as text | Add `thousands=","` to `read_csv` |
-| `ValueError: Length mismatch: Expected axis has 6 elements, new values have 5 elements` | The list of new column names has a different length from the columns | Give exactly one new name per column; check with `survey.columns` |
-| `ValueError: time data "20/11/2026 10:02:11" doesn't match format ...` | The date format string does not match the file, e.g. month and day swapped | Use `%d/%m/%Y %H:%M:%S` for day/month/year; check one value first |
-| The downloaded file is a `.zip`, not a `.csv` | Google Forms packs responses into a ZIP | Upload the ZIP and read it directly, or extract the CSV first |
-| `str` where your teacher's screen shows `object` | Different pandas versions name text columns differently | Nothing to fix; both mean text |
+| `FileNotFoundError: [Errno 2] No such file or directory: 'customer_survey.csv'` | The file is elsewhere, still inside the ZIP, or named differently (e.g. `Customer Survey.csv`) | Extract it into the notebook's folder and rename it exactly |
+| `TypeError: can only concatenate str (not "int") to str` in Step 10 | `thousands=","` was left out, so "3,200" was read as text | Add `thousands=","` in Step 6 and run Steps 6–10 again |
+| `ValueError: Length mismatch: Expected axis has 5 elements, new values have 4 elements` | Your form has a different number of questions than the list of names | Give exactly one name per column; check with `survey.columns` |
+| `KeyError: 'Monthly spend'` | The old long name is used after renaming | Use the new short names, e.g. `monthly_spend` |
+| `NameError: name 'pd' is not defined` | A cell was run before Step 3, or the kernel restarted | Run Step 3 again (or *Kernel → Restart & Run All*) |
+| The survey file is a `.zip` | Google Forms packs responses into a ZIP | Extract it; `pd.read_csv` can also read a ZIP holding one CSV |
+
+## Journal
+
+Write these in your journal:
+
+- **Aim:** as above.
+- **Requirements:** Jupyter Notebook (Anaconda), pandas; `sahyadri-mart-sales.csv` (company records), `customer_survey.csv` (Google Form responses).
+- **Diagram:** collect → download as CSV → save in the folder → load with pandas → check and save.
+- **Main steps:** `pd.read_csv` for both files (`thousands=","` for the survey); shape and date range checked; columns renamed; `isna().sum()` for missing answers; `to_csv` to save.
+- **Output:** 8,772 sales rows for 12 stores (2024–2025); 12 survey responses, 1 missing spend; average spend ₹3,300.
+- **Conclusion:** secondary data (company records) is large and cheap but collected for another purpose; primary data (the survey) is small but answers exactly our question. Both were loaded, checked and saved for analysis.
+
+## Full configuration
+
+> [!example]- Full program (reference)
+> ```python
+> import pandas as pd
+> sales = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])
+> print(sales.shape)
+> print(sales.head(3))
+> print(sales["date"].min().date(), "to", sales["date"].max().date(), "|", sales["store_id"].nunique(), "stores")
+> survey = pd.read_csv("customer_survey.csv", thousands=",")
+> survey.columns = ["timestamp", "store", "frequency", "rating", "monthly_spend"]
+> print(survey.shape)
+> print(survey.dtypes)
+> print(survey.isna().sum())
+> print(survey["store"].value_counts())
+> print("Average monthly spend (Rs):", round(survey["monthly_spend"].mean()))
+> survey.to_csv("customer_survey_clean.csv", index=False)
+> ```
+
+## Why it works
+
+==Primary data is collected first-hand for the current purpose; secondary data already exists, collected earlier or by someone else.== Both become a pandas DataFrame, so they can be checked the same way.
+
+| What you typed or saw | What it means |
+|---|---|
+| `(8772, 16)` | 12 stores × 731 days = 8,772 rows; 16 columns |
+| `parse_dates=["date"]` | Reads the date column as dates, so `.min()` and `.max()` give real dates |
+| `nunique()` = 12 | Counts different store IDs |
+| `thousands=","` | Reads "3,200" as the number 3200 instead of text |
+| `3200.0` and `float64` | A column with a blank (`NaN`) is stored as decimals |
+| `object` | Text columns (store, frequency, timestamp) |
+| `isna().sum()` = 1 | One customer skipped the spend question |
+| `3300` | Mean of the 11 answered spends: 36,300 ÷ 11 |
+| `index=False` | Saves without adding a row-number column |
 
 ## Try it
 
-Add a sixth question to the survey: "Did you use a discount coupon? (Yes/No)". Add the answers Yes, No, Yes, Yes, No, No to the six rows of `survey_csv`, rerun Steps 2–4, and answer: what data type does pandas give the new column, and what percentage of customers used a coupon?
+Add a fifth question to your form, "Did you use a coupon? (Yes/No)", collect new responses, and repeat Steps 6–10. What type does pandas give the new column, and what share of customers used a coupon?
 
 > [!answer]- Answer
-> The new column is text (`str` on pandas 3, `object` on pandas 2.x), because the answers are words: a categorical variable. `survey["coupon"].value_counts(normalize=True)` gives Yes 0.5 and No 0.5, so 50% of customers used a coupon. (Rename the column to `coupon` in Step 3 by adding it to the list of names.)
+> The column is `object` (text): a categorical variable. Rename it in Step 7 (add a sixth name, e.g. `coupon`), then `survey["coupon"].value_counts(normalize=True)` gives the share of Yes and No.
 
 ## Viva questions
 
-1. What is the difference between primary and secondary data? Give one business example of each.
-2. Name four sources of secondary data an Indian retail company could use.
-3. Why did we pass `thousands=","` to `read_csv`? What would happen without it?
-4. What does `NaN` mean in a pandas DataFrame, and how did we count such values?
-5. Why should you check the shape and date range of a dataset right after loading it?
-6. Give two reasons why a survey's results might not represent all customers.
-7. What is the difference between internal and external data?
-
-## Flashcards
-
-What is primary data? :: Data collected first-hand for the current purpose, e.g. a survey
-What is secondary data? :: Data that already exists, collected earlier or by someone else, e.g. company records
-Give two sources of secondary data. :: Any two of: company records, data.gov.in, Kaggle, published reports, APIs
-Which pandas function reads a CSV file? :: pd.read_csv()
-Which read_csv option turns "3,200" into 3200? :: thousands=","
-How do you count missing values in each column? :: df.isna().sum()
-What does df.shape return? :: A tuple (number of rows, number of columns)
-How do you export a Google Form's responses as CSV? :: Responses tab → More (⋮) → Download responses (.csv)
+1. **Primary vs secondary data?** Primary is collected first-hand for this purpose (our survey); secondary already exists (company records).
+2. **Two sources of secondary data?** Company records, data.gov.in, Kaggle, published reports.
+3. **Why `thousands=","`?** So "3,200" is read as a number, not text.
+4. **What does `NaN` mean?** A missing value; `isna().sum()` counts them per column.
+5. **Why check `shape` first?** To confirm you received all the rows and columns you expected.
+6. **Qualities of good data?** Relevant, accurate, complete, timely and representative.
+7. **Why might a survey not represent all customers?** Too few responses, or only one kind of customer answered (for example, only weekend shoppers).
 
 ## Sources
 
 - pandas documentation: [pandas.read_csv](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)
 - Google Docs Editors Help: [View & manage form responses](https://support.google.com/docs/answer/139706)
-- Sahyadri Mart sales dataset: data card in `content/assets/data/sahyadri-mart-sales.md` (synthetic, this site)
+- Sahyadri Mart sales dataset and sample customer survey: data cards in `content/assets/data/` (synthetic, this site)

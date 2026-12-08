@@ -2,10 +2,18 @@
 
 **File:** `sahyadri-mart-sales.csv` · **Rows:** 8,772 (12 stores × 731 days) · **Columns:** 16 · **Size:** about 0.9 MB
 **Period:** 1 Jan 2024 to 31 Dec 2025 · **One row =** one store on one day
-**Load in Python / Colab:**
+**Download:** [sahyadri-mart-sales.csv](https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv) (right-click → *Save link as…*), into the folder where you keep your notebooks. Never open and re-save it in Excel: that can change the date format.
+
+**Load in Jupyter Notebook (Anaconda):**
 
 ```python
 import pandas as pd
+df = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])
+```
+
+**On Colab (phone, no Anaconda):** load it from the internet instead:
+
+```python
 url = "https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv"
 df = pd.read_csv(url, parse_dates=["date"])
 ```
