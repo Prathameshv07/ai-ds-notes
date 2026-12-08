@@ -172,7 +172,7 @@ In exploratory data analysis ([[exploratory-data-analysis]]) use both: ==the his
 ruler: Find the range -> grid-3x3: Choose the number of classes -> ruler-dimension-line: Fix the class width -> table: Count values per class -> chart-column: Draw touching bars
 ```
 
-Example: S05 footfall has range 2,486 − 721 = 1,765. Nine classes give width 1,765 ÷ 9 ≈ 196, rounded up to 200, starting at 700 ([[histogram-practical]], Step 2).
+Example: S05 footfall has range 2,486 − 721 = 1,765. Nine classes give width 1,765 ÷ 9 ≈ 196, rounded up to 200, starting at 700 ([[histogram-practical]], Step 3).
 
 ### Q11. How do you draw a box plot?
 

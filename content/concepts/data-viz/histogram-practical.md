@@ -14,6 +14,7 @@ status: draft
 sources:
   - "Matplotlib documentation: matplotlib.pyplot.hist, https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.hist.html"
   - "pandas documentation: pandas.cut and Series.value_counts, https://pandas.pydata.org/docs/reference/api/pandas.cut.html"
+  - "Jupyter Notebook documentation, https://jupyter-notebook.readthedocs.io/"
   - "Sahyadri Mart sales dataset: content/assets/data/sahyadri-mart-sales.md (synthetic, this site)"
 ---
 
@@ -21,138 +22,135 @@ sources:
 
 To create histograms of business variables in Python and use them to describe each variable's distribution: its centre, spread, shape and unusual values.
 
-## Concepts used
+## Before the lab
 
-- [[distribution-plots]]: what a histogram is, bins, and the common shapes.
-- [[central-tendency]]: mean versus median, which the shape explains.
-- [[skewness-and-kurtosis]]: the skewness number printed in Step 5.
+- **Software:** Jupyter Notebook from Anaconda. pandas and Matplotlib come with it.
+- **Files:** save both into one folder:
+  - the dataset [sahyadri-mart-sales.csv](https://prathameshv07.github.io/ai-ds-notes/content/assets/data/sahyadri-mart-sales.csv): Sahyadri Mart daily sales (synthetic), one row per store per day; its data card lists the columns;
+  - the notebook [histogram-practical.ipynb](https://prathameshv07.github.io/ai-ds-notes/content/assets/notebooks/data-viz/histogram-practical.ipynb).
+  - If a link opens as text instead of downloading, go back and use **Save link as** (long-press on a phone).
+- **Revise:** [[distribution-plots]] Q2, Q4 and Q5 (histograms, bins, shapes) and [[central-tendency]] (mean versus median).
+- **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-viz/histogram-practical.ipynb) (optional) runs it on a phone; follow the note at the top of the notebook to load the CSV from the web.
 
-## Setup (Colab)
+## Diagram
 
-[Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-viz/histogram-practical.ipynb). Nothing to install.
-
-- **Dataset:** Sahyadri Mart daily sales (synthetic; its data card in `content/assets/data/` lists every column). One row = one store on one day.
-- Most steps use **S05**, the Pune Express store, as in the earlier practicals.
-- **Libraries:** pandas for the data, matplotlib for the charts. `plt.hist()` is the core function; pandas' `df["col"].plot.hist()` calls it for you.
-- The outputs below come from pandas 3 and matplotlib 3.11. On current Colab versions, numbers and charts are the same.
-
-## Code
-
-### Step 1. Load the data, pick S05 (the Pune Express store) and set a clean chart style
-
-```python
-# Step 1. Load the data, pick S05 (the Pune Express store) and set a clean chart style
-import pandas as pd
-import matplotlib.pyplot as plt
-
-url = ("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/"
-       "content/assets/data/sahyadri-mart-sales.csv")
-df = pd.read_csv(url, parse_dates=["date"])
-s05 = df[df["store_id"] == "S05"]
-plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False})
-BLUE = "#257de0"   # one colour for one variable
-print("Days for S05:", len(s05), "| footfall from", s05["footfall"].min(), "to", s05["footfall"].max())
+```flow
+file-spreadsheet: Load the CSV -> table: Frequency table -> chart-column: Histogram -> sliders-horizontal: Try bin counts -> scan-search: Describe the shape
 ```
 
-### Step 2. A frequency table first: count S05's days in footfall classes of width 200
+## Steps
 
-```python
-# Step 2. A frequency table first: count S05's days in footfall classes of width 200
-edges = list(range(700, 2501, 200))            # 700, 900, ..., 2500
-classes = pd.cut(s05["footfall"], bins=edges, right=False)   # [700, 900) means 700 to 899
-table = classes.value_counts(sort=False).rename("days").to_frame()
-table["percent"] = (table["days"] / len(s05) * 100).round(1)
-print(table.to_string())
-print("Total days:", table["days"].sum())
-```
+1. ==Open Jupyter in the practical folder==: Anaconda Navigator → Jupyter Notebook (or type `jupyter notebook` in Anaconda Prompt), go to the folder, and open `histogram-practical.ipynb` or a new notebook there.
+   → You should see: `sahyadri-mart-sales.csv` and the notebook in Jupyter's file list.
+2. Load the data and pick S05, the Pune Express store.
+   ```python
+   # Step 2. Load the data, pick S05 (the Pune Express store) and set a clean chart style
+   import pandas as pd
+   import matplotlib.pyplot as plt
 
-### Step 3. Draw the same table as a histogram, and mark the mean and median
+   df = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])
+   # No CSV file (Colab or phone)? Use this line instead:
+   # df = pd.read_csv("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv", parse_dates=["date"])
+   s05 = df[df["store_id"] == "S05"]
+   plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False})
+   BLUE = "#257de0"   # one colour for one variable
+   print("Days for S05:", len(s05), "| footfall from", s05["footfall"].min(), "to", s05["footfall"].max())
+   ```
+   → You should see: `Days for S05: 731 | footfall from 721 to 2486`
+3. ==Build a frequency table== with `pd.cut` and `value_counts` ⭐
+   ```python
+   # Step 3. A frequency table first: count S05's days in footfall classes of width 200
+   edges = list(range(700, 2501, 200))            # 700, 900, ..., 2500
+   classes = pd.cut(s05["footfall"], bins=edges, right=False)   # [700, 900) means 700 to 899
+   table = classes.value_counts(sort=False).rename("days").to_frame()
+   table["percent"] = (table["days"] / len(s05) * 100).round(1)
+   print(table.to_string())
+   print("Total days:", table["days"].sum())
+   ```
+   → You should see: 9 classes totalling 731 days; the biggest, `[1100, 1300)`, has 244 days.
+4. ==Draw the histogram== with `plt.hist`, and mark the mean and median ⭐
+   ```python
+   # Step 4. Draw the same table as a histogram, and mark the mean and median
+   f = s05["footfall"]
+   plt.figure(figsize=(7, 4))
+   plt.hist(f, bins=edges, color=BLUE, edgecolor="white")
+   plt.axvline(f.mean(), color="#191919", linestyle="--", linewidth=1.5, label=f"Mean {f.mean():.0f}")
+   plt.axvline(f.median(), color="#f47230", linewidth=2, label=f"Median {f.median():.0f}")
+   plt.title("S05 Pune Express: daily footfall, 2024-25")
+   plt.xlabel("Footfall (visitors per day)")
+   plt.ylabel("Number of days")
+   plt.legend(frameon=False)
+   plt.show()
+   ```
+   → You should see: one hump, tallest at 1,100–1,300, with a long tail to the right; the median line (1,227) sits left of the mean (1,257).
+5. ==Redraw with 4, 25 and 200 bins==
+   ```python
+   # Step 5. Same data, different bin counts: too few hide the shape, too many show noise
+   fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), sharey=False)
+   for ax, b in zip(axes, [4, 25, 200]):
+       ax.hist(f, bins=b, color=BLUE, edgecolor="white", linewidth=0.5)
+       ax.set_title(f"{b} bins")
+       ax.set_xlabel("Footfall")
+   axes[0].set_ylabel("Number of days")
+   plt.tight_layout()
+   plt.show()
+   ```
+   → You should see: 4 bins hide the shape; 25 show one hump and a right tail; 200 look like noise.
+6. ==Compare the shapes of three variables== with `.skew()` ⭐
+   ```python
+   # Step 6. Three variables, three shapes: average bill, footfall and rainfall
+   s01 = df[df["store_id"] == "S01"]
+   cols = {
+       "S05 average bill (Rs)": s05["revenue_inr"] / s05["transactions"],
+       "S05 footfall": s05["footfall"],
+       "S01 Mumbai rainfall (mm)": s01["rainfall_mm"],
+   }
+   fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
+   for ax, (name, x) in zip(axes, cols.items()):
+       ax.hist(x.dropna(), bins=25, color=BLUE, edgecolor="white", linewidth=0.5)
+       ax.set_title(name)
+       ax.set_xlabel(f"mean {x.mean():.0f}, median {x.median():.0f}")
+       print(f"{name:26s} mean {x.mean():8.1f}  median {x.median():8.1f}  skewness {x.skew():5.2f}")
+   axes[0].set_ylabel("Number of days")
+   plt.tight_layout()
+   plt.show()
+   ```
+   → You should see: a symmetric bill (skewness −0.01), right-skewed footfall (0.93) and J-shaped rainfall (3.66).
+7. ==Split a two-humped histogram by store type== ⭐
+   ```python
+   # Step 7. All 12 stores together: the average bill has two humps. Why?
+   df["avg_bill"] = df["revenue_inr"] / df["transactions"]      # rupees per bill
+   fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharex=True, sharey=True)
+   axes[0].hist(df["avg_bill"], bins=50, color=BLUE, edgecolor="white", linewidth=0.5)
+   axes[0].axvline(df["avg_bill"].mean(), color="#191919", linestyle="--", linewidth=1.5,
+                   label=f"Mean Rs {df['avg_bill'].mean():.0f}")
+   axes[0].set_title("All stores together")
+   axes[0].legend(frameon=False)
+   for kind, colour in [("Express", BLUE), ("Supermarket", "#f47230")]:
+       part = df.loc[df["store_type"] == kind, "avg_bill"]
+       axes[1].hist(part, bins=50, range=(df["avg_bill"].min(), df["avg_bill"].max()),
+                    color=colour, alpha=0.7, edgecolor="white", linewidth=0.5, label=kind)
+   axes[1].set_title("Split by store type")
+   axes[1].legend(frameon=False)
+   for ax in axes:
+       ax.set_xlabel("Average bill (Rs per bill)")
+   axes[0].set_ylabel("Number of store-days")
+   plt.tight_layout()
+   plt.show()
+   print(df.groupby("store_type")["avg_bill"].agg(["mean", "median"]).round(0).to_string())
+   between = df["avg_bill"].between(450, 530).mean() * 100
+   print(f"Store-days with an average bill between Rs 450 and Rs 530: {between:.1f}%")
+   ```
+   → You should see: Express stores form the left hump (median bill ₹356), Supermarkets the right (₹662); only 1.6% of store-days fall in the gap.
 
-```python
-# Step 3. Draw the same table as a histogram, and mark the mean and median
-f = s05["footfall"]
-plt.figure(figsize=(7, 4))
-plt.hist(f, bins=edges, color=BLUE, edgecolor="white")
-plt.axvline(f.mean(), color="#191919", linestyle="--", linewidth=1.5, label=f"Mean {f.mean():.0f}")
-plt.axvline(f.median(), color="#f47230", linewidth=2, label=f"Median {f.median():.0f}")
-plt.title("S05 Pune Express: daily footfall, 2024-25")
-plt.xlabel("Footfall (visitors per day)")
-plt.ylabel("Number of days")
-plt.legend(frameon=False)
-plt.show()
-```
+## Verify it worked
 
-### Step 4. Same data, different bin counts: too few hide the shape, too many show noise
-
-```python
-# Step 4. Same data, different bin counts: too few hide the shape, too many show noise
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.4), sharey=False)
-for ax, b in zip(axes, [4, 25, 200]):
-    ax.hist(f, bins=b, color=BLUE, edgecolor="white", linewidth=0.5)
-    ax.set_title(f"{b} bins")
-    ax.set_xlabel("Footfall")
-axes[0].set_ylabel("Number of days")
-plt.tight_layout()
-plt.show()
-```
-
-### Step 5. Three variables, three shapes: average bill, footfall and rainfall
-
-```python
-# Step 5. Three variables, three shapes: average bill, footfall and rainfall
-s01 = df[df["store_id"] == "S01"]
-cols = {
-    "S05 average bill (Rs)": s05["revenue_inr"] / s05["transactions"],
-    "S05 footfall": s05["footfall"],
-    "S01 Mumbai rainfall (mm)": s01["rainfall_mm"],
-}
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
-for ax, (name, x) in zip(axes, cols.items()):
-    ax.hist(x.dropna(), bins=25, color=BLUE, edgecolor="white", linewidth=0.5)
-    ax.set_title(name)
-    ax.set_xlabel(f"mean {x.mean():.0f}, median {x.median():.0f}")
-    print(f"{name:26s} mean {x.mean():8.1f}  median {x.median():8.1f}  skewness {x.skew():5.2f}")
-axes[0].set_ylabel("Number of days")
-plt.tight_layout()
-plt.show()
-```
-
-### Step 6. All 12 stores together: the average bill has two humps. Why?
-
-```python
-# Step 6. All 12 stores together: the average bill has two humps. Why?
-df["avg_bill"] = df["revenue_inr"] / df["transactions"]      # rupees per bill
-fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharex=True, sharey=True)
-axes[0].hist(df["avg_bill"], bins=50, color=BLUE, edgecolor="white", linewidth=0.5)
-axes[0].axvline(df["avg_bill"].mean(), color="#191919", linestyle="--", linewidth=1.5,
-                label=f"Mean Rs {df['avg_bill'].mean():.0f}")
-axes[0].set_title("All stores together")
-axes[0].legend(frameon=False)
-for kind, colour in [("Express", BLUE), ("Supermarket", "#f47230")]:
-    part = df.loc[df["store_type"] == kind, "avg_bill"]
-    axes[1].hist(part, bins=50, range=(df["avg_bill"].min(), df["avg_bill"].max()),
-                 color=colour, alpha=0.7, edgecolor="white", linewidth=0.5, label=kind)
-axes[1].set_title("Split by store type")
-axes[1].legend(frameon=False)
-for ax in axes:
-    ax.set_xlabel("Average bill (Rs per bill)")
-axes[0].set_ylabel("Number of store-days")
-plt.tight_layout()
-plt.show()
-print(df.groupby("store_type")["avg_bill"].agg(["mean", "median"]).round(0).to_string())
-between = df["avg_bill"].between(450, 530).mean() * 100
-print(f"Store-days with an average bill between Rs 450 and Rs 530: {between:.1f}%")
-```
+- The frequency table in Step 3 totals **731** days, and each bar in Step 4 is exactly as tall as its row in the table.
+- In Step 7 the blue (Express) and orange (Supermarket) histograms each have **one** hump, side by side.
 
 ## Output
 
-### Step 1
-
-```output
-Days for S05: 731 | footfall from 721 to 2486
-```
-
-### Step 2
+### Step 3
 
 ```output
               days  percent
@@ -169,15 +167,15 @@ footfall
 Total days: 731
 ```
 
-### Step 3
-
-![Histogram of S05's daily footfall in bins of width 200 from 700 to 2,500. The tallest bar is 1,100 to 1,300 with about 244 days; bars fall away slowly to the right up to 2,500. A solid median line at 1,227 sits just left of a dashed mean line at 1,257](../../assets/img/data-viz/histogram-practical-step3.png)
-
 ### Step 4
 
-![Three histograms of the same S05 footfall data. With 4 bins the shape is hidden in two fat bars; with 25 bins a single hump with a right tail is clear; with 200 bins the bars become thin, noisy spikes](../../assets/img/data-viz/histogram-practical-step4.png)
+![Histogram of S05's daily footfall in bins of width 200 from 700 to 2,500. The tallest bar is 1,100 to 1,300 with about 244 days; bars fall away slowly to the right up to 2,500. A solid median line at 1,227 sits just left of a dashed mean line at 1,257](../../assets/img/data-viz/histogram-practical-step4.png)
 
 ### Step 5
+
+![Three histograms of the same S05 footfall data. With 4 bins the shape is hidden in two fat bars; with 25 bins a single hump with a right tail is clear; with 200 bins the bars become thin, noisy spikes](../../assets/img/data-viz/histogram-practical-step5.png)
+
+### Step 6
 
 ```output
 S05 average bill (Rs)      mean    401.5  median    401.1  skewness -0.01
@@ -185,11 +183,11 @@ S05 footfall               mean   1257.3  median   1227.0  skewness  0.93
 S01 Mumbai rainfall (mm)   mean      6.3  median      0.0  skewness  3.66
 ```
 
-![Three histograms side by side. S05 average bill is a symmetric bell around Rs 400 with mean 402 and median 401. S05 footfall has one hump and a long right tail, mean 1,257 and median 1,227. S01 Mumbai rainfall is J-shaped: about 575 days in the first bar (0 to 5.5 mm), most of them dry and a long thin tail to 138 mm, mean 6 and median 0](../../assets/img/data-viz/histogram-practical-step5.png)
+![Three histograms side by side. S05 average bill is a symmetric bell around Rs 400 with mean 402 and median 401. S05 footfall has one hump and a long right tail, mean 1,257 and median 1,227. S01 Mumbai rainfall is J-shaped: about 575 days in the first bar (0 to 5.5 mm), most of them dry and a long thin tail to 138 mm, mean 6 and median 0](../../assets/img/data-viz/histogram-practical-step6.png)
 
-### Step 6
+### Step 7
 
-![Left: histogram of the average bill of all 12 stores, with two humps, one around Rs 350 and one around Rs 650, and a dashed mean line at Rs 491 in the nearly empty gap between them. Right: the same data split by store type, Express in blue forming the left hump and Supermarket in orange forming the right hump](../../assets/img/data-viz/histogram-practical-step6.png)
+![Left: histogram of the average bill of all 12 stores, with two humps, one around Rs 350 and one around Rs 650, and a dashed mean line at Rs 491 in the nearly empty gap between them. Right: the same data split by store type, Express in blue forming the left hump and Supermarket in orange forming the right hump](../../assets/img/data-viz/histogram-practical-step7.png)
 
 ```output
               mean  median
@@ -199,42 +197,32 @@ Supermarket  673.0   662.0
 Store-days with an average bill between Rs 450 and Rs 530: 1.6%
 ```
 
-## Explanation
+## Common errors and fixes
 
-### Steps 2–3: a histogram is a frequency table, drawn
-
-- `pd.cut(..., bins=edges, right=False)` puts each day into a class such as `[1100, 1300)`: 1,100 included, 1,300 not.
-- Each bar in Step 3 has exactly the height of its row in Step 2. ==A histogram is a frequency table drawn as touching bars.==
-- **Reading it:** most days (81%) fall between 900 and 1,500 visitors. The bars climb steeply on the left and fall slowly on the right: a **right-skewed** shape.
-- The long right tail pulls the mean (1,257) above the median (1,227). For staffing a typical day, the median is the safer figure.
-
-### Step 4: bin count changes the story
-
-| Bins | What you see | Verdict |
+| What you see | Why | Fix |
 |---|---|---|
-| 4 | Two fat bars; the tail is hidden | Too few |
-| 25 | One hump, a clear right tail | About right |
-| 200 | Spikes and holes from random noise | Too many |
+| `FileNotFoundError: [Errno 2] No such file or directory: 'sahyadri-mart-sales.csv'` | The CSV is not in the notebook's folder, or the browser renamed it (`sahyadri-mart-sales (1).csv`, `.csv.txt`) | Move it next to the notebook and rename it exactly; `import os; os.listdir()` shows the files Python sees |
+| The same `FileNotFoundError` in Colab | Colab has no copy of the CSV | Use the commented web line in Step 2 instead of the first `df = ...` line |
+| `KeyError: 'Footfall'` | Column names are case-sensitive | Type `footfall`; `df.columns` lists every name |
+| `NameError: name 'edges' is not defined` | A later cell was run before Step 3 | Kernel → Restart & Run All |
+| `ValueError: bins must increase monotonically.` | Class edges typed out of order | Use `list(range(700, 2501, 200))` |
 
-Sturges' rule gives $1 + \log_2 731 \approx 11$ bins; Step 3 used 9 bins of a round width, 200. ==Choose the bins, then check that the shape survives a different choice.==
+## Journal
 
-### Step 5: three variables, three shapes
+Write in your journal:
+- **Aim** and **Requirements:** Jupyter Notebook (Anaconda), pandas, Matplotlib, `sahyadri-mart-sales.csv`.
+- **Main steps:** the highlighted phrase of each step, with the code of the ⭐ steps.
+- **Output:** the frequency table (Step 3) and the histograms of Steps 4 and 7.
+- **Conclusion:** S05's daily footfall is right-skewed (mean 1,257 > median 1,227); the two-humped average bill is two store types mixed together.
 
-| Variable | Shape | Mean vs median | Skewness |
-|---|---|---|---|
-| S05 average bill | Symmetric, bell-like | 401.5 ≈ 401.1 | −0.01 |
-| S05 footfall | Right-skewed | 1,257 > 1,227 | 0.93 |
-| S01 rainfall | Extremely right-skewed, J-shaped | 6.3 ≫ 0.0 | 3.66 |
+## Why it works
 
-Rainfall shows why shape matters. 537 of S01's 731 days (73%) had no rain at all, so the median is 0 mm. The mean of 6.3 mm describes almost no actual day: it is the monsoon downpours averaged over the whole year.
-
-### Step 6: two humps mean two groups
-
-- The left chart has two humps with a near-empty valley between them. The mean bill, ₹491, falls in that valley: only 1.6% of store-days have a bill between ₹450 and ₹530.
-- The right chart explains it: Express stores (median bill ₹356) and Supermarkets (₹662) are two different populations stored in one column.
-- ==A bimodal histogram is a signal to split the data by a category.== Any analysis of "the average bill" must be done per store type.
-
-`range=(...)` makes both groups use the same bin edges, and `alpha=0.7` makes the bars slightly see-through, so the two groups can be compared fairly.
+- `range(700, 2501, 200)` makes edges 700, 900, …, 2,500, covering the quietest day (721) and the busiest (2,486). `right=False` makes each class `[a, b)`: 1,300 is counted in `[1300, 1500)`.
+- `plt.hist` counts the values in each bin and draws touching bars; `edgecolor="white"` draws thin lines so each bin stays visible.
+- `axvline` draws a vertical line at the mean or median.
+- `.skew()` is about 0 for symmetric data and positive for a long right tail.
+- In Step 7, `range=` gives both groups the same bins and `alpha=0.7` makes the bars see-through, so the groups compare fairly.
+- `figsize=(7, 4)` is the chart size in inches; `"#257de0"` is the blue colour code.
 
 ## Try it
 
@@ -255,7 +243,7 @@ Start from: `r = df.loc[df["store_id"] == "S01", "revenue_inr"] / 1e5`
 > ```output
 > mean 10.77  median 10.41  skewness 1.70  max 30.05
 > ```
-> One hump around ₹9–11 lakh with a long, thin right tail up to a single ₹30 lakh day (in the Diwali season). Right-skewed: mean ₹10.77 lakh > median ₹10.41 lakh.
+> One hump around ₹9–11 lakh with a long, thin right tail up to a single ₹30 lakh day (Diwali 2025). Right-skewed: mean ₹10.77 lakh > median ₹10.41 lakh.
 
 ## Viva questions
 
@@ -265,21 +253,12 @@ Start from: `r = df.loc[df["store_id"] == "S01", "revenue_inr"] / 1e5`
 4. In a right-skewed distribution, which is larger, the mean or the median? Why?
 5. S01's median rainfall is 0 mm but its mean is 6.3 mm. Which would you report, and why?
 6. What does a histogram with two humps tell you? What would you do next?
-7. Why did Step 6 use the same `range` for both store types?
-8. Name two things a histogram shows that the mean and standard deviation do not.
-
-## Flashcards
-
-matplotlib function to draw a histogram? :: plt.hist(x, bins=...)
-pandas shortcut for a histogram of a column? :: df["col"].plot.hist(bins=...)
-How do you build a frequency table with fixed class edges in pandas? :: pd.cut(x, bins=edges).value_counts(sort=False)
-What does right=False do in pd.cut? :: Makes classes [a, b): include the left edge, exclude the right
-Why add edgecolor="white" to plt.hist? :: Thin gaps make each bin visible without breaking the continuous axis
-How do you overlay two groups' histograms fairly? :: Same bins (range=...), alpha for transparency, and a legend
-pandas method for skewness of a column? :: df["col"].skew()
+7. Why did Step 7 use the same `range` for both store types?
+8. Why must the CSV file be in the same folder as the notebook?
 
 ## Sources
 
 - Matplotlib documentation: [matplotlib.pyplot.hist](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.hist.html)
 - pandas documentation: [pandas.cut](https://pandas.pydata.org/docs/reference/api/pandas.cut.html), [Series.value_counts](https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html)
+- [Jupyter Notebook documentation](https://jupyter-notebook.readthedocs.io/)
 - Sahyadri Mart sales dataset: data card in `content/assets/data/sahyadri-mart-sales.md` (synthetic, this site)
