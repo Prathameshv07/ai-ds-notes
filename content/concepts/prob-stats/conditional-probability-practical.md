@@ -20,109 +20,88 @@ sources:
 
 To calculate the probabilities of different outcomes from simulated experiments, and to calculate conditional probabilities, test independence and apply Bayes' theorem on business data.
 
-## Concepts used
-
-- [[probability-basics]]: classical and empirical probability, addition rule.
-- [[conditional-probability]]: conditional probability, independence, Bayes' theorem.
-
 ## Before the lab
 
-- **Open:** a Google account and the *Open in Colab* link in Setup. Nothing to install; it also runs on a phone, but a laptop is easier.
+- **Software:** Jupyter Notebook (Anaconda). pandas, NumPy, SciPy and Matplotlib come with Anaconda; nothing else to install.
+- **Files:** download [conditional-probability-practical.ipynb](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/conditional-probability-practical.ipynb) and the dataset [sahyadri-mart-sales.csv](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/data/sahyadri-mart-sales.csv) (on each page, click *Download raw file*) and put both **in the same folder**. The first cell reads the CSV by its file name.
+- **Phone only?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/conditional-probability-practical.ipynb) instead and, in the first cell, use the commented `# df = pd.read_csv("https://…")` line in place of the line above it.
 - **Revise first:** [[conditional-probability]] Q1 (conditional probability), Q3 (independence) and Q4 (Bayes' theorem).
 - **Know the data:** skim the dataset's data card (`content/assets/data/sahyadri-mart-sales.md`): one row is one store on one day, 16 columns.
-- **Colab basics:** click a cell and press **Shift+Enter** to run it; a cell's output appears just below it.
-
-## Setup (Colab)
-
-[Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/conditional-probability-practical.ipynb). Nothing to install.
-
-- **Dataset:** Sahyadri Mart daily sales (synthetic; its data card in `content/assets/data/` lists every column). One row = one store on one day.
-- The outputs below come from pandas 3.0 and NumPy 2.5; the notebook gives identical numbers on pandas 2.2 and NumPy 2.0 (current Colab).
-- Random numbers use `np.random.default_rng(2026)`, a fixed seed, so your results match these exactly when you run the cells in order.
 
 ## Steps
 
-1. Open the notebook with the *Open in Colab* link. You should see the title **Probabilities from Simulations and Sales Data (ABA Unit 2, Practical 2)**.
-2. Click *File → Save a copy in Drive*, so your changes are kept. You should see "Copy of" in the notebook's name.
-3. Run the **Step 1** cell (Load the sales data and set up the random generator). You should see `Rows, columns: (8772, 16)`.
-4. Run the **Step 2** cell (Simulate 100,000 throws of two dice and tabulate the sums). You should see `2      0.0280  0.0278`.
-5. Run the **Step 3** cell (Probabilities of events: simulated vs exact). You should see `P(sum >= 10)           : 0.1656   exact 0.1667`.
-6. Run the **Step 4** cell (Two events in the sales data: festival day, and high-sales day (a store's top 10%)). You should see `P(festival) = 0.0438`.
-7. Run the **Step 5** cell (Joint counts, conditional probabilities and a test of independence). You should see `high            0    1   All`.
-8. Run the **Step 6** cell (Bayes' theorem: P(festival | high), by formula and by direct count). You should see `By Bayes' theorem: 0.290   By direct count: 0.290`.
-9. Add a new cell below the last step (*+ Code*), type the **Try it** variation and run it. You should see numbers you can check against the collapsed answer.
+1. Open the notebook in Jupyter: start *Anaconda Navigator → Jupyter Notebook*, go to your folder and click `conditional-probability-practical.ipynb`. Run each cell with **Shift+Enter**, in order.
+   → You should see the title **Probabilities from Simulations and Sales Data (ABA Unit 2, Practical 2)**.
+2. ==Step 1: Load data and seed the generator==
+   ```python
+   # Step 1. Load the sales data and set up the random generator
+   import numpy as np
+   import pandas as pd
 
-## Code
+   df = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])   # the CSV sits beside this notebook
+   # Colab on a phone (no file to download)? Use this line instead:
+   # df = pd.read_csv("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv", parse_dates=["date"])
 
-### Step 1. Load the sales data and set up the random generator
+   rng = np.random.default_rng(2026)
+   print("Rows, columns:", df.shape)
+   ```
+   → You should see `Rows, columns: (8772, 16)`.
+3. ==Step 2: Simulate two dice==
+   ```python
+   # Step 2. Simulate 100,000 throws of two dice and tabulate the sums
+   d1 = rng.integers(1, 7, size=100_000)
+   d2 = rng.integers(1, 7, size=100_000)
+   total = d1 + d2
+   sim = pd.Series(total).value_counts(normalize=True).sort_index()
+   exact = pd.Series({s: (6 - abs(s - 7)) / 36 for s in range(2, 13)})
+   print(pd.DataFrame({"simulated": sim.round(4), "exact": exact.round(4)}).to_string())
+   ```
+   → You should see `2      0.0280  0.0278`.
+4. ==Step 3: Event probabilities: simulated vs exact== ⭐
+   ```python
+   # Step 3. Probabilities of events: simulated vs exact
+   first_even = d1 % 2 == 0
+   print(f"P(sum >= 10)           : {(total >= 10).mean():.4f}   exact {6/36:.4f}")
+   print(f"P(doubles)             : {(d1 == d2).mean():.4f}   exact {6/36:.4f}")
+   print(f"P(sum is 8)            : {(total == 8).mean():.4f}   exact {5/36:.4f}")
+   print(f"P(sum is 8 | 1st even) : {(total[first_even] == 8).mean():.4f}   exact {3/18:.4f}")
+   ```
+   → You should see `P(sum >= 10)           : 0.1656   exact 0.1667`.
+5. ==Step 4: Define events with conditions== ⭐
+   ```python
+   # Step 4. Two events in the sales data: festival day, and high-sales day (a store's top 10%)
+   p90 = df.groupby("store_id")["revenue_inr"].transform(lambda s: s.quantile(0.9))
+   df["high"] = (df["revenue_inr"] > p90).astype(int)
+   print(f"P(festival) = {df['is_festival'].mean():.4f}")
+   print(f"P(high)     = {df['high'].mean():.4f}")
+   ```
+   → You should see `P(festival) = 0.0438`.
+6. ==Step 5: Conditional probability and independence== ⭐
+   ```python
+   # Step 5. Joint counts, conditional probabilities and a test of independence
+   print(pd.crosstab(df["is_festival"], df["high"], margins=True).to_string())
+   p_high_fest = df.loc[df["is_festival"] == 1, "high"].mean()
+   p_high_not = df.loc[df["is_festival"] == 0, "high"].mean()
+   print(f"\nP(high | festival)     = {p_high_fest:.3f}")
+   print(f"P(high | not festival) = {p_high_not:.3f}")
+   both = (df["high"] & df["is_festival"]).mean()
+   print(f"P(high and festival) = {both:.4f}  vs  P(high) x P(festival) = {df['high'].mean() * df['is_festival'].mean():.4f}")
+   ```
+   → You should see a table of counts, then `P(high | festival)     = 0.661`.
+7. ==Step 6: Bayes' theorem== ⭐
+   ```python
+   # Step 6. Bayes' theorem: P(festival | high), by formula and by direct count
+   p_f, p_h = df["is_festival"].mean(), df["high"].mean()
+   bayes = p_high_fest * p_f / p_h
+   direct = df.loc[df["high"] == 1, "is_festival"].mean()
+   print(f"By Bayes' theorem: {bayes:.3f}   By direct count: {direct:.3f}")
+   ```
+   → You should see `By Bayes' theorem: 0.290   By direct count: 0.290`.
 
-```python
-# Step 1. Load the sales data and set up the random generator
-import numpy as np
-import pandas as pd
+## Verify it worked
 
-url = ("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/"
-       "content/assets/data/sahyadri-mart-sales.csv")
-df = pd.read_csv(url, parse_dates=["date"])
-rng = np.random.default_rng(2026)
-print("Rows, columns:", df.shape)
-```
-
-### Step 2. Simulate 100,000 throws of two dice and tabulate the sums
-
-```python
-# Step 2. Simulate 100,000 throws of two dice and tabulate the sums
-d1 = rng.integers(1, 7, size=100_000)
-d2 = rng.integers(1, 7, size=100_000)
-total = d1 + d2
-sim = pd.Series(total).value_counts(normalize=True).sort_index()
-exact = pd.Series({s: (6 - abs(s - 7)) / 36 for s in range(2, 13)})
-print(pd.DataFrame({"simulated": sim.round(4), "exact": exact.round(4)}).to_string())
-```
-
-### Step 3. Probabilities of events: simulated vs exact
-
-```python
-# Step 3. Probabilities of events: simulated vs exact
-first_even = d1 % 2 == 0
-print(f"P(sum >= 10)           : {(total >= 10).mean():.4f}   exact {6/36:.4f}")
-print(f"P(doubles)             : {(d1 == d2).mean():.4f}   exact {6/36:.4f}")
-print(f"P(sum is 8)            : {(total == 8).mean():.4f}   exact {5/36:.4f}")
-print(f"P(sum is 8 | 1st even) : {(total[first_even] == 8).mean():.4f}   exact {3/18:.4f}")
-```
-
-### Step 4. Two events in the sales data: festival day, and high-sales day (a store's top 10%)
-
-```python
-# Step 4. Two events in the sales data: festival day, and high-sales day (a store's top 10%)
-p90 = df.groupby("store_id")["revenue_inr"].transform(lambda s: s.quantile(0.9))
-df["high"] = (df["revenue_inr"] > p90).astype(int)
-print(f"P(festival) = {df['is_festival'].mean():.4f}")
-print(f"P(high)     = {df['high'].mean():.4f}")
-```
-
-### Step 5. Joint counts, conditional probabilities and a test of independence
-
-```python
-# Step 5. Joint counts, conditional probabilities and a test of independence
-print(pd.crosstab(df["is_festival"], df["high"], margins=True).to_string())
-p_high_fest = df.loc[df["is_festival"] == 1, "high"].mean()
-p_high_not = df.loc[df["is_festival"] == 0, "high"].mean()
-print(f"\nP(high | festival)     = {p_high_fest:.3f}")
-print(f"P(high | not festival) = {p_high_not:.3f}")
-both = (df["high"] & df["is_festival"]).mean()
-print(f"P(high and festival) = {both:.4f}  vs  P(high) x P(festival) = {df['high'].mean() * df['is_festival'].mean():.4f}")
-```
-
-### Step 6. Bayes' theorem: P(festival | high), by formula and by direct count
-
-```python
-# Step 6. Bayes' theorem: P(festival | high), by formula and by direct count
-p_f, p_h = df["is_festival"].mean(), df["high"].mean()
-bayes = p_high_fest * p_f / p_h
-direct = df.loc[df["high"] == 1, "is_festival"].mean()
-print(f"By Bayes' theorem: {bayes:.3f}   By direct count: {direct:.3f}")
-```
+- Step 3: every simulated share is within 0.001 of its exact value.
+- Step 6: Bayes' formula and the direct count both give $P(\text{festival} \mid \text{high}) = 0.290$.
 
 ## Output
 
@@ -185,39 +164,23 @@ P(high and festival) = 0.0290  vs  P(high) x P(festival) = 0.0044
 By Bayes' theorem: 0.290   By direct count: 0.290
 ```
 
-## Explanation
-
-### Steps 2–3: outcomes of a simulated experiment
-
-- The simulated share of every sum from 2 to 12 is within 0.001 of the exact value $(6 - |s - 7|)/36$; 7 is the most likely sum.
-- Events are just conditions on the arrays: `total >= 10`, `d1 == d2`.
-- A conditional probability by simulation: ==keep only the cases where the condition holds, then take the share.== `total[first_even] == 8` gives 0.1655 against the exact $3/18 = 0.1667$, while $P(\text{sum is } 8) = 5/36 = 0.139$: knowing the first die is even raises the chance of an 8.
-
-### Step 4: events in real data
-
-A "high-sales day" is a store's own top 10% of days (so a small store's busy day counts too). $P(\text{festival}) = 0.044$; $P(\text{high}) = 0.100$.
-
-### Step 5: conditional probability and independence
-
-| | Value |
-|---|---|
-| $P(\text{high} \mid \text{festival})$ | 254 / 384 = 0.661 |
-| $P(\text{high} \mid \text{not festival})$ | 622 / 8,388 = 0.074 |
-| $P(\text{high and festival})$ | 0.0290 |
-| $P(\text{high}) \times P(\text{festival})$ | 0.0044 |
-
-==Festival days and high-sales days are strongly dependent==: the joint probability is about 6.6 times what independence would give.
-
-### Step 6: Bayes' theorem
-
-$P(\text{festival} \mid \text{high}) = \frac{0.661 \times 0.0438}{0.0999} = 0.290$, the same as counting directly (254 of 876 high days). Although two-thirds of festival days are high, only 29% of high days are festivals: most high days are ordinary weekends.
-
 ## Common errors and fixes
 
-- **`NameError: name 'df' is not defined`** (or `'rng'`, `'np'`, `'stats'`): a cell was run before Step 1, or Colab restarted and forgot everything. **Fix:** *Runtime → Run before* on the current cell, or run the cells again from Step 1.
-- **`HTTPError: HTTP Error 404: Not Found`** in Step 1: the URL was typed or copied incompletely. **Fix:** copy both `url` lines exactly; the file name is `sahyadri-mart-sales.csv`. With no internet you get a `URLError` instead.
+- **`NameError: name 'df' is not defined`** (or `'rng'`, `'np'`, `'stats'`): a cell was run before Step 1, or the kernel was restarted and forgot everything. **Fix:** run the cells again from the first one (*Run → Run All Above Selected Cell*).
+- **`FileNotFoundError: [Errno 2] No such file or directory: 'sahyadri-mart-sales.csv'`** in the first cell: the CSV is not in the same folder as the notebook, or was saved under another name (for example `sahyadri-mart-sales (1).csv`). **Fix:** move or rename the file so it sits beside the notebook with exactly that name.
+- **`HTTPError: HTTP Error 404: Not Found`** (Colab only): the URL in the commented line was changed. **Fix:** uncomment the line exactly as given; with no internet you get a `URLError` instead.
 - **`KeyError: 'revenue'`**: a column name was mistyped. **Fix:** run `print(df.columns)` and copy the exact name (`revenue_inr`).
-- **Your numbers differ slightly from the note:** cells were run out of order or more than once, so the random generator moved on. **Fix:** *Runtime → Restart and run all*.
+- **Your numbers differ slightly from the note:** cells were run out of order or more than once, so the random generator moved on. **Fix:** *Kernel → Restart Kernel and Run All Cells*.
+
+## Journal
+
+Write in your journal: Aim · Requirements · Main steps (the highlighted step phrases and ⭐ code) · Output · Conclusion.
+
+**Conclusion:** Festival days and high-sales days are strongly dependent: P(high | festival) = 0.661 against P(high) = 0.100, yet only 29% of high days are festivals.
+
+## Why it works
+
+An event is a True/False condition on each row, and its probability is `.mean()`, the share of True values. A conditional probability keeps only the rows where the condition holds: $P(A \mid B) = P(A \cap B)/P(B)$. A high-sales day is a store's own top 10%, so `quantile(0.9)` is computed per store with `groupby(...).transform`. Independence would need $P(A \cap B) = P(A)P(B)$; here 0.0290 is 6.6 times 0.0044. Bayes' theorem reverses the condition: $P(F \mid H) = P(H \mid F)P(F)/P(H)$. The seed 2026 fixes the dice.
 
 ## Try it
 
