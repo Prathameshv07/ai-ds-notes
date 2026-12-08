@@ -26,9 +26,8 @@ To create histograms of business variables in Python and use them to describe ea
 
 - **Software:** Jupyter Notebook from Anaconda. pandas and Matplotlib come with it.
 - **Files:** save both into one folder:
-  - the dataset [sahyadri-mart-sales.csv](https://prathameshv07.github.io/ai-ds-notes/content/assets/data/sahyadri-mart-sales.csv): Sahyadri Mart daily sales (synthetic), one row per store per day; its data card lists the columns;
-  - the notebook [histogram-practical.ipynb](https://prathameshv07.github.io/ai-ds-notes/content/assets/notebooks/data-viz/histogram-practical.ipynb).
-  - If a link opens as text instead of downloading, go back and use **Save link as** (long-press on a phone).
+  - the dataset [sahyadri-mart-sales.csv](../../assets/data/sahyadri-mart-sales.csv): Sahyadri Mart daily sales (synthetic), one row per store per day; its [data card](../../assets/data/sahyadri-mart-sales.md) lists the columns;
+  - the notebook [histogram-practical.ipynb](../../assets/notebooks/data-viz/histogram-practical.ipynb).
 - **Revise:** [[distribution-plots]] Q2, Q4 and Q5 (histograms, bins, shapes) and [[central-tendency]] (mean versus median).
 - **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-viz/histogram-practical.ipynb) (optional) runs it on a phone; follow the note at the top of the notebook to load the CSV from the web.
 
