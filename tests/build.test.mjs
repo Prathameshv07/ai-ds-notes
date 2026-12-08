@@ -769,3 +769,21 @@ test('statuses are draft and reviewed; an old "published" is read as reviewed (p
   r = build({ root });
   assert.ok(errors(r).some((e) => e.includes('status "final" is not one of: planned, draft, reviewed')));
 });
+
+test('links to repo files must exist; datasets listed with their CSV (plan v4.6, decision 61)', () => {
+  const root = validTree();
+  fs.mkdirSync(path.join(root, 'content/assets/data'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'content/assets/data/shop.csv'), 'a,b\n1,2\n');
+  fs.writeFileSync(path.join(root, 'content/assets/data/shop.md'), '# Data card: Shop sales\n\n[CSV](shop.csv)\n');
+  const f = path.join(root, 'content/concepts/databases/aa.md');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n## Sources/, '\n## Interview questions\n\n[ok](../../assets/data/shop.csv) [ok2](content/assets/data/shop.md) [web](https://example.org/x.csv)\n[missing](../../assets/notebooks/databases/aa.ipynb)\n[colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/databases/nope.ipynb)\n`[in code](../../nope.csv)`\n\n## Sources'));
+  const r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const w = r.problems.filter((p) => p.msg.includes('does not exist')).map((p) => p.msg);
+  assert.equal(w.length, 2, w.join(' | '));
+  assert.ok(w.some((x) => x.includes('link to content/assets/notebooks/databases/aa.ipynb')));
+  assert.ok(w.some((x) => x.includes('the Colab link opens content/assets/notebooks/databases/nope.ipynb')));
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
+  assert.deepEqual(m.datasets.shop, { title: 'Shop sales', card: 'content/assets/data/shop.md', csv: 'content/assets/data/shop.csv', bytes: 8 });
+  assert.ok(fs.existsSync(path.join(root, 'dist/content/assets/data/shop.csv')), 'assets copied into the site');
+});

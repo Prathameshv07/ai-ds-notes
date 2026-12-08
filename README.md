@@ -151,6 +151,23 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Notebook and dataset downloads (plan v4.6, decision 61)
+
+Everything under `content/` (so `content/assets/notebooks/` and `content/assets/data/`) is copied into the
+site. In a note, link to a file relative to the note (as Obsidian does) or from the repo root:
+
+```
+[Download the notebook (.ipynb)](../../assets/notebooks/prob-stats/correlation-practical.ipynb)
+[Sahyadri Mart sales](../../assets/data/sahyadri-mart-sales.md)      ← data card
+[Download the CSV](content/assets/data/sahyadri-mart-sales.csv)
+[Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/…)   ← optional
+```
+
+- Links to `.ipynb` and `.csv` files **download** (with the file's name) instead of opening as text.
+- A link to a data card (`content/assets/data/<dataset>.md`) opens it as a page, `note.html?data=<dataset>`,
+  with a **Download <dataset>.csv** button and the size.
+- The build warns when a link (or a Colab link to this repo) points to a file that does not exist.
+
 ## Icon flows, cards and motion (plan 8.5 and 12, decision 55)
 
 ````

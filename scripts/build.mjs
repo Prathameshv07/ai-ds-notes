@@ -111,6 +111,26 @@ function listAssets(dir, root) {
   return out;
 }
 
+// Data cards (plan 7.4a): content/assets/data/<dataset>.md beside <dataset>.csv. The site shows each card
+// as a page (note.html?data=<dataset>) with a Download CSV button (plan v4.6, decision 61).
+function listDatasets(dataDir, root) {
+  const out = {};
+  if (!fs.existsSync(dataDir)) return out;
+  for (const f of fs.readdirSync(dataDir).filter((x) => x.endsWith('.md')).sort()) {
+    const name = f.slice(0, -3);
+    const text = fs.readFileSync(path.join(dataDir, f), 'utf8');
+    const h1 = (text.match(/^#\s+(.+)$/m) || [])[1] || name;
+    const csv = path.join(dataDir, `${name}.csv`);
+    out[name] = {
+      title: h1.replace(/^data card:\s*/i, '').trim(),
+      card: path.relative(root, path.join(dataDir, f)).split(path.sep).join('/'),
+      csv: fs.existsSync(csv) ? path.relative(root, csv).split(path.sep).join('/') : null,
+      bytes: fs.existsSync(csv) ? fs.statSync(csv).size : 0,
+    };
+  }
+  return out;
+}
+
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
@@ -449,6 +469,38 @@ export function build(opts = {}) {
           const ref = fm.type === 'practical' ? 'Section 8.2' : C.name === 'class-notes' ? 'Section 18' : 'Section 8.1';
           warn(f, `line ${present[k].s.line}: "## ${present[k].s.name}" is out of order; it comes before "## ${prev.s.name}" (plan ${ref})`,
             `move the whole section ${after ? `to just after "## ${after.s.name}"` : 'to the top'}; order: ${C.SECTION_ORDER[fm.type].join(' → ')}`);
+        }
+      }
+    }
+
+    // links to files in the repo (notebooks, datasets, data cards, images): the file must exist
+    // (plan v4.6, decision 61). Relative to the note, or from the repo root ("content/…"); Colab links
+    // to this repo are checked too.
+    {
+      const noteDirAbs = path.dirname(file);
+      const linkRe = /(!?)\[[^\]\n]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
+      const colabRe = new RegExp(`^https://colab\\.research\\.google\\.com/github/${(C.SITE.repo || '').replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/blob/[^/]+/(.+)$`, 'i');
+      let fence = null, lineNo = bodyLine - 1;
+      for (const raw of body.split('\n')) {
+        lineNo++;
+        const fm2 = raw.match(/^ {0,3}(`{3,}|~{3,})/);
+        if (fm2) { if (!fence) fence = fm2[1]; else if (fm2[1][0] === fence[0] && fm2[1].length >= fence.length) fence = null; continue; }
+        if (fence) continue;
+        for (const m of raw.replace(/`[^`]*`/g, '').matchAll(linkRe)) {
+          const href = m[2];
+          let rel = null;
+          const colab = href.match(colabRe);
+          if (colab) rel = decodeURIComponent(colab[1].split(/[?#]/)[0]);
+          else if (/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) continue;
+          const target = rel ? path.join(root, rel)
+            : href.startsWith('content/') ? path.join(root, decodeURIComponent(href.split(/[?#]/)[0]))
+            : path.resolve(noteDirAbs, decodeURIComponent(href.split(/[?#]/)[0]));
+          if (!target.startsWith(root) || !path.relative(root, target).startsWith('content')) continue;
+          if (!fs.existsSync(target)) {
+            const shown = path.relative(root, target).split(path.sep).join('/');
+            warn(f, `line ${lineNo}: ${colab ? 'the Colab link opens' : 'link to'} ${shown}, which does not exist`,
+              `add the file, or fix the path (relative to the note, e.g. "../../assets/notebooks/<subject>/<note-id>.ipynb", or from the repo root, "content/assets/…")`);
+          }
         }
       }
     }
@@ -912,6 +964,7 @@ export function build(opts = {}) {
     },
     subjectTitles: Object.fromEntries(subjectIds.map((id) => [id, subjectTitle(id)])),
     assets: listAssets(path.join(contentDir, 'assets'), root),
+    datasets: listDatasets(path.join(contentDir, 'assets', 'data'), root),
     notes: notesOut,
     planned: plannedOut,
     subjects: subjects.map(({ id, title, about, path: p, order, groups, intro, notes: nt }) => ({ id, title, about, path: p, order, groups, intro, notes: nt })),

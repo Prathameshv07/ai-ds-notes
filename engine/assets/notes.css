@@ -725,3 +725,9 @@ html.overlay-open, html.overlay-open body{ overflow:hidden; }
 .bulk-moves[hidden]{ display:none; }
 .bulk-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.4rem 0 .6rem; font-size:.9rem; }
 .admin-table .sel-col{ width:2rem; }
+
+/* Downloads (plan v4.6, decision 61) */
+a.dl-link{ display:inline-flex; align-items:center; gap:.3rem; font-weight:500; }
+a.dl-link .icon{ width:1em; height:1em; }
+.dataset-dl{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin:.6rem 0 1.2rem; }
+.card-kicker .icon{ width:1em; height:1em; vertical-align:-.12em; margin-right:.3rem; }

@@ -18,6 +18,8 @@ ENGINE TEST FIXTURE. Placeholder aim.
 ## Before the lab
 - Placeholder: open the tool.
 - Revise [[fixture-alpha]].
+- [Download the notebook (.ipynb)](../../assets/notebooks/databases/fixture-gamma.ipynb) · [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/databases/fixture-gamma.ipynb)
+- Dataset: [Fixture sales](../../assets/data/fixture-sales.md) ([CSV](content/assets/data/fixture-sales.csv))
 
 ## Diagram
 ```mermaid

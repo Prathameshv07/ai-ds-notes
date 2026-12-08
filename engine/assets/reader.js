@@ -658,7 +658,10 @@
       try { return window.katex.renderToString(tex, { displayMode: display, throwOnError: false }); }
       catch (e) { return `<code>${esc(tex)}</code>`; }
     };
-    const resolveUrl = (href) => (/^(?:[a-z]+:|\/|#)/i.test(href) ? href : new URL(href, new URL(noteDir, location.href)).href);
+    // relative to the note's folder (as in Obsidian), or from the repo root when it starts with "content/"
+    const resolveUrl = (href) => (/^(?:[a-z]+:|\/|#)/i.test(href) ? href
+      : href.startsWith('content/') ? new URL(href, location.href).href
+      : new URL(href, new URL(noteDir, location.href)).href);
 
     marked.use({
       gfm: true,
@@ -721,8 +724,20 @@
           return `<img src="${esc(resolveUrl(href))}" alt="${esc(text)}"${title ? ` title="${esc(title)}"` : ''} loading="lazy">`;
         },
         link(href, title, text) {
-          const ext = /^https?:/i.test(href);
-          return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
+          const t = title ? ` title="${esc(title)}"` : '';
+          if (/^https?:/i.test(href)) return `<a href="${esc(href)}"${t} target="_blank" rel="noopener">${text}</a>`;
+          if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(href)) return `<a href="${esc(href)}"${t}>${text}</a>`;
+          // a file in the repo (plan v4.6, decision 61): notebooks and datasets download; a data card opens
+          // as a page with its Download CSV button
+          const url = new URL(resolveUrl(href));
+          const card = url.pathname.match(/\/content\/assets\/data\/([^/]+)\.md$/);
+          if (card && M.datasets && M.datasets[decodeURIComponent(card[1])]) return `<a href="note.html?data=${encodeURIComponent(decodeURIComponent(card[1]))}"${t}>${text}</a>`;
+          const file = decodeURIComponent(url.pathname.split('/').pop() || '');
+          if (/\.(ipynb|csv)$/i.test(file)) {
+            const kind = /\.ipynb$/i.test(file) ? 'Jupyter notebook' : 'CSV data';
+            return `<a class="dl-link" href="${esc(url.href)}" download="${esc(file)}" title="${esc(title || `Download ${file} (${kind})`)}">${icon('download')}${text}</a>`;
+          }
+          return `<a href="${esc(url.href)}"${t}>${text}</a>`;
         },
       },
     });
@@ -1245,7 +1260,29 @@
     return { article, mermaidCount, codeCount };
   }
 
+  // A data card (plan 7.4a, decision 61): the dataset's .md shown as a page, with Download CSV.
+  async function renderDataCard(name) {
+    const d = M.datasets && M.datasets[name];
+    if (!d) return notice(`No dataset called “${esc(name)}”. <a href="index.html">Back to home</a>.`);
+    document.title = `${d.title} · Dataset · ${M.site.title}`;
+    let md;
+    try { const r = await fetch(d.card); if (!r.ok) throw new Error(); md = await r.text(); } catch (e) { return notice('Could not load the data card.'); }
+    try { await loadScript(LIBS.marked); } catch (e) { return notice('Could not load the page libraries. Check your internet connection and reload.'); }
+    setupMarked(d.card);
+    md = md.replace(/^#\s+.+\n/, ''); // the title is shown above
+    const mb = d.bytes ? (d.bytes >= 1048576 ? `${(d.bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(d.bytes / 1024))} KB`) : '';
+    const csvName = d.csv ? d.csv.split('/').pop() : '';
+    app.innerHTML = `<nav class="crumbs"><a href="index.html">Home</a></nav>
+      <p class="card-kicker">${icon('database')}Dataset</p><h1>${esc(d.title)}</h1>
+      ${d.csv ? `<p class="dataset-dl"><a class="btn btn-accent" href="${esc(d.csv)}" download="${esc(csvName)}">${icon('download')}Download ${esc(csvName)}${mb ? ` (${mb})` : ''}</a>
+        <span class="sub">Save it in the same folder as your notebook, then load it with <code>pd.read_csv("${esc(csvName)}")</code>.</span></p>` : ''}
+      <article class="note-body data-card">${marked.parse(md)}</article>`;
+    const art = app.querySelector('.data-card');
+    convertCallouts(art); wrapTables(art); convertCode(art);
+  }
+
   async function renderNote() {
+    if (params.get('data')) return renderDataCard(params.get('data'));
     const id = params.get('id');
     const course = params.get('course');
     const n = id && M.notes[id];
