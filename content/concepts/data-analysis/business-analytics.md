@@ -60,6 +60,10 @@ It turns raw records into action in four steps:
 
 **Data** (sales bills) → **information** (sales per store per month) → **insight** (syrup sales double in winter in two stores) → **decision** (send extra stock to those stores in October).
 
+```flow
+receipt: Data -> table: Information -> lightbulb: Insight -> target: Decision
+```
+
 Four ingredients are always involved:
 - ==**Data:** sales, customers, stock, finance==, web clicks.
 - ==**Methods:** statistics, forecasting, optimization==, simulation.
@@ -116,6 +120,10 @@ A decision normally follows these steps, and analytics supports each one:
 4. ==**Evaluate options:**== predictive models estimate what each option would lead to.
 5. ==**Choose:**== prescriptive methods find the best option within limits (budget, shelf space).
 6. ==**Act and monitor:**== dashboards check whether the decision worked.
+
+```flow
+search: Recognise the problem -> scan-search: Understand the cause -> split: Generate options -> scale: Evaluate options -> circle-check: Choose -> activity: Act and monitor
+```
 
 ==Analytics supports decisions; managers still make them.== Judgment, ethics and context remain human jobs.
 

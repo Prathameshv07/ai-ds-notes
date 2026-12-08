@@ -124,6 +124,15 @@ Never delete an outlier automatically. First ask **why** it is there:
 - ==**Genuine but rare**== (Diwali-day sales): ==keep it==; it is real and often the most important data point.
 - ==**Different group**== (a wholesale order in retail data): ==analyse it separately==.
 
+> [!card] bug · Error
+> Typing mistake or faulty sensor: correct or remove it.
+
+> [!card] party-popper · Genuine but rare
+> Diwali-day sales: keep it, report it separately.
+
+> [!card] users · Different group
+> A wholesale order: analyse it on its own.
+
 ### Q7. Differentiate between univariate and bivariate analysis. [2M]
 
 | | Univariate | Bivariate |
