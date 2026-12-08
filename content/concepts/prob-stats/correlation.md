@@ -95,6 +95,18 @@ No. ==Correlation does not imply causation.== A strong r can arise because:
 
 To argue causation you need more: ==a controlled experiment (A/B test), or comparing like with like==, as the within-store check does.
 
+> [!card] arrow-right · x causes y
+> Ads bring in customers.
+
+> [!card] arrow-left · y causes x
+> Busy stores get bigger ad budgets.
+
+> [!card] git-fork · A confounder drives both
+> Store size raises ad spend and revenue.
+
+> [!card] dices · Coincidence
+> Chance patterns, especially across many pairs.
+
 ### Q5. How do I check for a confounder?
 
 - ==**Split the data** by the suspected third variable== (store, region, season) and ==compute r within each group==. ==If r shrinks a lot, the confounder was doing much of the work==.

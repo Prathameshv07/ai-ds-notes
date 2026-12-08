@@ -95,6 +95,12 @@ Choose a **significance level** α before looking at the data, usually 0.05.
 - ==Lowering α (stricter test) raises β==, for a fixed sample size.
 - ==A larger sample reduces β without raising α.==
 
+> [!card] siren · Type I error (α)
+> False alarm: rejecting a true H0.
+
+> [!card] eye-off · Type II error (β)
+> Missed effect: failing to reject a false H0.
+
 ### Q5. What are the steps of a hypothesis test? ⭐
 
 1. ==State $H_0$ and $H_1$.==

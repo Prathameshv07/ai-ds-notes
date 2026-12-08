@@ -96,6 +96,10 @@ $$P(B) = P(B \mid A)\,P(A) + P(B \mid A')\,P(A')$$
 
 ==$P(A \mid B)$ and $P(B \mid A)$ are usually very different.== Most festival days are high-sales days, but most high-sales days are not festivals.
 
+```flow
+lightbulb: Prior P(A) -> search: New evidence B -> refresh-cw: Bayes' theorem -> target: Posterior P(A given B)
+```
+
 ### Q5. In an office of 100 employees, 60 are men and 40 are women; 30 men and 20 women have a company laptop. Find P(laptop | woman) and P(woman | laptop). Are "woman" and "has a laptop" independent? ⭐
 
 1. ==P(laptop | woman): count of both ÷ count of women== $= 20/40 = 0.5$.

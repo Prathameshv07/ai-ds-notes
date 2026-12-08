@@ -114,6 +114,15 @@ where EV with perfect information $= \sum (\text{best payoff in each state} \tim
 
 Trees handle **sequential** decisions that tables cannot, such as "run a survey first, then decide".
 
+> [!card] square · Decision node
+> A choice you make; its branches are the alternatives.
+
+> [!card] circle · Chance node
+> An uncertain event; its branches carry probabilities.
+
+> [!card] triangle · End node
+> The final payoff of one path through the tree.
+
 ### Q7. What does EMV leave out?
 
 ==EMV ignores risk==: two alternatives with equal EMV can have very different worst cases.

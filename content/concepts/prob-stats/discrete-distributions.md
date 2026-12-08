@@ -89,6 +89,18 @@ $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ counts the ways to choose which $k$ trials 
 
 Mean $np$; variance $np(1 - p)$.
 
+> [!card] hash · Fixed n
+> The number of trials is set in advance.
+
+> [!card] toggle-left · Two outcomes
+> Each trial is a success or a failure.
+
+> [!card] percent · Constant p
+> The success probability never changes.
+
+> [!card] unlink · Independent
+> One trial does not affect another.
+
 ### Q5. What is the Poisson distribution? ⭐
 
 It counts ==the number of events in a fixed interval== of time or space, when events occur independently at a constant average rate $\lambda$ (lambda): calls per hour, accidents per month, typos per page.

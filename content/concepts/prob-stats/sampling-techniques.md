@@ -82,6 +82,18 @@ We use statistics to **estimate** parameters.
 - ==**Cluster:** randomly choose whole groups (clusters) and study everyone in them==, such as 3 of the 12 stores. Cheap, but less precise if clusters differ.
 - ==**Multistage:** combine methods==, such as choose stores, then days, then customers.
 
+> [!card] shuffle · Simple random
+> Every sample of size n equally likely.
+
+> [!card] list-ordered · Systematic
+> Random start, then every k-th unit.
+
+> [!card] layers · Stratified
+> Some units from every group.
+
+> [!card] boxes · Cluster
+> All units from a few random groups.
+
 ### Q4. What are non-probability sampling methods? ⭐
 
 - ==**Convenience:** whoever is easiest to reach==.
