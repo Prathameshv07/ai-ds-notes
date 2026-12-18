@@ -141,7 +141,7 @@ test('template v5 limits: ⭐ count, quiz size, summary lines, lectures, [2M] (w
   const r = build({ root });
   assert.deepEqual(errors(r), []);
   const w = warnings(r).join(' | ');
-  for (const t of ['Explained has 1 ⭐ question (template v5: 2–3)', 'Quick quiz has 3 questions (template v5: 1–2)', 'a Quick quiz question has a ⭐', 'Summary has 1 lines', 'lectures: 3 (expected 1 or 2)', '[2M] in a v5 note']) assert.ok(w.includes(t), t);
+  for (const t of ['Explained has 1 ⭐ question (template v5: 2–3)', 'Quick quiz has 3 questions (template v5: 1–2)', 'a Quick quiz question has a ⭐', 'Summary has 1 lines', 'lectures: 3 (expected 0.5, 1 or 2)', '[2M] in a v5 note']) assert.ok(w.includes(t), t);
 });
 
 test('malformed link fails', () => {
@@ -808,4 +808,25 @@ test('references: sources grouped by book with the topics that use them; v5 flag
   assert.equal(m.notes['fixture-alpha'].v5, undefined);
   assert.ok(!m.syllabi.some((y) => y.units.some((u) => u.items.includes('databases-intro'))), 'intro never on a syllabus page');
   assert.ok(!r.problems.some((p) => p.file.includes('fixture-v5')), r.problems.filter((p) => p.file.includes('fixture-v5')).map((p) => p.msg).join(' | '));
+});
+
+test('v5 limits follow lectures: 0.5, 1 or 2 (plan v5.3, decision 68)', () => {
+  const qn = (n, star) => Array.from({ length: n }, (_, i) => `### Q${i + 1}. Question ${i + 1}?${star ? ' ⭐' : ''}\n\n==Answer.==\n`).join('\n');
+  const cases = [
+    // [lectures, ⭐ questions, quiz questions, expected warnings]
+    [0.5, 1, 1, []], [0.5, 2, 1, []], [0.5, 3, 1, ['Explained has 3 ⭐ questions (template v5: 1–2 for lectures: 0.5)']],
+    [0.5, 1, 2, ['Quick quiz has 2 questions (template v5: 1 for lectures: 0.5)']],
+    [1, 2, 2, []], [1, 1, 1, ['Explained has 1 ⭐ question (template v5: 2–3 for lectures: 1)']],
+    [2, 6, 3, []], [2, 2, 1, ['Explained has 2 ⭐ questions (template v5: 3–6 for lectures: 2)']],
+    [2, 3, 4, ['Quick quiz has 4 questions (template v5: 1–3 for lectures: 2)']],
+  ];
+  for (const [lec, stars, quiz, want] of cases) {
+    const root = tree({ 'content/concepts/databases/aa.md': v5theory('aa', { lectures: lec, explained: qn(stars, true), quiz: qn(quiz, false).replace(/==Answer.==/g, 'Answer.') }) });
+    const r = build({ root });
+    assert.deepEqual(errors(r), [], `lectures ${lec}`);
+    const got = r.problems.filter((p) => p.file.endsWith('aa.md') && p.level === 'warning').map((p) => p.msg);
+    assert.deepEqual(got, want, `lectures ${lec}, ${stars} ⭐, ${quiz} quiz`);
+  }
+  const bad = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa', { lectures: 1.5 }) }) });
+  assert.ok(warnings(bad).some((w) => w.includes('lectures: 1.5 (expected 0.5, 1 or 2)')));
 });

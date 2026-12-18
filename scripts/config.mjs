@@ -42,7 +42,15 @@ export const TEMPLATE_V5 = {
 // v5 write-down parts (Notebook view and Notebook sheet): theory = the ⭐ answer skeletons + Summary;
 // practical = Aim + the full Steps (code and [!explain] boxes included) + Output.
 export const V5_WRITE_DOWN = { theory: ['Summary'], practical: ['Aim', 'Steps', 'Output'] };
-export const V5_LIMITS = { starred: [2, 3], quiz: [1, 2], summaryLines: [4, 6], lectures: [1, 2] };
+// Expected counts by the note's lectures: value (plan v5.3, decision 68). All are warnings.
+export const V5_LIMITS = {
+  summaryLines: [4, 6],
+  byLectures: {
+    0.5: { starred: [1, 2], quiz: [1, 1] },
+    1: { starred: [2, 3], quiz: [1, 2] },
+    2: { starred: [3, 6], quiz: [1, 3] },
+  },
+};
 export const REQUIRED_SECTIONS = {
   theory: [
     'Why should you care?', 'In one line', 'Explained',

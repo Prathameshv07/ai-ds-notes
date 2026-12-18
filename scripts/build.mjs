@@ -460,22 +460,25 @@ export function build(opts = {}) {
     }
     // v5 limits (plan 8.0): warnings
     if (isV5 && fm.type === 'theory') {
-      const L = C.V5_LIMITS;
+      // expected counts follow lectures: (0.5, 1 or 2); without a valid value, use 1 lecture's
+      const L = { ...C.V5_LIMITS, ...(C.V5_LIMITS.byLectures[fm.lectures] ?? C.V5_LIMITS.byLectures[1]) };
+      const per = C.V5_LIMITS.byLectures[fm.lectures] ? ` for lectures: ${fm.lectures}` : '';
       const ex = findSection(scan, 'Explained'), qq = findSection(scan, 'Quick quiz'), sm = findSection(scan, 'Summary');
       const h3 = (sec) => (sec ? sec.lines.filter((l) => !l.inCode && /^###\s/.test(l.text)) : []);
       const stars = h3(ex).filter((l) => C.headingTags(l.text.replace(/^###\s+/, '')).starred).length;
-      if (stars < L.starred[0] || stars > L.starred[1]) warn(f, `Explained has ${stars} ⭐ question${stars === 1 ? '' : 's'} (template v5: ${L.starred[0]}–${L.starred[1]})`, stars > L.starred[1] ? 'keep the ⭐ on the 3 most important; split the topic if more are needed' : 'mark the exam-likely questions with ⭐ at the end of the heading');
+      if (stars < L.starred[0] || stars > L.starred[1]) warn(f, `Explained has ${stars} ⭐ question${stars === 1 ? '' : 's'} (template v5: ${L.starred[0]}–${L.starred[1]}${per})`, stars > L.starred[1] ? `keep the ⭐ on the ${L.starred[1]} most important; split the topic if more are needed` : 'mark the exam-likely questions with ⭐ at the end of the heading');
       // questions: the ### headings, or (without them) the [!quiz] callouts
       const quiz = qq ? (h3(qq).length || qq.lines.filter((l) => !l.inCode && /^\s*>\s*\[!quiz\]/i.test(l.text)).length) : 0;
-      if (qq && (quiz < L.quiz[0] || quiz > L.quiz[1])) warn(f, `Quick quiz has ${quiz} question${quiz === 1 ? '' : 's'} (template v5: ${L.quiz[0]}–${L.quiz[1]})`, 'one or two questions, answers collapsed');
+      if (qq && (quiz < L.quiz[0] || quiz > L.quiz[1])) warn(f, `Quick quiz has ${quiz} question${quiz === 1 ? '' : 's'} (template v5: ${L.quiz[0] === L.quiz[1] ? L.quiz[0] : `${L.quiz[0]}–${L.quiz[1]}`}${per})`, `${L.quiz[0] === L.quiz[1] ? L.quiz[0] : `${L.quiz[0]}–${L.quiz[1]}`} question${L.quiz[1] === 1 ? '' : 's'}, answers collapsed`);
       if (h3(qq).some((l) => /\u2B50/u.test(l.text))) warn(f, 'a Quick quiz question has a ⭐', 'Quick quiz questions are not ⭐; ⭐ questions go in Explained');
       const sumLines = sm ? sm.lines.filter((l) => !l.inCode && /^\s*(?:[-*+]|\d+[.)])\s/.test(l.text)).length : 0;
       if (sm && (sumLines < L.summaryLines[0] || sumLines > L.summaryLines[1])) warn(f, `Summary has ${sumLines} lines (template v5: ${L.summaryLines[0]}–${L.summaryLines[1]} short lines)`, 'keep 4–6 short lines to drill, including the one mistake to avoid');
       if (fm.lectures == null) warn(f, 'no "lectures:" in the front matter (template v5)', 'add lectures: 1 (or 2 only when truly needed)');
     }
     if (isV5 && scan.headings.some((h) => h.marks)) warn(f, '[2M] in a v5 note', 'remove it: in template v5 every exam question is 5 marks');
-    if (fm.lectures != null && !(Number.isInteger(fm.lectures) && fm.lectures >= C.V5_LIMITS.lectures[0] && fm.lectures <= C.V5_LIMITS.lectures[1])) {
-      warn(f, `lectures: ${fm.lectures} (expected ${C.V5_LIMITS.lectures.join(' or ')})`, 'one note = one lecture; 2 only when truly needed');
+    const okLect = Object.keys(C.V5_LIMITS.byLectures).map(Number).sort((a, b) => a - b);
+    if (fm.lectures != null && !okLect.includes(fm.lectures)) {
+      warn(f, `lectures: ${fm.lectures} (expected ${okLect.join(', ').replace(/, (?=[^,]*$)/, ' or ')})`, 'one note = one lecture; 0.5 for a half lecture, 2 only when truly needed');
     }
     // Newly required sections (plan v2.7, decision 44) warn until existing notes are updated;
     // move them into REQUIRED_SECTIONS in config.mjs to make them errors.

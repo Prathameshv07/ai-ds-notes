@@ -158,7 +158,8 @@ points and code), whether or not Step by step is on.
   Output → Common errors and fixes. A note whose sections are all from its v5 list is a v5 note: a missing
   section or wrong order is an **error**. Any other theory or practical note is in an older template and
   gets **one warning** ("convert to v5 just before it is taught"); old notes are never converted in bulk.
-  The limits (⭐ count, quiz size, Summary lines, `lectures`, no `[2M]`) are warnings.
+  The limits are warnings: `lectures:` is 0.5, 1 or 2 (v5.3, decision 68), and the expected ⭐ questions /
+  quiz questions follow it: 0.5 → 1–2 / 1; 1 → 2–3 / 1–2; 2 → 3–6 / 1–3. Summary 4–6 lines; no `[2M]`.
 - **Quick quiz:** a `###` question's answer is collapsed (Show answer); `> [!quiz]` boxes with a collapsed
   `> > [!answer]-` work too. In present mode each question is one slide; the next click opens its answer.
 - **Notebook view and Notebook print:** v5 theory = the ⭐ answer skeletons + Summary; v5 practical = Aim +
