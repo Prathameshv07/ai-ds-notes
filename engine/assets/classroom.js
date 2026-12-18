@@ -34,7 +34,7 @@
     const c = node.cloneNode(true);
     c.querySelectorAll('.anchor, .copy-btn, .sec-edit').forEach((e) => e.remove());
     c.querySelectorAll('h2[id], h3[id], h4[id]').forEach((h) => h.removeAttribute('id'));
-    c.querySelectorAll('details.callout-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
+    c.querySelectorAll('details.callout-answer[open], details.qq-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
     return c;
   }
 
@@ -147,6 +147,27 @@
       const mid = Math.ceil(items.length / 2);
       return [make(items.slice(0, mid), 0), make(items.slice(mid), mid)];
     };
+    // a list with one tall item (a practical step with code): split the item's own blocks; the second
+    // half keeps the step's number and is marked as continued
+    if (el.matches('ul, ol') && el.children.length === 1 && el.children[0].children.length >= 2) {
+      const li = el.children[0];
+      return halves([...li.childNodes].filter((nd) => nd.nodeType === 1 || nd.textContent.trim()), (kids, offset) => {
+        const l = el.cloneNode(false);
+        const item = li.cloneNode(false);
+        kids.forEach((k) => item.appendChild(k.cloneNode(true)));
+        if (offset) { item.classList.add('li-continued'); if (el.tagName === 'OL') item.value = li.value || el.start || 1; }
+        l.appendChild(item);
+        return l;
+      });
+    }
+    // a long code block: split by lines
+    if (el.tagName === 'PRE' || (el.matches('.code-block') && el.querySelector('pre'))) {
+      const pre = el.tagName === 'PRE' ? el : el.querySelector('pre');
+      const code = pre.querySelector('code') || pre;
+      const lines = code.innerHTML.split('\n');
+      if (lines.length < 6) return null;
+      return halves(lines, (ls) => { const c = el.cloneNode(true); const cc = (c.tagName === 'PRE' ? c : c.querySelector('pre')).querySelector('code') || c; cc.innerHTML = ls.join('\n'); return c; });
+    }
     if (el.matches('ul, ol')) {
       return halves([...el.children], (lis, offset) => {
         const l = el.cloneNode(false);
@@ -200,6 +221,28 @@
     art.querySelectorAll(':scope > .note-section').forEach((sec) => {
       if (SKIP_SECTIONS.includes(sec.dataset.section)) return;
       const copy = cleanCopy(sec);
+      // Quick quiz (template v5): one question per slide; its answer opens on the next click
+      if (sec.dataset.section === 'quick-quiz') {
+        const h2 = copy.querySelector(':scope > h2');
+        const qs = [];
+        [...copy.children].forEach((ch) => {
+          if (ch.tagName === 'H2') return;
+          const last = qs.length ? qs[qs.length - 1] : null;
+          // a ### starts a question; a [!quiz] box does too, unless it is the body of a ### question
+          if (!last || ch.tagName === 'H3' || (ch.matches('.callout.quiz') && !(last.length === 1 && last[0].tagName === 'H3'))) qs.push([]);
+          qs[qs.length - 1].push(ch);
+        });
+        qs.filter((q) => q.length).forEach((q) => {
+          const slide = document.createElement('div');
+          slide.className = 'slide slide-qq';
+          const shell = sectionShell(copy);
+          if (h2) shell.appendChild(h2.cloneNode(true));
+          q.forEach((el) => shell.appendChild(el.cloneNode(true)));
+          slide.appendChild(shell);
+          slides.push(slide);
+        });
+        return;
+      }
       if (keyPoints && !keyPointsOnly(copy)) return; // nothing key in this section: no slide
       const whole = document.createElement('div');
       whole.className = 'slide';
@@ -363,12 +406,18 @@
       P.shown = showAll ? stepsOf(P.slides[P.i]).length : 0;
       P.render();
     };
+    const qqClosed = (slide) => (slide && slide.classList.contains('slide-qq') ? slide.querySelector('details.qq-answer:not([open]), details.callout-answer:not([open])') : null);
+    const qqOpen = (slide) => (slide && slide.classList.contains('slide-qq') ? [...slide.querySelectorAll('details.qq-answer[open], details.callout-answer[open]')].pop() : null);
     P.next = () => {
+      const closed = qqClosed(P.slides[P.i]);
+      if (closed) { closed.open = true; fitText(P.slides[P.i]); return; }
       const total = stepsOf(P.slides[P.i]).length;
       if (revealing(P.slides[P.i]) && P.shown < total) { P.shown++; P.render(); return; }
       if (P.i < P.slides.length - 1) P.go(P.i + 1, false);
     };
     P.prev = () => {
+      const open = qqOpen(P.slides[P.i]);
+      if (open) { open.open = false; return; }
       if (revealing(P.slides[P.i]) && P.shown > 0) { P.shown--; P.render(); return; }
       if (P.i > 0) P.go(P.i - 1, true);
     };

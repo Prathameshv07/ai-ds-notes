@@ -294,7 +294,8 @@
         <h1>${esc(s.title)}</h1>${s.about ? `<p class="sub">${esc(s.about)}</p>` : ''}<p class="sub">${countWritten(s.order)} of ${s.order.length} notes written · recommended reading order</p>
         ${introCard(s.intro)}
         ${anyWritten ? selectionBar() : ''}
-        ${lists}`;
+        ${lists}
+        ${referencesHtml(s)}`;
       setupSelection('subject page');
       return;
     }
@@ -387,6 +388,18 @@
     window.addEventListener('beforeprint', () => { wasOpen = all().map((d) => d.open); all().forEach((d) => { d.open = true; }); });
     window.addEventListener('afterprint', () => { if (wasOpen) all().forEach((d, k) => { d.open = wasOpen[k]; }); wasOpen = null; syncToggle(); });
     openHash();
+  }
+
+  // References (plan 8.0, decision 66): the notes' front-matter sources, grouped by book, with the
+  // topics that use each one. Built by the build script; no Sources section in the notes.
+  function referencesHtml(s) {
+    const refs = s.references || [];
+    if (!refs.length) return '';
+    const linkify = (t) => esc(t).replace(/https?:\/\/[^\s,;)]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+    return `<section class="references" id="references"><h2>${icon('book-open')}References</h2>
+      <p class="sub">The books and documents these notes are based on, and the topics that use each one.</p>
+      <ul class="ref-books">${refs.map((r) => `<li><span class="ref-book">${linkify(r.book)}</span>
+        <ul class="ref-uses">${r.uses.map((u) => `<li><a href="note.html?id=${encodeURIComponent(u.id)}">${esc(u.title)}</a>${u.part ? ` <span class="ref-part">${linkify(u.part)}</span>` : ''}</li>`).join('')}</ul></li>`).join('')}</ul></section>`;
   }
 
   // The tick-box bar of subject and syllabus pages: Select all, Print selected, and, while the admin
@@ -763,9 +776,9 @@
       const style = CALLOUT_STYLES[type] || CALLOUT_STYLES.note;
       // "Answer: B" in a closed answer's title would give the answer away, so it shows only once opened.
       const hidesAnswer = type === 'answer' && fold === '-' && /answer\s*:/i.test(titleHtml.replace(/<[^>]+>/g, ''));
-      if (!titleHtml) titleHtml = type[0].toUpperCase() + type.slice(1);
+      if (!titleHtml) titleHtml = type === 'explain' ? 'What this does' : type[0].toUpperCase() + type.slice(1);
       const box = document.createElement(fold ? 'details' : 'div');
-      box.className = 'callout callout-' + style.color + (type === 'quiz' ? ' quiz' : '') + (type === 'answer' ? ' callout-answer' : '') + (type === 'beyond' ? ' callout-beyond' : '');
+      box.className = 'callout callout-' + style.color + (type === 'quiz' ? ' quiz' : '') + (type === 'answer' ? ' callout-answer' : '') + (type === 'beyond' ? ' callout-beyond' : '') + (style.compact ? ' callout-compact callout-' + type : '');
       box.dataset.callout = type;
       if (fold === '+') box.open = true;
       if (hidesAnswer) box.classList.add('ans-hide');
@@ -1021,8 +1034,28 @@
     const c = node.cloneNode(true);
     c.querySelectorAll('.anchor, .copy-btn, .sec-edit').forEach((e) => e.remove());
     c.querySelectorAll('[id]').forEach((e) => { if (!e.closest('svg')) e.removeAttribute('id'); });
-    c.querySelectorAll('details.callout-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
+    c.querySelectorAll('details.callout-answer[open], details.qq-answer[open], .flashcard[open]').forEach((d) => { d.open = false; });
     return c;
+  }
+
+  // Quick quiz (template v5, plan 8.0): each ### question's answer is collapsed, revealed on tap.
+  // Quiz callouts ([!quiz] with a collapsed [!answer]-) already work that way and are left as they are.
+  function setupQuickQuiz(root) {
+    root.querySelectorAll('.note-section[data-section="quick-quiz"]').forEach((sec) => {
+      [...sec.querySelectorAll(':scope > h3')].forEach((h) => {
+        const body = [];
+        for (let el = h.nextElementSibling; el && !/^H[23]$/.test(el.tagName); el = el.nextElementSibling) body.push(el);
+        if (!body.length || body.some((el) => el.matches('.callout.quiz, details.callout-answer'))) return;
+        const d = document.createElement('details');
+        d.className = 'qq-answer';
+        d.innerHTML = '<summary>Show answer</summary>';
+        const box = document.createElement('div');
+        box.className = 'qq-body';
+        body.forEach((el) => box.appendChild(el));
+        d.appendChild(box);
+        h.after(d);
+      });
+    });
   }
 
   // Practical Steps (plan 8.2, v4.0): a ⭐ at the end of a step's first line marks one of the commands
@@ -1083,6 +1116,42 @@
   // Anything inside a [!beyond] box is left out. Returns an array of elements.
   function writeDownParts(art) {
     const out = [];
+    // Template v5 (plan 8.0): theory = the ⭐ answer skeletons + Summary; practical = Aim + the full Steps
+    // (code and [!explain] boxes included) + Output: the journal.
+    if (art.dataset.v5) {
+      const prac = art.dataset.v5 === 'practical';
+      art.querySelectorAll(':scope > .note-section').forEach((sec) => {
+        const name = sec.dataset.section;
+        if (prac ? ['aim', 'steps', 'output'].includes(name) : name === 'summary') {
+          const c = cleanCopy(sec);
+          c.querySelectorAll('.callout-beyond').forEach((b) => b.remove());
+          c.dataset.starred = ''; // always shown, also with "⭐ only"
+          out.push(c);
+          return;
+        }
+        if (prac || name !== 'explained') return;
+        sec.querySelectorAll(':scope > h3.is-starred').forEach((head) => {
+          const marks = [];
+          for (let el = head.nextElementSibling; el && !/^H[23]$/.test(el.tagName); el = el.nextElementSibling) {
+            el.querySelectorAll('mark.wd').forEach((m) => { if (!m.closest('.callout-beyond')) marks.push(m); });
+            if (el.matches('mark.wd')) marks.push(el);
+          }
+          if (!marks.length) return;
+          const box = document.createElement('section');
+          box.className = 'note-section notebook-lines';
+          box.dataset.starred = '';
+          const h = document.createElement('h3');
+          h.className = 'nb-question';
+          h.innerHTML = head.querySelector('.h-text').innerHTML;
+          h.insertAdjacentHTML('beforeend', tagBadges(head));
+          const ul = document.createElement('ul');
+          marks.forEach((m) => { const li = document.createElement('li'); li.innerHTML = m.innerHTML; ul.appendChild(li); });
+          box.append(h, ul);
+          out.push(box);
+        });
+      });
+      return out;
+    }
     art.querySelectorAll(':scope > .note-section').forEach((sec) => {
       if (sec.classList.contains('write-down')) {
         const c = cleanCopy(sec);
@@ -1253,6 +1322,13 @@
     const { mermaidCount, codeCount } = convertCode(article);
     addHeadingIds(article);
     wrapSections(article);
+    if (n.v5) {
+      article.dataset.v5 = n.type;
+      // v5 write-down parts (plan 8.0): practical Aim, Steps, Output; theory Summary (+ ⭐ skeletons)
+      const wd = n.type === 'practical' ? ['aim', 'steps', 'output'] : ['summary'];
+      article.querySelectorAll(':scope > .note-section').forEach((s) => { if (wd.includes(s.dataset.section)) s.classList.add('write-down'); });
+    }
+    setupQuickQuiz(article);
     markStarredSteps(article);
     convertFlashcards(article);
     wrapTables(article);
@@ -1376,7 +1452,6 @@
     setupTocTracking();
     setupPrint();
     setupAuthorTools(n, article);
-    setupMotion(article);
 
     await Promise.all([mermaidCount ? renderMermaid(article) : null, codeCount ? highlightCode(article) : null]);
     jumpToHash();
@@ -1447,6 +1522,51 @@
       line: (l) => `${base}/blob/${br}/${p}?plain=1#L${l}`,
     };
   }
+  // Review form (plan 8.0, decision 64; replaces "Report a fix"): Liked / Not clear / Suggestion, sent to
+  // the admin tab, which opens a GitHub issue labelled "improvement" and the subject ID.
+  const REVIEW_KINDS = [['liked', 'Liked', 'thumbs-up'], ['unclear', 'Not clear', 'message-circle-question'], ['suggestion', 'Suggestion', 'message-square-plus']];
+  function openReview(n, article, stateOf) {
+    let dlg = document.getElementById('reviewDialog');
+    if (dlg) dlg.remove();
+    const heads = [...article.querySelectorAll('h2, h3')].filter((h) => h.id && !h.closest('blockquote, .callout, .answer-key'));
+    dlg = document.createElement('dialog');
+    dlg.id = 'reviewDialog';
+    dlg.className = 'review-dialog';
+    dlg.innerHTML = `<form method="dialog" class="review-form">
+      <h2>${icon('message-square-plus')}Review: ${esc(n.title)}</h2>
+      <div class="review-kinds" role="radiogroup" aria-label="Kind">${REVIEW_KINDS.map(([v, l, ic], i) =>
+        `<label class="review-kind"><input type="radio" name="kind" value="${v}"${i === 1 ? ' checked' : ''}>${icon(ic)}${l}</label>`).join('')}</div>
+      <label>Section<select name="heading"><option value="">The whole note</option>${heads.map((h) =>
+        `<option value="${esc(h.id)}">${h.tagName === 'H3' ? '— ' : ''}${esc(h.querySelector('.h-text') ? h.querySelector('.h-text').textContent : h.textContent)}</option>`).join('')}</select></label>
+      <label>What to keep, fix or add<textarea name="text" rows="4" placeholder="e.g. Q2's example is confusing; use a UPI payment instead"></textarea></label>
+      <p class="review-msg" aria-live="polite"></p>
+      <div class="review-actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn btn-accent" value="send">Send</button></div>
+    </form>`;
+    document.body.appendChild(dlg);
+    const f = dlg.querySelector('form');
+    const msg = dlg.querySelector('.review-msg');
+    f.querySelector('[value="cancel"]').addEventListener('click', () => dlg.close());
+    const here = location.hash && document.getElementById(location.hash.slice(1));
+    if (here && heads.includes(here)) f.heading.value = here.id;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const kind = f.kind.value, text = f.text.value.trim();
+      if (kind !== 'liked' && !text) { msg.textContent = 'Write what is not clear or what to change.'; return; }
+      if (stateOf() !== 'unlocked') { openAdmin(); msg.textContent = 'Unlock the admin page (it opens in another tab), then press Send again.'; return; }
+      const h = heads.find((x) => x.id === f.heading.value);
+      const line = h ? ((n.headings || []).find((x) => x.text && h.querySelector('.h-text') && x.text.replace(/\W+/g, '').toLowerCase() === h.querySelector('.h-text').textContent.replace(/\W+/g, '').toLowerCase()) || {}).line : null;
+      msg.textContent = 'Sending…';
+      try {
+        const r = await adminRequest({ type: 'create-issue', id: params.get('id'), kind, text,
+          heading: h ? (h.querySelector('.h-text') || h).textContent.trim() : '', anchor: h ? h.id : '', line: line || null }, 30000);
+        if (!r.ok) { msg.textContent = r.error || 'Could not send.'; return; }
+        dlg.close();
+        toast(`Sent as issue #${r.number}.`);
+      } catch (err) { msg.textContent = err.noAdmin ? 'The admin page did not answer. Is it open and unlocked?' : err.message; }
+    });
+    dlg.showModal();
+  }
+
   function setupAuthorTools(n, article) {
     const on = authorOn();
     document.body.classList.toggle('author-on', on);
@@ -1461,6 +1581,8 @@
       <button type="button" class="btn" data-act="copy-path" title="${esc(n.path)}">${icon('copy')}Copy file path</button>
       <a class="btn" href="${gh.history}" target="_blank" rel="noopener">${icon('history')}History</a>
       <span class="author-status status-${esc(n.status)}">${esc(n.status)}</span>
+      ${n.lectures ? `<span class="author-lectures" title="Private: for the lesson plan, never shown to students">${n.lectures} lecture${n.lectures === 1 ? '' : 's'}</span>` : ''}
+      <button type="button" class="btn" data-act="review">${icon('message-square-plus')}Review</button>
       <span class="author-moves"></span>
       <span class="admin-chip" title="The admin page holds the GitHub token; status changes go through it"></span>
       <a class="btn" href="admin.html" target="sutra-admin" data-act="admin">${icon('layout-dashboard')}Admin</a>
@@ -1469,6 +1591,7 @@
     bar.querySelector('[data-act="copy-path"]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(n.path); toast('File path copied'); } catch (e) { toast(n.path); }
     });
+    bar.querySelector('[data-act="review"]').addEventListener('click', () => openReview(n, article, () => adminState));
     const moves = bar.querySelector('.author-moves');
     // know the admin tab's state before a tap, so the tap itself can open it (no popup blocking)
     let adminState = 'unknown';
@@ -1548,23 +1671,6 @@
       a.innerHTML = icon('pencil');
       h.appendChild(a);
     });
-  }
-
-  // Subtle motion (plan 12, decision 55): sections fade in as they scroll into view. Nothing moves when
-  // the device asks for reduced motion, and print always shows everything (CSS).
-  function setupMotion(article) {
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) return;
-    const secs = [...article.querySelectorAll(':scope > .note-section')];
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -8% 0px' });
-    // sections already on screen (or above it, after a jump to a link) show at once, without animating
-    const vh = window.innerHeight;
-    secs.forEach((s) => { if (s.getBoundingClientRect().top < vh) s.classList.add('in-view', 'no-anim'); else io.observe(s); });
-    document.documentElement.classList.add('motion-ok');
-    // a jump to a section further down (contents, #link) shows it at once
-    window.addEventListener('hashchange', () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); const s = el && el.closest('.note-section'); if (s) s.classList.add('in-view'); });
   }
 
   function jumpToHash() {

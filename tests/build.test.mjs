@@ -110,9 +110,38 @@ test('duplicate ID fails', () => {
   assert.ok(errors(build({ root })).some((e) => e.includes('duplicate id "aa"')));
 });
 
-test('missing required section fails', () => {
-  const root = tree({ 'content/concepts/databases/aa.md': note('aa', { drop: ['Flashcards'] }) });
-  assert.ok(errors(build({ root })).includes('missing required section: ## Flashcards'));
+const v5theory = (id, opts = {}) => `---\nid: ${id}\ntitle: T ${id}\nsubject: databases\nlevel: core\ntype: theory\nstatus: draft\nlectures: ${opts.lectures ?? 1}\nsources:\n  - "A. Author, Big Book, 2nd ed., Ch. 3 (verify)"\n---\n` +
+  (opts.sections ?? ['Hook', 'Explained', 'Quick quiz', 'Summary']).map((h) => `## ${h}\n\n` + ({
+    Hook: 'A real-life example.\n',
+    Explained: (opts.explained ?? '### Q1. What is it? ⭐\n\n==It is a thing.==\n\n### Q2. Why? ⭐\n\n==Because.==\n') ,
+    'Quick quiz': (opts.quiz ?? '### Q3. Quick one?\n\nAnswer.\n'),
+    Summary: (opts.summary ?? '- one\n- two\n- three\n- four\n'),
+  }[h] ?? 'Placeholder.\n')).join('\n');
+
+test('template v5 (plan 8.0): a v5 note missing a section or out of order fails; an older note only warns', () => {
+  let r = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa', { sections: ['Hook', 'Explained', 'Quick quiz'] }) }) });
+  assert.ok(errors(r).includes('missing required section: ## Summary'), errors(r).join(' | '));
+  r = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa', { sections: ['Explained', 'Hook', 'Quick quiz', 'Summary'] }) }) });
+  assert.ok(errors(r).some((e) => e.includes('"## Hook" is out of order (template v5)')), errors(r).join(' | '));
+  r = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa') }) });
+  assert.deepEqual(errors(r), []);
+  assert.ok(!r.problems.some((p) => p.file.endsWith('aa.md') && p.level === 'warning'), r.problems.filter((p) => p.file.endsWith('aa.md')).map((p) => p.msg).join(' | '));
+  // an older note (old sections, even with some missing): one warning, no errors
+  r = build({ root: tree({ 'content/concepts/databases/aa.md': note('aa', { drop: ['Flashcards', 'Self-check'] }) }) });
+  assert.deepEqual(errors(r), []);
+  const old = r.problems.filter((p) => p.file.endsWith('aa.md') && p.msg.startsWith('older template'));
+  assert.equal(old.length, 1);
+  assert.match(old[0].fix, /^v5 theory: Hook → Explained → Quick quiz → Summary; not in v5: Why should you care\?/);
+  assert.ok(!r.problems.some((p) => p.msg.includes('missing required section') || p.msg.includes('out of order')));
+});
+
+test('template v5 limits: ⭐ count, quiz size, summary lines, lectures, [2M] (warnings)', () => {
+  const root = tree({ 'content/concepts/databases/aa.md': v5theory('aa', {
+    explained: '### Q1. Only one ⭐\n\n==x==\n\n### Q2. Other [2M]\n\nx\n', quiz: '### Q3. A? ⭐\n\nx\n\n### Q4. B?\n\nx\n\n### Q5. C?\n\nx\n', summary: '- one\n', lectures: 3 }) });
+  const r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const w = warnings(r).join(' | ');
+  for (const t of ['Explained has 1 ⭐ question (template v5: 2–3)', 'Quick quiz has 3 questions (template v5: 1–2)', 'a Quick quiz question has a ⭐', 'Summary has 1 lines', 'lectures: 3 (expected 1 or 2)', '[2M] in a v5 note']) assert.ok(w.includes(t), t);
 });
 
 test('malformed link fails', () => {
@@ -169,17 +198,22 @@ test('written note replaces its planned row; differences warn', () => {
   assert.doesNotMatch(reg, /Old Title/);
 });
 
-test('practical and project notes: only v1.3 required sections', () => {
-  const doc = (id, type, sections) => `---\nid: ${id}\ntitle: T\nsubject: python\nlevel: core\ntype: ${type}\nstatus: draft\ntime: 5 min\nsources: [x]\n---\n` +
+test('practical v5 and project notes: required sections; no Sources section needed (decision 66)', () => {
+  const doc = (id, type, sections) => `---\nid: ${id}\ntitle: T\nsubject: python\nlevel: core\ntype: ${type}\n${type === 'practical' ? 'practical: 1\n' : ''}status: draft\ntime: 5 min\nsources: [x]\n---\n` +
     sections.map((h) => `## ${h}\n\nPlaceholder.\n`).join('\n');
   const root = tree({
-    'content/concepts/python/pr-ok.md': doc('pr-ok', 'practical', ['Aim', 'Code', 'Output', 'Explanation', 'Viva questions', 'Sources']),
-    'content/concepts/python/pj-ok.md': doc('pj-ok', 'project', ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this', 'Sources']),
-    'content/concepts/python/pj-bad.md': doc('pj-bad', 'project', ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this']),
+    'content/concepts/python/pr-ok-practical.md': doc('pr-ok-practical', 'practical', ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes']),
+    'content/concepts/python/pr-bad-practical.md': doc('pr-bad-practical', 'practical', ['Aim', 'Steps', 'Output', 'Common errors and fixes']),
+    'content/concepts/python/pj-ok.md': doc('pj-ok', 'project', ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this']),
+    'content/concepts/python/pj-bad.md': doc('pj-bad', 'project', ['Problem', 'Steps', 'What interviewers ask about this']),
   });
   const r = build({ root });
   const e = r.problems.filter((p) => p.level === 'error');
-  assert.deepEqual(e.map((p) => `${p.file}: ${p.msg}`), ['content/concepts/python/pj-bad.md: missing required section: ## Sources']);
+  assert.deepEqual(e.map((p) => `${p.file}: ${p.msg}`).sort(), [
+    'content/concepts/python/pj-bad.md: missing required section: ## Expected result',
+    'content/concepts/python/pr-bad-practical.md: missing required section: ## Before the lab',
+  ]);
+  assert.ok(!r.problems.some((p) => p.file.endsWith('pr-ok-practical.md')), 'a complete v5 practical has no problems');
 });
 
 test('prerequisite cycle fails', () => {
@@ -485,26 +519,25 @@ test('class-notes profile: layout, _index.md, planned from index, unit titles, n
   assert.equal(s.notes.alpha, 'what it is');
   const y = m.syllabi.find((x) => x.code === 'UITVI-001');
   assert.equal(y.title, 'Security in Computing');
-  assert.deepEqual(y.units.map((u) => [u.unit, u.title]), [[0, 'Introduction'], [1, 'Fundamentals']]);
+  assert.deepEqual(y.units.map((u) => [u.unit, u.title]), [[1, 'Fundamentals']], 'intro notes are never on syllabus pages (plan 8.0)');
 });
 
-test('class-notes profile: required sections and broken links name the file and the fix', () => {
+test('class-notes profile: v5 required sections and broken links name the file and the fix', () => {
+  const v5 = (id) => `---\nid: ${id}\ntitle: T ${id}\nsubject: sec\nunit: 1\ntype: theory\nsyllabus: [UITVI-001]\nstatus: draft\nlectures: 1\nsources: [x]\n---\n## Hook\n\nx\n\n## Explained\n\n### Q1. A? ⭐\n\n==a==\n\n### Q2. B? ⭐\n\nTypo [[betta]].\n\n## Summary\n\n- a\n- b\n- c\n- d\n`;
   const root = tree({
-    'content/sec/alpha.md': cnTheory('alpha', 'sec', '', ['Key points']).replace('## Sources', 'Typo [[betta]].\n\n## Sources'),
+    'content/sec/alpha.md': v5('alpha'),
     'content/sec/_index.md': cnIndex('sec', '## Theory\n1. [[alpha]]\n2. [[beta]]\n'),
     'content/stray.md': '# x',
   });
   const r = build({ root, profile: 'class-notes' });
   const e = r.problems.filter((p) => p.level === 'error');
-  const miss = e.find((p) => p.msg === 'missing required section: ## Key points');
+  const miss = e.find((p) => p.msg === 'missing required section: ## Quick quiz');
   assert.equal(miss.file, 'content/sec/alpha.md');
-  assert.match(miss.fix, /add a "## Key points" heading.*templates\/theory-note\.md/);
-  assert.ok(!r.problems.some((p) => p.msg.includes('Exam questions')), 'Exam questions is no longer required (plan v3.0)');
+  assert.match(miss.fix, /add a "## Quick quiz" heading.*template v5, plan 8\.0: Hook → Explained → Quick quiz → Summary/);
   const broken = e.find((p) => p.msg.includes('broken link [[betta]]'));
   assert.ok(broken.msg.includes('did you mean "beta"') && broken.msg.includes('_index.md'), broken.msg);
   assert.equal(broken.fix, 'correct the ID');
   assert.ok(r.problems.some((p) => p.file === 'content/stray.md' && p.fix.includes('content/<subject-id>/')));
-  // the main-site profile is unaffected by class-notes files: different layout, nothing found
   assert.ok(warnings(build({ root })).some((w) => w.includes('no notes found')));
 });
 
@@ -569,49 +602,21 @@ test('Section 9 path rules: milestone stops at Free resources line; intro notes,
   assert.deepEqual(m.site.pathList.map((p) => p.id), ['data-analyst', 'data-scientist', 'data-engineer', 'ml-engineer', 'ai-engineer', 'mlops-engineer', 'ai-researcher']);
 });
 
-test('practicals v4.0 (8.2): required and pending sections, retired sections, order, steps, journal write-down', () => {
+test('practicals: older (v4.0) practical gets one "older template" warning; v5 practical is clean', () => {
   const prac = (sections, extra = {}) => `---\nid: p-practical\ntitle: P\nsubject: databases\nlevel: core\ntype: practical\npractical: 1\nstatus: draft\ntime: 5 min\nsources: [x]\n---\n` +
     sections.map((h) => `## ${h}\n\n${extra[h] ?? 'Placeholder.'}\n`).join('\n');
   const V4 = ['Aim', 'Before the lab', 'Diagram', 'Steps', 'Verify it worked', 'Output', 'Common errors and fixes', 'Journal', 'Full configuration', 'Why it works', 'Try it', 'Viva questions', 'Sources'];
-  const pendingOf = (r) => r.problems.filter((p) => p.msg.includes('will become an error')).map((p) => p.msg.match(/## (.*) \(/)[1]);
-  // a complete v4.0 practical: no problems about its structure
   let r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(V4) }) });
   assert.deepEqual(errors(r), []);
-  assert.deepEqual(r.problems.filter((p) => p.file.endsWith('p-practical.md')).map((p) => p.msg), []);
-  // an old (v2.7) practical on ai-ds-notes: pending warnings, one retired-sections warning; Code/Explanation not required
-  const OLD = ['Aim', 'Concepts used (links)', 'Before the lab', 'Setup (Colab)', 'Steps', 'Code', 'Output', 'Explanation', 'Common errors and fixes', 'Try it', 'Viva questions', 'Flashcards', 'Sources'];
-  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(OLD) }) });
-  assert.deepEqual(errors(r), []);
-  assert.deepEqual(pendingOf(r), ['Verify it worked', 'Journal', 'Why it works']);
-  const ret = r.problems.filter((p) => p.msg.startsWith('old practical sections'));
-  assert.equal(ret.length, 1);
-  assert.match(ret[0].msg, /"## Concepts used", "## Setup", "## Code", "## Explanation"/);
-  assert.match(ret[0].fix, /Code → the step that uses each command.*Explanation → ## Why it works/);
-  assert.ok(!r.problems.some((p) => p.msg.includes('out of order')), 'old order is consistent for the sections it shares');
-  // ai-ds-notes still warns (not errors) for Before the lab / Steps / Common errors
-  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Output', 'Viva questions', 'Sources']) }) });
-  assert.deepEqual(errors(r), []);
-  assert.deepEqual(pendingOf(r), ['Before the lab', 'Steps', 'Verify it worked', 'Common errors and fixes', 'Journal', 'Why it works']);
-  // order: a section out of place names where it belongs
-  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Before the lab', 'Steps', 'Output', 'Verify it worked', 'Common errors and fixes', 'Journal', 'Why it works', 'Viva questions', 'Sources']) }) });
-  const ord = r.problems.filter((p) => p.msg.includes('out of order'));
-  assert.equal(ord.length, 1);
-  assert.match(ord[0].msg, /"## Verify it worked" is out of order; it comes before "## Output"/);
-  assert.match(ord[0].fix, /to just after "## Steps"/);
-  // steps: more than 12, more than 5 stars, a misplaced star; highlights inside Output / Journal warn
-  const steps = Array.from({ length: 14 }, (_, i) => `${i + 1}. Step ${i + 1}${i < 6 ? ' ⭐' : ''}`).join('\n') + '\n\n   A ⭐ in the middle.';
-  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(V4, { Steps: steps, Output: '==highlighted==', Journal: '==highlighted==' }) }) });
-  const w = warnings(r);
-  assert.ok(w.some((x) => x.includes('Steps has 14 numbered steps')));
-  assert.ok(w.some((x) => x.includes('Steps has 6 ⭐ steps')));
+  const mine = r.problems.filter((p) => p.file.endsWith('p-practical.md'));
+  assert.deepEqual(mine.map((p) => p.msg), ['older template: convert to v5 just before it is taught (plan 8.0)']);
+  assert.match(mine[0].fix, /v5 practical: Aim → Before the lab → Steps → Output → Common errors and fixes; not in v5: Diagram, Verify it worked, Journal/);
+  // v5 practical: Steps is write-down (no highlights needed), many steps fine, ⭐ misplaced still warns
+  const steps = Array.from({ length: 16 }, (_, i) => `${i + 1}. Step ${i + 1}`).join('\n') + '\n\n   A ⭐ in the middle.';
+  r = build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes'], { Steps: steps }) }) });
+  const w = r.problems.filter((p) => p.file.endsWith('p-practical.md')).map((p) => p.msg);
+  assert.ok(!w.some((x) => x.includes('numbered steps')), 'no step-count limit in v5');
   assert.ok(w.some((x) => x.includes('a ⭐ in Steps that is not at the end')));
-  assert.ok(w.some((x) => x.includes('"## Output" is already a write-down section')) && w.some((x) => x.includes('"## Journal" is already a write-down section')));
-  // class-notes: Before the lab / Steps / Common errors are errors; the v4.0 additions warn
-  r = build({ root: tree({ 'content/sec/p-practical.md': prac(['Aim', 'Output', 'Viva questions', 'Sources']).replace('subject: databases', 'subject: sec'), 'content/sec/_index.md': '---\nid: sec\ntitle: S\ntype: index\n---\n## Practicals\n1. [[p-practical]]\n' }), profile: 'class-notes' });
-  const e = r.problems.filter((p) => p.level === 'error');
-  assert.deepEqual(e.map((p) => p.msg), ['Before the lab', 'Steps', 'Common errors and fixes'].map((x) => `missing required section: ## ${x}`));
-  assert.ok(e.every((p) => p.file === 'content/sec/p-practical.md' && p.fix.includes('templates/practical-note.md')));
-  assert.deepEqual(pendingOf(r), ['Verify it worked', 'Journal', 'Why it works']);
 });
 
 test('syllabus pages: a note with several codes appears under each; a combined subject is listed once (decisions 49, 50)', () => {
@@ -712,13 +717,10 @@ test('theory order (plan v4.0, decision 53): out-of-order sections warn; reorder
   assert.ok(r.out.endsWith('## Sources\n- S'), 'file ending kept');
   assert.equal(reorder(r.out).changed, false, 'running again changes nothing');
   assert.equal(reorder(note.replace('type: theory', 'type: practical')), null, 'only theory notes');
-  // build warning names the target position
+  // older notes no longer get section-order warnings (one "older template" warning instead)
   const root = validTree();
-  fs.writeFileSync(path.join(root, 'content/concepts/databases/aa.md'), fs.readFileSync(path.join(root, 'content/concepts/databases/aa.md'), 'utf8').replace(/(## Diagram[\s\S]*?)(?=\n## )/, '').replace('## Self-check', '## Diagram\n\n```mermaid\nflowchart LR\n  accTitle: x\n  accDescr: y\n  A-->B\n```\n\n## Self-check'));
   const w = build({ root }).problems.filter((p) => p.msg.includes('out of order'));
-  assert.equal(w.length, 1);
-  assert.match(w[0].msg, /"## Diagram" is out of order; it comes before "## Key facts and formulas" \(plan Section 8\.1\)/);
-  assert.match(w[0].fix, /to just after "## In one line"/);
+  assert.equal(w.length, 0);
 });
 
 test('admin page (author tools Step B): strict CSP, only own scripts, no inline script, no outside fonts', () => {
@@ -786,4 +788,24 @@ test('links to repo files must exist; datasets listed with their CSV (plan v4.6,
   const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
   assert.deepEqual(m.datasets.shop, { title: 'Shop sales', card: 'content/assets/data/shop.md', csv: 'content/assets/data/shop.csv', bytes: 8 });
   assert.ok(fs.existsSync(path.join(root, 'dist/content/assets/data/shop.csv')), 'assets copied into the site');
+});
+
+test('references: sources grouped by book with the topics that use them; v5 flags in the manifest (plan 8.0)', async () => {
+  const { splitSource } = await import('../scripts/build.mjs');
+  assert.deepEqual(splitSource('Silberschatz, Korth & Sudarshan, Database System Concepts, 7th ed., Ch. 1 (1.3)'), { book: 'Silberschatz, Korth & Sudarshan, Database System Concepts, 7th ed.', part: 'Ch. 1 (1.3)' });
+  assert.deepEqual(splitSource('Raj Kamal, Embedded Systems: Architecture, Programming and Design, Tata McGraw Hill (verify)'), { book: 'Raj Kamal, Embedded Systems: Architecture, Programming and Design, Tata McGraw Hill', part: '(verify)' });
+  assert.deepEqual(splitSource('pandas documentation: Series.quantile, https://x.org'), { book: 'pandas documentation', part: 'Series.quantile, https://x.org' });
+  const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sutra-')), 'site');
+  fs.cpSync(new URL('./fixtures/site', import.meta.url), root, { recursive: true });
+  const r = build({ root });
+  assert.deepEqual(errors(r), []);
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
+  const refs = m.subjects.find((s) => s.id === 'databases').references;
+  const book = refs.find((x) => x.book === 'A. Author, Placeholder Database Book, 2nd ed.');
+  assert.deepEqual(book.uses.map((u) => [u.id, u.part]), [['fixture-v5', 'Ch. 3 (verify)'], ['fixture-v5-practical', 'Ch. 5']]);
+  assert.equal(m.notes['fixture-v5'].v5, true);
+  assert.equal(m.notes['fixture-v5'].lectures, 1);
+  assert.equal(m.notes['fixture-alpha'].v5, undefined);
+  assert.ok(!m.syllabi.some((y) => y.units.some((u) => u.items.includes('databases-intro'))), 'intro never on a syllabus page');
+  assert.ok(!r.problems.some((p) => p.file.includes('fixture-v5')), r.problems.filter((p) => p.file.includes('fixture-v5')).map((p) => p.msg).join(' | '));
 });

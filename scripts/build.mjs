@@ -44,6 +44,21 @@ try { LUCIDE_DIR = path.join(path.dirname(createRequire(import.meta.url).resolve
 }
 const lucideHas = (name) => !!LUCIDE_DIR && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) && fs.existsSync(path.join(LUCIDE_DIR, `${name}.svg`));
 const usedIcons = new Set();
+// A source line → the book (or document) and the part used, e.g.
+// "Silberschatz, Korth & Sudarshan, Database System Concepts, 7th ed., Ch. 1 (1.3)" →
+// book "Silberschatz, Korth & Sudarshan, Database System Concepts, 7th ed.", part "Ch. 1 (1.3)". Exported for tests.
+export function splitSource(src) {
+  let s = String(src).trim();
+  let verify = '';
+  const v = s.match(/\s*\((?:verify|to verify)\)\s*$/i);
+  if (v) { verify = ' (verify)'; s = s.slice(0, v.index); }
+  const m = s.match(/,?\s+(?=(?:ch(?:apter)?s?\.?|chap\.|sec(?:tion)?s?\.?|§|pp?\.|unit|module|part|lecture)\s*[\dIVX])/i);
+  if (m && m.index > 3) return { book: s.slice(0, m.index).replace(/[,;:\s]+$/, ''), part: s.slice(m.index).replace(/^[,;:\s]+/, '') + verify };
+  const c = s.match(/^([^:,]{3,60}):\s+(.+)$/); // "pandas documentation: Series.quantile, https://…" (no comma before the colon: not a book title)
+  if (c) return { book: c[1].trim(), part: c[2].trim() + verify };
+  return { book: s.replace(/[,;:\s]+$/, ''), part: verify.trim() };
+}
+
 // The steps of a flow block: "icon: Label -> icon: Label". Exported for tests.
 export function parseFlow(src) {
   return src.replace(/\s*\n\s*/g, ' ').split(/\s*->\s*/).map((s) => s.trim()).filter(Boolean).map((s) => {
@@ -364,7 +379,7 @@ export function build(opts = {}) {
     if (fm.type === 'intro' && fm.subject && String(fm.id ?? fileId) !== `${fm.subject}-intro`) {
       error(f, `an intro note's ID must be "${fm.subject}-intro"`, `rename the file to ${fm.subject}-intro.md and set id: ${fm.subject}-intro`);
     }
-    for (const k of C.RECOMMENDED_FIELDS) if (fm[k] == null) warn(f, `missing recommended field: ${k}`, `add "${k}:" to the front matter`);
+    for (const k of C.RECOMMENDED_FIELDS) if (fm[k] == null && !(k === 'time' && fm.lectures != null)) warn(f, `missing recommended field: ${k}`, `add "${k}:" to the front matter`); // v5: lectures: replaces time:
 
     const id = String(fm.id ?? fileId);
     if (!ID_RE.test(id)) error(f, `id "${id}" is not lowercase kebab-case`, 'use only lowercase letters, digits and hyphens, e.g. symmetric-encryption, and rename the file to match');
@@ -422,17 +437,54 @@ export function build(opts = {}) {
       if (seen.has(norm(s.name))) warn(f, `section "## ${s.name}" appears twice (line ${s.line})`, 'merge the two sections into one');
       seen.add(norm(s.name));
     }
-    for (const s of C.REQUIRED_SECTIONS[fm.type] ?? []) {
+    // Template v5 (plan 8.0): theory and practical notes. v5 notes must be complete and in order (errors);
+    // older notes get one warning: they are converted just before they are taught, never in bulk.
+    const v5list = C.TEMPLATE_V5?.[fm.type];
+    const baseNm = (n) => norm(n).replace(/\s*\(.*\)\s*$/, '');
+    const isV5 = !!v5list && scan.sections.length > 0 && scan.sections.every((s) => v5list.map(norm).includes(baseNm(s.name)));
+    if (v5list) {
+      if (isV5) {
+        for (const s of v5list) if (!seen.has(norm(s))) error(f, `missing required section: ## ${s}`, `add a "## ${s}" heading with its content (template v5, plan 8.0: ${v5list.join(' → ')})`);
+        const idx = scan.sections.map((s) => v5list.map(norm).indexOf(baseNm(s.name)));
+        for (let k = 1; k < idx.length; k++) {
+          if (idx[k] < Math.max(...idx.slice(0, k))) error(f, `line ${scan.sections[k].line}: "## ${scan.sections[k].name}" is out of order (template v5)`, `order: ${v5list.join(' → ')}`);
+        }
+      } else {
+        const extra = [...new Set(scan.sections.map((s) => s.name).filter((n) => !v5list.map(norm).includes(baseNm(n))))];
+        warn(f, `older template: convert to v5 just before it is taught (plan 8.0)`,
+          `v5 ${fm.type}: ${v5list.join(' → ')}${extra.length ? `; not in v5: ${extra.slice(0, 6).join(', ')}${extra.length > 6 ? ', …' : ''}` : ''}`);
+      }
+    }
+    for (const s of v5list ? [] : C.REQUIRED_SECTIONS[fm.type] ?? []) {
       if (!seen.has(norm(s))) error(f, `missing required section: ## ${s}`, `add a "## ${s}" heading with its content${tmpl(fm.type)}`);
+    }
+    // v5 limits (plan 8.0): warnings
+    if (isV5 && fm.type === 'theory') {
+      const L = C.V5_LIMITS;
+      const ex = findSection(scan, 'Explained'), qq = findSection(scan, 'Quick quiz'), sm = findSection(scan, 'Summary');
+      const h3 = (sec) => (sec ? sec.lines.filter((l) => !l.inCode && /^###\s/.test(l.text)) : []);
+      const stars = h3(ex).filter((l) => C.headingTags(l.text.replace(/^###\s+/, '')).starred).length;
+      if (stars < L.starred[0] || stars > L.starred[1]) warn(f, `Explained has ${stars} ⭐ question${stars === 1 ? '' : 's'} (template v5: ${L.starred[0]}–${L.starred[1]})`, stars > L.starred[1] ? 'keep the ⭐ on the 3 most important; split the topic if more are needed' : 'mark the exam-likely questions with ⭐ at the end of the heading');
+      // questions: the ### headings, or (without them) the [!quiz] callouts
+      const quiz = qq ? (h3(qq).length || qq.lines.filter((l) => !l.inCode && /^\s*>\s*\[!quiz\]/i.test(l.text)).length) : 0;
+      if (qq && (quiz < L.quiz[0] || quiz > L.quiz[1])) warn(f, `Quick quiz has ${quiz} question${quiz === 1 ? '' : 's'} (template v5: ${L.quiz[0]}–${L.quiz[1]})`, 'one or two questions, answers collapsed');
+      if (h3(qq).some((l) => /\u2B50/u.test(l.text))) warn(f, 'a Quick quiz question has a ⭐', 'Quick quiz questions are not ⭐; ⭐ questions go in Explained');
+      const sumLines = sm ? sm.lines.filter((l) => !l.inCode && /^\s*(?:[-*+]|\d+[.)])\s/.test(l.text)).length : 0;
+      if (sm && (sumLines < L.summaryLines[0] || sumLines > L.summaryLines[1])) warn(f, `Summary has ${sumLines} lines (template v5: ${L.summaryLines[0]}–${L.summaryLines[1]} short lines)`, 'keep 4–6 short lines to drill, including the one mistake to avoid');
+      if (fm.lectures == null) warn(f, 'no "lectures:" in the front matter (template v5)', 'add lectures: 1 (or 2 only when truly needed)');
+    }
+    if (isV5 && scan.headings.some((h) => h.marks)) warn(f, '[2M] in a v5 note', 'remove it: in template v5 every exam question is 5 marks');
+    if (fm.lectures != null && !(Number.isInteger(fm.lectures) && fm.lectures >= C.V5_LIMITS.lectures[0] && fm.lectures <= C.V5_LIMITS.lectures[1])) {
+      warn(f, `lectures: ${fm.lectures} (expected ${C.V5_LIMITS.lectures.join(' or ')})`, 'one note = one lecture; 2 only when truly needed');
     }
     // Newly required sections (plan v2.7, decision 44) warn until existing notes are updated;
     // move them into REQUIRED_SECTIONS in config.mjs to make them errors.
-    for (const s of C.PENDING_SECTIONS[fm.type] ?? []) {
+    for (const s of v5list ? [] : C.PENDING_SECTIONS[fm.type] ?? []) {
       if (!seen.has(norm(s))) warn(f, `missing required section: ## ${s} (warning for now; will become an error)`, `add a "## ${s}" heading with its content${tmpl(fm.type)}`);
     }
     // Retired sections (plan v4.0): one warning per note, naming where each one's content goes now.
     const baseName = (n) => norm(n).replace(/\s*\(.*\)\s*$/, '');
-    const retired = Object.entries(C.RETIRED_SECTIONS?.[fm.type] ?? {}).filter(([r]) => scan.sections.some((s) => baseName(s.name) === norm(r)));
+    const retired = Object.entries(v5list ? {} : C.RETIRED_SECTIONS?.[fm.type] ?? {}).filter(([r]) => scan.sections.some((s) => baseName(s.name) === norm(r)));
     if (retired.length) {
       warn(f, `old practical section${retired.length > 1 ? 's' : ''} ${retired.map(([r]) => `"## ${r}"`).join(', ')} (plan v4.0 replaced ${retired.length > 1 ? 'them' : 'it'})`,
         retired.map(([r, to]) => `${r} → ${to}`).join('; '));
@@ -444,7 +496,7 @@ export function build(opts = {}) {
       if (st) {
         const items = st.lines.filter((l) => !l.inCode && /^\d+[.)]\s/.test(l.text));
         const starredSteps = items.filter((l) => /\u2B50\uFE0F?\s*$/u.test(l.text));
-        if (C.PRACTICAL_MAX_STEPS && items.length > C.PRACTICAL_MAX_STEPS) {
+        if (!v5list && C.PRACTICAL_MAX_STEPS && items.length > C.PRACTICAL_MAX_STEPS) {
           warn(f, `Steps has ${items.length} numbered steps (plan 8.2: about ${C.PRACTICAL_MAX_STEPS} at most)`, 'merge small steps or drop ones not needed to perform or verify the practical');
         }
         if (C.PRACTICAL_MAX_STARRED_STEPS && starredSteps.length > C.PRACTICAL_MAX_STARRED_STEPS) {
@@ -458,7 +510,7 @@ export function build(opts = {}) {
       }
     }
     // Section order (plan v4.0): the listed sections must appear in this order.
-    const order = (C.SECTION_ORDER?.[fm.type] ?? []).map(norm);
+    const order = (v5list ? [] : C.SECTION_ORDER?.[fm.type] ?? []).map(norm);
     if (order.length) {
       const present = scan.sections.map((s) => ({ s, i: order.indexOf(baseName(s.name)) })).filter((x) => x.i >= 0);
       for (let k = 1; k < present.length; k++) {
@@ -576,7 +628,7 @@ export function build(opts = {}) {
     }
 
     // write-down marking and [!beyond] (plan Sections 8.5 and 11)
-    const wdSections = new Set((C.WRITE_DOWN_BY_TYPE?.[fm.type] ?? C.WRITE_DOWN_SECTIONS).map(norm));
+    const wdSections = new Set((isV5 ? C.V5_WRITE_DOWN[fm.type] : C.WRITE_DOWN_BY_TYPE?.[fm.type] ?? C.WRITE_DOWN_SECTIONS).map(norm));
     const readOnly = new Set(C.NO_HIGHLIGHT_SECTIONS.map(norm));
     const HL = /==(?=\S)[^=\n]*?\S==/g;
     let beyond = false;
@@ -635,7 +687,7 @@ export function build(opts = {}) {
     if (beyond && !syllabus.length) warn(f, 'uses [!beyond] but has no "syllabus" field, so "beyond the syllabus" has no meaning here', 'add syllabus: [<course code>], or turn the box into a normal callout');
 
     notes.set(id, {
-      id, path: f, fm, tags, prerequisites, related,
+      id, path: f, fm, tags, prerequisites, related, v5: isV5,
       headings: scan.headings, bodyLinks: scan.links, text: scan.text, cards, quizCount,
       summary: oneLineSummary(scan),
       syllabus, unit, practical,
@@ -950,10 +1002,27 @@ export function build(opts = {}) {
       unit: n.unit, practical: n.practical,
       time: n.fm.time ?? null, summary: n.summary, syllabus: n.syllabus, tags: n.tags, prerequisites: n.prerequisites, related: n.related,
       path: n.path, headings: n.headings, flashcards: n.cards.length, quizzes: n.quizCount,
+      v5: n.v5 || undefined, lectures: n.fm.lectures ?? undefined, // lectures: shown only in author mode (plan 8.0)
+      sources: Array.isArray(n.fm.sources) ? n.fm.sources.map(String) : n.fm.sources ? [String(n.fm.sources)] : [],
       backlinks: [...(backlinks.get(n.id) ?? [])].sort(),
     };
   }
   const subjectTitle = (id) => subjects.find((s) => s.id === id)?.title ?? C.SUBJECT_TITLES[id] ?? id;
+  // References for a subject page (plan 8.0, decision 66): the notes' front-matter sources, grouped by book,
+  // each with the topics that use it, in subject order.
+  const referencesFor = (sid, order) => {
+    const ids = [...(order || []).filter((x) => notesOut[x]), ...Object.keys(notesOut).filter((x) => notesOut[x].subject === sid && !(order || []).includes(x))];
+    const books = new Map();
+    for (const id of ids) {
+      if (notesOut[id].subject !== sid) continue;
+      for (const src of notesOut[id].sources) {
+        const { book, part } = splitSource(src);
+        if (!books.has(book)) books.set(book, []);
+        books.get(book).push({ id, title: notesOut[id].title, part });
+      }
+    }
+    return [...books].map(([book, uses]) => ({ book, uses })).sort((a, b) => b.uses.length - a.uses.length || a.book.localeCompare(b.book));
+  };
   const subjectIds = C.fixedSubjects ? C.SUBJECTS : subjects.map((x) => x.id);
   const manifest = {
     version: 1,
@@ -967,7 +1036,7 @@ export function build(opts = {}) {
     datasets: listDatasets(path.join(contentDir, 'assets', 'data'), root),
     notes: notesOut,
     planned: plannedOut,
-    subjects: subjects.map(({ id, title, about, path: p, order, groups, intro, notes: nt }) => ({ id, title, about, path: p, order, groups, intro, notes: nt })),
+    subjects: subjects.map(({ id, title, about, path: p, order, groups, intro, notes: nt }) => ({ id, title, about, path: p, order, groups, intro, notes: nt, references: referencesFor(id, order) })),
     courses: courses.map(({ id, title, summary, path: p, stages, whatIs, whereAmI, resources }) => ({
       id, title, summary, path: p, stages, whatIs: whatIs ?? null, whereAmI: whereAmI ?? null, resources: resources ?? null,
     })),
@@ -984,7 +1053,7 @@ export function build(opts = {}) {
   }));
   const syllabi = codes.map((code) => {
     const info = C.COURSES[code] || {};
-    const members = [...notes.values()].filter((n) => n.syllabus.includes(code));
+    const members = [...notes.values()].filter((n) => n.syllabus.includes(code) && n.fm.type !== 'intro'); // intro notes never on syllabus pages (plan 8.0)
     const units = new Map();
     for (const n of members) {
       const u = n.unit ?? -1;

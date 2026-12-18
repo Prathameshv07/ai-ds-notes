@@ -12,6 +12,10 @@
    Keep this list in step with WRITE_DOWN_SECTIONS in scripts/config.mjs. */
 var SECTION_STYLES = {
   // theory (8.1)
+  // template v5 (plan 8.0)
+  'hook':                           { icon: 'magnet',                 level: 'U' },
+  'quick quiz':                     { icon: 'circle-help',            level: 'P' },
+  'summary':                        { icon: 'scroll-text',            level: 'M', writeDown: true },
   'why should you care?':           { icon: 'lightbulb',              level: 'U' },
   'in one line':                    { icon: 'anchor',                 level: 'M', writeDown: true },
   'explained':                      { icon: 'message-circle-question', level: 'U' },
@@ -79,4 +83,5 @@ var CALLOUT_STYLES = {
   quiz:      { icon: 'list-checks',    color: 'blue'   },
   answer:    { icon: 'circle-check',   color: 'green'  },
   beyond:    { icon: 'telescope',      color: 'grey', label: 'Not in syllabus' }, // content outside the note's syllabus
+  explain:   { icon: 'lightbulb',      color: 'teal', compact: true }, // v5 practicals: a short box under a line of code
 };

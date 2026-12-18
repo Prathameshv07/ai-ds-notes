@@ -151,6 +151,27 @@ errors. Code is no longer a required section (it is required only when the pract
 In present mode, a **Steps** slide always reveals one numbered step per press (with its nested
 points and code), whether or not Step by step is on.
 
+## Template v5 (plan 8.0, decisions 62–66)
+
+- **Sections.** Theory: Hook → Explained (2–3 ⭐ questions) → Quick quiz (1–2) → Summary (4–6 lines);
+  front matter `lectures: 1` (shown only in author mode). Practical: Aim → Before the lab → Steps →
+  Output → Common errors and fixes. A note whose sections are all from its v5 list is a v5 note: a missing
+  section or wrong order is an **error**. Any other theory or practical note is in an older template and
+  gets **one warning** ("convert to v5 just before it is taught"); old notes are never converted in bulk.
+  The limits (⭐ count, quiz size, Summary lines, `lectures`, no `[2M]`) are warnings.
+- **Quick quiz:** a `###` question's answer is collapsed (Show answer); `> [!quiz]` boxes with a collapsed
+  `> > [!answer]-` work too. In present mode each question is one slide; the next click opens its answer.
+- **Notebook view and Notebook print:** v5 theory = the ⭐ answer skeletons + Summary; v5 practical = Aim +
+  the full Steps (code and `> [!explain]` boxes) + Output. Older notes keep the earlier rules.
+- **`> [!explain]`**: a small explainer box under a line of code (default title "What this does").
+- **No Sources section:** each subject page ends with **References**, built from the notes' front-matter
+  `sources:`, grouped by book, listing the topics that use it and the chapter.
+- Intro notes are never listed on syllabus pages. All motion is removed (flows and cards are static).
+- **Review form** (author mode): **Review** in the author bar → Liked / Not clear / Suggestion, optional
+  section, comment → the admin tab opens a GitHub issue labelled `improvement` and the subject ID. The
+  token needs **Issues: read and write** as well as Contents.
+- Present mode: a single tall list item (a long step) or a long code block is split onto "continued" slides.
+
 ## Notebook and dataset downloads (plan v4.6, decision 61)
 
 Everything under `content/` (so `content/assets/notebooks/` and `content/assets/data/`) is copied into the

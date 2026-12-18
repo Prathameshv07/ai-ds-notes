@@ -100,9 +100,9 @@
 | business-analytics | Introduction to Business Analytics | data-analysis | theory | reviewed | Business analytics is the use of data, statistical and quantitative methods, and computer tools to understand business… |  |
 | data-analysis-intro | Why Data Analysis? | data-analysis | intro | reviewed |  |  |
 | data-cleaning | Data Cleaning | data-analysis | theory | planned | Covers: missing values, duplicates, wrong data types, inconsistent categories, handling outliers, in pandas | exploratory-data-analysis |
-| data-collection-practical | Collecting Business Datasets | data-analysis | practical | reviewed |  | business-analytics |
+| data-collection-practical | Collecting Business Datasets | data-analysis | practical | draft |  | business-analytics |
 | exploratory-data-analysis | Exploratory Data Analysis (EDA) | data-analysis | theory | reviewed | Exploratory data analysis (EDA) is the first, open-minded examination of a dataset, using summary numbers and simple… | business-analytics |
-| exploratory-data-analysis-practical | Exploratory Data Analysis on Sales Data | data-analysis | practical | reviewed |  | exploratory-data-analysis, data-collection-practical |
+| exploratory-data-analysis-practical | Exploratory Data Analysis on Sales Data | data-analysis | practical | draft |  | exploratory-data-analysis, data-collection-practical |
 | numpy-arrays | NumPy Arrays | data-analysis | theory | planned | Covers: creating arrays, shape and dtype, indexing and slicing, vectorised operations, broadcasting, aggregations | python-collections |
 | pandas-dataframes | pandas Series and DataFrames | data-analysis | theory | planned | Covers: reading CSV and Excel files, inspecting data, selecting rows and columns, filtering, sorting, adding columns | numpy-arrays |
 | pandas-groupby | Grouping and Aggregation in pandas | data-analysis | theory | planned | Covers: groupby, agg, pivot_table, crosstab, the split-apply-combine idea | pandas-dataframes |

@@ -132,6 +132,12 @@
       const m = ev.data || {};
       if (!M || m.repo !== M.site.repo) return; // the other site's admin tab answers its own pages
       if (m.type === 'ping') { channel.postMessage({ type: 'pong', repo: M.site.repo, unlocked: !!token }); return; }
+      if (m.type === 'create-issue') {
+        const reply = (x) => channel.postMessage({ type: 'result', reqId: m.reqId, repo: M.site.repo, ...x });
+        if (!token) return reply({ ok: false, locked: true, error: 'The admin page is locked. Unlock it, then press Send again.' });
+        try { reply({ ok: true, ...(await createReviewIssue(m)) }); } catch (e) { reply({ ok: false, error: e.message }); }
+        return;
+      }
       if (m.type !== 'set-status' && m.type !== 'set-status-bulk') return;
       const reply = (x) => channel.postMessage({ type: 'result', reqId: m.reqId, repo: M.site.repo, ...x });
       if (!token) return reply({ ok: false, locked: true, error: 'The admin page is locked. Unlock it, then tap again.' });
@@ -201,6 +207,40 @@
     throw new Error('The branch kept changing on GitHub; try again.');
   }
 
+  // ---------- review form → GitHub issue (plan 8.0, decision 64) ----------
+  // Labelled "improvement" and the note's subject ID; the subject or class-notes chat reads them.
+  const REVIEW_KINDS = { liked: 'Liked', unclear: 'Not clear', suggestion: 'Suggestion' };
+  const labelsMade = new Set();
+  async function ensureLabel(repo, name, color) {
+    if (labelsMade.has(repo + '/' + name)) return;
+    try { await gh(token, 'GET', `/repos/${repo}/labels/${encodeURIComponent(name)}`); } catch (e) {
+      if (e.status !== 404) throw e;
+      try { await gh(token, 'POST', `/repos/${repo}/labels`, { name, color }); } catch (e2) { if (e2.status !== 422) throw e2; } // 422: made meanwhile
+    }
+    labelsMade.add(repo + '/' + name);
+  }
+  async function createReviewIssue(m) {
+    const n = M.notes[String(m.id)];
+    if (!n) throw new Error(`Unknown note "${m.id}".`);
+    const kind = REVIEW_KINDS[m.kind];
+    if (!kind) throw new Error('Choose Liked, Not clear or Suggestion.');
+    const text = String(m.text || '').trim().slice(0, 4000);
+    if (m.kind !== 'liked' && !text) throw new Error('Write what is not clear or what to change.');
+    const heading = String(m.heading || '').slice(0, 200);
+    const repo = M.site.repo;
+    const url = new URL(`note.html?id=${encodeURIComponent(m.id)}${m.anchor ? '#' + encodeURIComponent(m.anchor) : ''}`, location.href).href;
+    await ensureLabel(repo, 'improvement', '0e8a16');
+    await ensureLabel(repo, n.subject, 'c5def5');
+    const issue = await gh(token, 'POST', `/repos/${repo}/issues`, {
+      title: `${kind}: ${n.title}${heading ? ` › ${heading}` : ''}`.slice(0, 250),
+      body: `**${kind}** · [${n.title}](${url})${heading ? ` › ${heading}` : ''}\n\nFile: \`${n.path}\`${m.line ? ` (line ${Number(m.line)})` : ''}\n\n${text ? text.split('\n').map((l) => `> ${l}`).join('\n') : '_(no comment)_'}\n\n_Sent from the review form (author tools)._`,
+      labels: ['improvement', n.subject],
+    });
+    log.unshift({ at: new Date(), ids: [String(m.id)], to: `issue #${issue.number} (${kind})`, via: 'review form' });
+    renderDashboard();
+    return { number: issue.number };
+  }
+
   // ---------- screens ----------
   function render() {
     const s = readStore();
@@ -223,12 +263,12 @@
       <section class="admin-card">
         <h1>${icon('key-round')}Set up author tools on this device</h1>
         <p>Paste a <b>fine-grained GitHub token</b> with access to <b>${repos().map(esc).join('</b> and <b>')}</b> only,
-          permission <b>Contents: read and write</b>, and an expiry date (never "no expiration").
+          permissions <b>Contents: read and write</b> and <b>Issues: read and write</b> (for the review form), and an expiry date (never "no expiration").
           It is checked with GitHub, then stored on this device <b>encrypted with your passphrase</b>. You type only the passphrase after this.</p>
         <details class="admin-help"><summary>How to make the token</summary>
           <ol><li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
           <li>Expiration: the end of the semester. Repository access: <b>Only select repositories</b> → ai-ds-notes and class-notes.</li>
-          <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nothing else.</li>
+          <li>Permissions → Repository permissions → <b>Contents: Read and write</b> and <b>Issues: Read and write</b>. Nothing else.</li>
           <li>Generate, copy it, paste it below. Don't save it anywhere else.</li></ol></details>
         <form id="setupForm" class="admin-form" autocomplete="off">
           <label>Token<input type="password" name="token" required autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>

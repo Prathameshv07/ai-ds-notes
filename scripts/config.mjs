@@ -32,6 +32,17 @@ export const RECOMMENDED_FIELDS = ['time', 'sources'];
 // Section 8: required H2 sections per note type (plan v1.3).
 // All other sections listed in the templates are optional.
 // Paper notes have no template yet (8.4, later).
+// Template v5 (plan 8.0, decisions 62-66), frozen for the semester. A theory or practical note whose
+// ## sections are all in this list is a v5 note: missing sections and wrong order are errors. Any other
+// note is in an older template: one warning (it is converted just before it is taught, never in bulk).
+export const TEMPLATE_V5 = {
+  theory: ['Hook', 'Explained', 'Quick quiz', 'Summary'],
+  practical: ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes'],
+};
+// v5 write-down parts (Notebook view and Notebook sheet): theory = the ⭐ answer skeletons + Summary;
+// practical = Aim + the full Steps (code and [!explain] boxes included) + Output.
+export const V5_WRITE_DOWN = { theory: ['Summary'], practical: ['Aim', 'Steps', 'Output'] };
+export const V5_LIMITS = { starred: [2, 3], quiz: [1, 2], summaryLines: [4, 6], lectures: [1, 2] };
 export const REQUIRED_SECTIONS = {
   theory: [
     'Why should you care?', 'In one line', 'Explained',
@@ -40,11 +51,12 @@ export const REQUIRED_SECTIONS = {
   // Plan v4.0 (8.2, decision 51). Code is no longer a section: commands sit inside the steps.
   // The sections still missing from existing practicals are in PENDING_SECTIONS (warnings for now).
   practical: ['Aim', 'Output', 'Viva questions', 'Sources'],
-  project: ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this', 'Sources'],
+  // No Sources section in any note any more (decision 66): sources live in the front matter.
+  project: ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this'],
   // Section 8.6: subject intro note, ID <subject-id>-intro, first in the subject index.
   intro: [
     'Why this subject matters', 'A short story', 'Where it is used today',
-    'What you will be able to do', 'Careers that use it', 'Map of the subject', 'Sources',
+    'What you will be able to do', 'Careers that use it', 'Map of the subject',
   ],
   paper: [],
 };
@@ -204,12 +216,9 @@ export const PROFILES = {
     REQUIRED_FIELDS: ['id', 'title', 'subject', 'type', 'status'],
     RECOMMENDED_FIELDS: ['sources'],
     // Section 18 template; practicals as Section 8.2; intro as Section 8.6. No self-check or flashcards.
+    // Theory and practical notes follow template v5 (plan 8.0), as on the main site.
     REQUIRED_SECTIONS: {
-      // "Exam questions" dropped (plan v3.0, decision 48): exam questions are the ⭐ ### questions in Explained
-      theory: ['Why should you care?', 'In one line', 'Explained', 'Analogy and real-life example', 'Key points', 'Sources'],
-      // Section 8.2 in full: every class-notes practical has the three guided sections, so they are errors here
-      practical: ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes', 'Viva questions', 'Sources'],
-      intro: ['Why this subject matters', 'A short story', 'Where it is used today', 'What you will be able to do', 'Careers that use it', 'Map of the subject', 'Sources'],
+      intro: ['Why this subject matters', 'A short story', 'Where it is used today', 'What you will be able to do', 'Careers that use it', 'Map of the subject'],
     },
     // Section 18 theory order (v4.0, decision 53); practicals as in 8.2
     SECTION_ORDER: {

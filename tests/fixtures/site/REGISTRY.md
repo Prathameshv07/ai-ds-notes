@@ -12,3 +12,5 @@
 | fixture-beta | Fixture Beta | databases | theory | reviewed | Placeholder |  |
 | fixture-gamma | Fixture Gamma (practical) | databases | practical | reviewed |  | fixture-alpha |
 | fixture-planned | Fixture Planned | databases | theory | planned |  |  |
+| fixture-v5 | Fixture V5 Theory | databases | theory | draft |  |  |
+| fixture-v5-practical | Fixture V5 Practical | databases | practical | draft |  |  |
