@@ -279,14 +279,16 @@
       const lists = groups.map((g, gi) => {
         const canTick = g.items.some(written);
         const isPr = norm(g.title || '') === 'practicals';
+        const isViva = norm(g.title || '') === 'viva';
+        const gIcon = isPr ? icon('flask-conical') : isViva ? icon('mic') : '';
         const tick = (label) => (canTick ? `<input type="checkbox" class="sel-group" aria-label="Select all of ${esc(label)} for printing">` : '');
         let head = '';
         if (g.sub) {
-          if (g.title !== lastTitle && g.title) head += `<h2 class="part-title">${isPr ? icon('flask-conical') : ''}${esc(g.title)}</h2>`;
+          if (g.title !== lastTitle && g.title) head += `<h2 class="part-title">${gIcon}${esc(g.title)}</h2>`;
           head += `<h3>${tick(g.sub)}${esc(g.sub)}</h3>`;
-        } else if (g.title) head = `<h2>${tick(g.title)}${isPr ? icon('flask-conical') : ''}${esc(g.title)}</h2>`;
+        } else if (g.title) head = `<h2>${tick(g.title)}${gIcon}${esc(g.title)}</h2>`;
         lastTitle = g.title;
-        return `<section class="stage${isPr ? ' stage-practicals' : ''}${g.sub ? ' stage-sub' : ''}" data-group="${gi}">${head}
+        return `<section class="stage${isPr ? ' stage-practicals' : ''}${isViva ? ' stage-viva' : ''}${g.sub ? ' stage-sub' : ''}" data-group="${gi}">${head}
           <ol class="rows">${g.items.map((id) => itemRow(id, n++, null, true, notesText[id])).join('')}</ol></section>`;
       }).join('');
       const anyWritten = s.order.some((x) => written(x) && x !== s.intro);
@@ -621,7 +623,7 @@
     // tick boxes and Print selected, as on subject pages (plan v4.1): e.g. ABA spans several subjects
     const units = y.units.map((u) => {
       const label = `${u.unit ? `Unit ${u.unit}` : ''}${u.unit && u.title ? ' · ' : ''}${u.title || ''}`;
-      return `<section class="stage"><h2><input type="checkbox" class="sel-group" aria-label="Select all of ${esc(label)}">${esc(label)}</h2>
+      return `<section class="stage${u.viva ? ' stage-viva' : ''}"><h2><input type="checkbox" class="sel-group" aria-label="Select all of ${esc(label)}">${u.viva ? icon('mic') : ''}${esc(label)}</h2>
       <ol class="rows">${u.items.map((id) => {
         const n = M.notes[id];
         const row = itemRow(id, k++, null, true);
@@ -1041,10 +1043,13 @@
   // Quick quiz (template v5, plan 8.0): each ### question's answer is collapsed, revealed on tap.
   // Quiz callouts ([!quiz] with a collapsed [!answer]-) already work that way and are left as they are.
   function setupQuickQuiz(root) {
-    root.querySelectorAll('.note-section[data-section="quick-quiz"]').forEach((sec) => {
+    // (viva questions only in a viva note: older practicals keep their Viva questions section as it was)
+    root.querySelectorAll(`.note-section[data-section="quick-quiz"]${root.dataset.type === 'viva' ? ', .note-section[data-section="viva-questions"]' : ''}`).forEach((sec) => {
+      // a question's answer runs to the next question: a ### or a line that is all bold ("**Q3. …?**")
+      const boldLine = (el) => el.tagName === 'P' && el.children.length === 1 && el.firstElementChild.tagName === 'STRONG' && el.textContent.trim() === el.firstElementChild.textContent.trim();
       [...sec.querySelectorAll(':scope > h3')].forEach((h) => {
         const body = [];
-        for (let el = h.nextElementSibling; el && !/^H[23]$/.test(el.tagName); el = el.nextElementSibling) body.push(el);
+        for (let el = h.nextElementSibling; el && !/^H[23]$/.test(el.tagName) && !boldLine(el); el = el.nextElementSibling) body.push(el);
         if (!body.length || body.some((el) => el.matches('.callout.quiz, details.callout-answer'))) return;
         const d = document.createElement('details');
         d.className = 'qq-answer';
@@ -1116,6 +1121,16 @@
   // Anything inside a [!beyond] box is left out. Returns an array of elements.
   function writeDownParts(art) {
     const out = [];
+    // A viva note (decision 71): Notebook view and print show the questions with their answers.
+    if (art.dataset.type === 'viva') {
+      art.querySelectorAll(':scope > .note-section[data-section="viva-questions"]').forEach((sec) => {
+        const c = cleanCopy(sec);
+        c.querySelectorAll('details').forEach((d) => { d.open = true; });
+        c.dataset.starred = '';
+        out.push(c);
+      });
+      return out;
+    }
     // Template v5 (plan 8.0): theory = the ⭐ answer skeletons + Summary; practical = Aim + the full Steps
     // (code and [!explain] boxes included) + Output: the journal.
     if (art.dataset.v5) {
@@ -1322,6 +1337,7 @@
     const { mermaidCount, codeCount } = convertCode(article);
     addHeadingIds(article);
     wrapSections(article);
+    article.dataset.type = n.type;
     if (n.v5) {
       article.dataset.v5 = n.type;
       // v5 write-down parts (plan 8.0): practical Aim, Steps, Output; theory Summary (+ ⭐ skeletons)

@@ -221,15 +221,21 @@
     art.querySelectorAll(':scope > .note-section').forEach((sec) => {
       if (SKIP_SECTIONS.includes(sec.dataset.section)) return;
       const copy = cleanCopy(sec);
-      // Quick quiz (template v5): one question per slide; its answer opens on the next click
-      if (sec.dataset.section === 'quick-quiz') {
+      // Quick quiz (template v5) and viva questions (decision 71): one question per slide; its answer
+      // opens on the next click
+      if (sec.dataset.section === 'quick-quiz' || (sec.dataset.section === 'viva-questions' && sec.closest('[data-type]') && sec.closest('[data-type]').dataset.type === 'viva')) {
         const h2 = copy.querySelector(':scope > h2');
         const qs = [];
+        // a question starts at a ###, a line that is all bold ("**Q1. …?**"), or a [!quiz] box (unless the
+        // box is the body of a ### question); text before the first question stays with it
+        const boldLine = (el) => el.tagName === 'P' && el.children.length === 1 && el.firstElementChild.tagName === 'STRONG' && el.textContent.trim() === el.firstElementChild.textContent.trim();
+        const isQ = (el) => el.tagName === 'H3' || boldLine(el) || el.matches('.callout.quiz');
         [...copy.children].forEach((ch) => {
           if (ch.tagName === 'H2') return;
           const last = qs.length ? qs[qs.length - 1] : null;
-          // a ### starts a question; a [!quiz] box does too, unless it is the body of a ### question
-          if (!last || ch.tagName === 'H3' || (ch.matches('.callout.quiz') && !(last.length === 1 && last[0].tagName === 'H3'))) qs.push([]);
+          const lastHasQ = last && last.some(isQ);
+          const bodyOfHeading = ch.matches('.callout.quiz') && last && last.length && last[last.length - 1].tagName === 'H3';
+          if (!last || (isQ(ch) && lastHasQ && !bodyOfHeading)) qs.push([]);
           qs[qs.length - 1].push(ch);
         });
         qs.filter((q) => q.length).forEach((q) => {

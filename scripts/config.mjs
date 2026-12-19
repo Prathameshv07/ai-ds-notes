@@ -17,7 +17,10 @@ export const PATHS = [
 
 // Section 7.4 and 8.4
 export const LEVELS = ['foundation', 'core', 'advanced'];
-export const TYPES = ['theory', 'practical', 'project', 'intro', 'paper'];
+// viva (plan v5.5, decision 71): one per unit of practicals, ID <subject-id>-unit-<n>-viva
+export const TYPES = ['theory', 'practical', 'project', 'intro', 'paper', 'viva'];
+// Only these types' ### questions are exam questions (manifest notes[].exam, read by teacher-desk).
+export const EXAM_TYPES = ['theory'];
 export const TAGS = ['interview'];
 
 // Section 10
@@ -61,6 +64,8 @@ export const REQUIRED_SECTIONS = {
   practical: ['Aim', 'Output', 'Viva questions', 'Sources'],
   // No Sources section in any note any more (decision 66): sources live in the front matter.
   project: ['Problem', 'Steps', 'Expected result', 'What interviewers ask about this'],
+  // viva (decision 71): only "Viva questions"; any other section warns
+  viva: ['Viva questions'],
   // Section 8.6: subject intro note, ID <subject-id>-intro, first in the subject index.
   intro: [
     'Why this subject matters', 'A short story', 'Where it is used today',
@@ -220,12 +225,13 @@ export const PROFILES = {
     courses: false,          // no career paths
     fixedSubjects: false,    // any kebab-case subject folder
     SITE: { title: 'Sutra · Class Notes', tagline: 'Lecture notes for BSc IT and Data Science classes', repo: 'Prathameshv07/class-notes', branch: 'main', adminRepos: ['Prathameshv07/ai-ds-notes', 'Prathameshv07/class-notes'] },
-    TYPES: ['theory', 'practical', 'intro'],
+    TYPES: ['theory', 'practical', 'intro', 'viva'],
     REQUIRED_FIELDS: ['id', 'title', 'subject', 'type', 'status'],
     RECOMMENDED_FIELDS: ['sources'],
     // Section 18 template; practicals as Section 8.2; intro as Section 8.6. No self-check or flashcards.
     // Theory and practical notes follow template v5 (plan 8.0), as on the main site.
     REQUIRED_SECTIONS: {
+      viva: ['Viva questions'],
       intro: ['Why this subject matters', 'A short story', 'Where it is used today', 'What you will be able to do', 'Careers that use it', 'Map of the subject'],
     },
     // Section 18 theory order (v4.0, decision 53); practicals as in 8.2

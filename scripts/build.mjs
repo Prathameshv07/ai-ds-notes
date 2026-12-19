@@ -373,13 +373,13 @@ export function build(opts = {}) {
     const folder = path.basename(path.dirname(file));
 
     for (const k of C.REQUIRED_FIELDS) {
-      if (k === 'level' && fm.type === 'intro') continue; // an intro note covers the whole subject
+      if (k === 'level' && (fm.type === 'intro' || fm.type === 'viva')) continue; // an intro note covers the whole subject; a viva note a unit of practicals
       if (fm[k] == null || fm[k] === '') error(f, `missing front matter field: ${k}`, `add "${k}: ..." between the --- lines at the top${tmpl(fm.type)}`);
     }
     if (fm.type === 'intro' && fm.subject && String(fm.id ?? fileId) !== `${fm.subject}-intro`) {
       error(f, `an intro note's ID must be "${fm.subject}-intro"`, `rename the file to ${fm.subject}-intro.md and set id: ${fm.subject}-intro`);
     }
-    for (const k of C.RECOMMENDED_FIELDS) if (fm[k] == null && !(k === 'time' && fm.lectures != null)) warn(f, `missing recommended field: ${k}`, `add "${k}:" to the front matter`); // v5: lectures: replaces time:
+    for (const k of C.RECOMMENDED_FIELDS) if (fm[k] == null && !(k === 'time' && (fm.lectures != null || fm.type === 'viva'))) warn(f, `missing recommended field: ${k}`, `add "${k}:" to the front matter`); // v5: lectures: replaces time:
 
     const id = String(fm.id ?? fileId);
     if (!ID_RE.test(id)) error(f, `id "${id}" is not lowercase kebab-case`, 'use only lowercase letters, digits and hyphens, e.g. symmetric-encryption, and rename the file to match');
@@ -457,6 +457,17 @@ export function build(opts = {}) {
     }
     for (const s of v5list ? [] : C.REQUIRED_SECTIONS[fm.type] ?? []) {
       if (!seen.has(norm(s))) error(f, `missing required section: ## ${s}`, `add a "## ${s}" heading with its content${tmpl(fm.type)}`);
+    }
+    // viva notes (plan v5.5, decision 71): ID <subject-id>-unit-<n>-viva, unit, syllabus (practical code),
+    // no lectures; only ## Viva questions
+    if (fm.type === 'viva') {
+      const want = `${fm.subject}-unit-${fm.unit ?? '<n>'}-viva`;
+      if (fm.unit == null) warn(f, 'a viva note has no "unit:"', 'add the unit number of the practicals it covers, e.g. unit: 1');
+      if (id !== want) warn(f, `viva note ID "${id}" should be "${want}"`, 'rename the file and its id: <subject-id>-unit-<n>-viva');
+      if (!Array.isArray(fm.syllabus) || !fm.syllabus.length) warn(f, 'a viva note has no "syllabus:"', 'add the practical course code(s), e.g. syllabus: [UITIV-006]');
+      if (fm.lectures != null) warn(f, 'a viva note has "lectures:"', 'remove it: viva notes are not lectures');
+      const extra = scan.sections.filter((s) => norm(s.name) !== 'viva questions');
+      for (const s of extra) warn(f, `line ${s.line}: "## ${s.name}" in a viva note`, 'a viva note has only "## Viva questions"');
     }
     // v5 limits (plan 8.0): warnings
     if (isV5 && fm.type === 'theory') {
@@ -845,8 +856,11 @@ export function build(opts = {}) {
     }
     for (const g of groups) {
       const isPracticals = norm(g.title || '') === 'practicals';
+      const isViva = norm(g.title || '') === 'viva';
       for (const x of g.items) {
         const t = notes.get(x)?.fm.type;
+        if (t === 'viva' && !isViva) warn(f, `viva note "${x}" should be listed under "## Viva"`, 'move its line under a ## Viva heading');
+        if (isViva && t && t !== 'viva') warn(f, `"${x}" is a ${t} note but is listed under "## Viva"`, 'move its line out of ## Viva, or set type: viva');
         if (t === 'practical' && !isPracticals) warn(f, `practical "${x}" should be listed under "## Practicals"`, 'move its line under the ## Practicals heading');
         if (isPracticals && t && t !== 'practical') warn(f, `"${x}" is a ${t} note but is listed under "## Practicals"`, 'move its line out of ## Practicals, or set type: practical');
       }
@@ -1005,7 +1019,8 @@ export function build(opts = {}) {
       unit: n.unit, practical: n.practical,
       time: n.fm.time ?? null, summary: n.summary, syllabus: n.syllabus, tags: n.tags, prerequisites: n.prerequisites, related: n.related,
       path: n.path, headings: n.headings, flashcards: n.cards.length, quizzes: n.quizCount,
-      v5: n.v5 || undefined, lectures: n.fm.lectures ?? undefined, // lectures: shown only in author mode (plan 8.0)
+      v5: n.v5 || undefined, lectures: n.fm.type === 'viva' ? undefined : n.fm.lectures ?? undefined, // lectures: shown only in author mode (plan 8.0)
+      exam: (C.EXAM_TYPES || ['theory']).includes(n.fm.type), // its ### questions are exam questions (not viva, practical, intro)
       sources: Array.isArray(n.fm.sources) ? n.fm.sources.map(String) : n.fm.sources ? [String(n.fm.sources)] : [],
       backlinks: [...(backlinks.get(n.id) ?? [])].sort(),
     };
@@ -1056,7 +1071,9 @@ export function build(opts = {}) {
   }));
   const syllabi = codes.map((code) => {
     const info = C.COURSES[code] || {};
-    const members = [...notes.values()].filter((n) => n.syllabus.includes(code) && n.fm.type !== 'intro'); // intro notes never on syllabus pages (plan 8.0)
+    const all = [...notes.values()].filter((n) => n.syllabus.includes(code) && n.fm.type !== 'intro'); // intro notes never on syllabus pages (plan 8.0)
+    const members = all.filter((n) => n.fm.type !== 'viva');           // viva notes: their own group at the end (decision 71)
+    const vivas = all.filter((n) => n.fm.type === 'viva').sort((a, b) => (a.unit ?? 99) - (b.unit ?? 99) || a.id.localeCompare(b.id));
     const units = new Map();
     for (const n of members) {
       const u = n.unit ?? -1;
@@ -1071,7 +1088,7 @@ export function build(opts = {}) {
         title: u < 0 ? 'Other notes' : u === 0 ? 'Introduction'
           : (info.units?.[u] ?? units.get(u).map((n) => unitTitleOf.get(n.id)).find((t) => t && t[0] === u)?.[1] ?? ''),
         items: units.get(u).sort((a, b) => { const ra = rank(a), rb = rank(b); return ra[0] - rb[0] || ra[1] - rb[1] || a.id.localeCompare(b.id); }).map((n) => n.id),
-      })),
+      })).concat(vivas.length ? [{ unit: null, title: 'Viva', viva: true, items: vivas.map((n) => n.id) }] : []),
     };
   });
   manifest.syllabi = syllabi;

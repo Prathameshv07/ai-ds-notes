@@ -802,7 +802,7 @@ test('references: sources grouped by book with the topics that use them; v5 flag
   const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
   const refs = m.subjects.find((s) => s.id === 'databases').references;
   const book = refs.find((x) => x.book === 'A. Author, Placeholder Database Book, 2nd ed.');
-  assert.deepEqual(book.uses.map((u) => [u.id, u.part]), [['fixture-v5', 'Ch. 3 (verify)'], ['fixture-v5-practical', 'Ch. 5']]);
+  assert.deepEqual(book.uses.map((u) => [u.id, u.part]), [['fixture-v5', 'Ch. 3 (verify)'], ['fixture-v5-practical', 'Ch. 5'], ['databases-unit-1-viva', 'Ch. 5']]);
   assert.equal(m.notes['fixture-v5'].v5, true);
   assert.equal(m.notes['fixture-v5'].lectures, 1);
   assert.equal(m.notes['fixture-alpha'].v5, undefined);
@@ -829,4 +829,46 @@ test('v5 limits follow lectures: 0.5, 1 or 2 (plan v5.3, decision 68)', () => {
   }
   const bad = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa', { lectures: 1.5 }) }) });
   assert.ok(warnings(bad).some((w) => w.includes('lectures: 1.5 (expected 0.5, 1 or 2)')));
+});
+
+test('viva notes (plan v5.5, decision 71): checks, ## Viva group, not exam questions, own syllabus group, both profiles', () => {
+  const viva = (id, subject, extra = '') => `---\nid: ${id}\ntitle: V\nsubject: ${subject}\nunit: 1\ntype: viva\nsyllabus: [UITIV-006]\nstatus: draft\nsources: [x]\n${extra}---\n## Viva questions\n\n### Q1. Why?\n\nBecause.\n`;
+  // ai-ds-notes: a good viva note gives no problems and appears only in its own syllabus group
+  let root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sutra-')), 'site');
+  fs.cpSync(new URL('./fixtures/site', import.meta.url), root, { recursive: true });
+  let r = build({ root });
+  assert.deepEqual(errors(r), []);
+  assert.deepEqual(r.problems.filter((p) => p.file.includes('unit-1-viva')).map((p) => p.msg), []);
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
+  assert.equal(m.notes['databases-unit-1-viva'].type, 'viva');
+  assert.equal(m.notes['databases-unit-1-viva'].exam, false, 'viva questions are not exam questions');
+  assert.equal(m.notes['fixture-v5'].exam, true);
+  assert.equal(m.notes['fixture-gamma'].exam, false, 'practicals are not exam questions');
+  const y = m.syllabi.find((s) => s.code === 'UDSII-003');
+  assert.deepEqual(y.units.at(-1), { unit: null, title: 'Viva', viva: true, items: ['databases-unit-1-viva'] });
+  assert.ok(y.units.slice(0, -1).every((u) => !u.items.includes('databases-unit-1-viva')), 'not inside a unit list');
+  assert.deepEqual(m.subjects.find((s) => s.id === 'databases').groups.at(-1).items, ['databases-unit-1-viva']);
+  // problems: wrong ID, lectures:, extra section, listed outside ## Viva (class-notes profile)
+  root = tree({
+    'content/embedded-systems/_index.md': cnIndex('embedded-systems', '## Practicals\n1. [[es-viva]]\n'),
+    'content/embedded-systems/es-viva.md': viva('es-viva', 'embedded-systems', 'lectures: 1\n').replace('## Viva questions', '## Hook\n\nx\n\n## Viva questions'),
+  });
+  r = build({ root, profile: 'class-notes' });
+  assert.deepEqual(errors(r), [], errors(r).join(' | '));
+  const w = r.problems.filter((p) => p.level === 'warning').map((p) => p.msg);
+  for (const t of ['viva note ID "es-viva" should be "embedded-systems-unit-1-viva"', 'a viva note has "lectures:"', '"## Hook" in a viva note', 'viva note "es-viva" should be listed under "## Viva"', '"es-viva" is a viva note but is listed under "## Practicals"']) assert.ok(w.some((x) => x.includes(t)), t);
+  assert.ok(!w.some((x) => x.includes('lectures: 1') && x.includes('expected')), 'no lecture-count check');
+  assert.ok(!w.some((x) => x.includes('older template')), 'viva is not checked as a theory note');
+  // class-notes: a correct one is clean
+  root = tree({
+    'content/embedded-systems/_index.md': cnIndex('embedded-systems', '## Viva\n- [[embedded-systems-unit-1-viva]]\n'),
+    'content/embedded-systems/embedded-systems-unit-1-viva.md': viva('embedded-systems-unit-1-viva', 'embedded-systems'),
+  });
+  r = build({ root, profile: 'class-notes' });
+  assert.deepEqual(r.problems.filter((p) => p.file.endsWith('-viva.md')).map((p) => p.msg), []);
+  const missing = build({ root: tree({
+    'content/embedded-systems/_index.md': cnIndex('embedded-systems', '## Viva\n- [[embedded-systems-unit-1-viva]]\n'),
+    'content/embedded-systems/embedded-systems-unit-1-viva.md': viva('embedded-systems-unit-1-viva', 'embedded-systems').replace('## Viva questions', '## Questions'),
+  }), profile: 'class-notes' });
+  assert.ok(errors(missing).includes('missing required section: ## Viva questions'));
 });

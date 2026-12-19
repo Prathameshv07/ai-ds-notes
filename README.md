@@ -173,6 +173,19 @@ points and code), whether or not Step by step is on.
   token needs **Issues: read and write** as well as Contents.
 - Present mode: a single tall list item (a long step) or a long code block is split onto "continued" slides.
 
+## Viva notes (plan v5.5, decision 71)
+
+`type: viva`, one per unit of practicals, ID `<subject-id>-unit-<n>-viva`, with `unit:` and `syllabus:`
+(the practical course code); no `lectures:` (and no `level:`/`time:` needed). The only section is
+`## Viva questions`; anything else warns. Questions are `### Q1. …` (the answer below is collapsed) or a
+bold line `**Q1. …?**` followed by `> [!answer]- Answer`. In present mode each question is one slide and
+the next click opens its answer; Notebook view and print show every question with its answer.
+
+List viva notes under `## Viva` in the subject index (both sites; a mic icon on the subject page). On
+syllabus pages they form their own **Viva** group at the end, never inside a unit's list. Viva notes are
+not exam questions: the manifest's `notes[].exam` is true only for theory notes (for teacher-desk), and
+viva notes have no lecture-count checks. Older practicals keep their own Viva questions section unchanged.
+
 ## Notebook and dataset downloads (plan v4.6, decision 61)
 
 Everything under `content/` (so `content/assets/notebooks/` and `content/assets/data/`) is copied into the
