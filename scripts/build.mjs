@@ -468,6 +468,13 @@ export function build(opts = {}) {
       if (fm.lectures != null) warn(f, 'a viva note has "lectures:"', 'remove it: viva notes are not lectures');
       const extra = scan.sections.filter((s) => norm(s.name) !== 'viva questions');
       for (const s of extra) warn(f, `line ${s.line}: "## ${s.name}" in a viva note`, 'a viva note has only "## Viva questions"');
+      // decision 72: questions are "### Qn. …" with the answer below (the site collapses it)
+      const vq = findSection(scan, 'Viva questions');
+      if (vq) {
+        const bold = vq.lines.filter((l) => !l.inCode && /^\s*\*\*\s*Q\d+[a-z]?\b.*\*\*\s*$/.test(l.text));
+        if (bold.length) warn(f, `line ${bold[0].line}: ${bold.length} viva question${bold.length === 1 ? ' is a' : 's are'} bold line${bold.length === 1 ? '' : 's'} ("**Q1. …**")`, 'write each as "### Q1. …?" with the answer below it, without a [!answer] box (plan decision 72)');
+        if (!vq.lines.some((l) => !l.inCode && /^###\s/.test(l.text)) && !bold.length) warn(f, 'no "### Qn." questions in Viva questions', 'write each question as "### Q1. …?" with the answer below it');
+      }
     }
     // v5 limits (plan 8.0): warnings
     if (isV5 && fm.type === 'theory') {
@@ -482,6 +489,9 @@ export function build(opts = {}) {
       const quiz = qq ? (h3(qq).length || qq.lines.filter((l) => !l.inCode && /^\s*>\s*\[!quiz\]/i.test(l.text)).length) : 0;
       if (qq && (quiz < L.quiz[0] || quiz > L.quiz[1])) warn(f, `Quick quiz has ${quiz} question${quiz === 1 ? '' : 's'} (template v5: ${L.quiz[0] === L.quiz[1] ? L.quiz[0] : `${L.quiz[0]}–${L.quiz[1]}`}${per})`, `${L.quiz[0] === L.quiz[1] ? L.quiz[0] : `${L.quiz[0]}–${L.quiz[1]}`} question${L.quiz[1] === 1 ? '' : 's'}, answers collapsed`);
       if (h3(qq).some((l) => /\u2B50/u.test(l.text))) warn(f, 'a Quick quiz question has a ⭐', 'Quick quiz questions are not ⭐; ⭐ questions go in Explained');
+      // decision 72: Quick quiz questions are "### Qn. …" with the answer below, not [!quiz] boxes
+      const qbox = qq ? qq.lines.find((l) => !l.inCode && /^\s*>\s*\[!quiz\]/i.test(l.text)) : null;
+      if (qbox) warn(f, `line ${qbox.line}: a [!quiz] box in Quick quiz`, 'write each question as "### Q4. …?" with the answer below it (plan decision 72)');
       const sumLines = sm ? sm.lines.filter((l) => !l.inCode && /^\s*(?:[-*+]|\d+[.)])\s/.test(l.text)).length : 0;
       if (sm && (sumLines < L.summaryLines[0] || sumLines > L.summaryLines[1])) warn(f, `Summary has ${sumLines} lines (template v5: ${L.summaryLines[0]}–${L.summaryLines[1]} short lines)`, 'keep 4–6 short lines to drill, including the one mistake to avoid');
       if (fm.lectures == null) warn(f, 'no "lectures:" in the front matter (template v5)', 'add lectures: 1 (or 2 only when truly needed)');
@@ -519,6 +529,10 @@ export function build(opts = {}) {
         for (const l of st.lines) {
           if (!l.inCode && /\u2B50/u.test(l.text) && !/\u2B50\uFE0F?\s*$/u.test(l.text)) {
             warn(f, `line ${l.line}: a ⭐ in Steps that is not at the end of the line, so it does not mark the step`, 'put the ⭐ at the end of the step\'s first line: "3. ==Set the IP address== on R1 ⭐"');
+          }
+          // decision 73: the ⭐ goes at the end of the step's FIRST line (the numbered line)
+          else if (!l.inCode && /\u2B50\uFE0F?\s*$/u.test(l.text) && !/^\d+[.)]\s/.test(l.text)) {
+            warn(f, `line ${l.line}: a ⭐ at the end of a line that is not a step's first line, so it does not mark the step`, 'put the ⭐ at the end of the numbered line: "3. Set the IP address on R1 ⭐"');
           }
         }
       }

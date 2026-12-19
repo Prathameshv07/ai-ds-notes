@@ -807,7 +807,8 @@ test('references: sources grouped by book with the topics that use them; v5 flag
   assert.equal(m.notes['fixture-v5'].lectures, 1);
   assert.equal(m.notes['fixture-alpha'].v5, undefined);
   assert.ok(!m.syllabi.some((y) => y.units.some((u) => u.items.includes('databases-intro'))), 'intro never on a syllabus page');
-  assert.ok(!r.problems.some((p) => p.file.includes('fixture-v5')), r.problems.filter((p) => p.file.includes('fixture-v5')).map((p) => p.msg).join(' | '));
+  // the fixture keeps one [!quiz] box (still rendered) to test the decision-72 warning
+  assert.deepEqual(r.problems.filter((p) => p.file.includes('fixture-v5')).map((p) => p.msg.replace(/^line \d+: /, '')), ['a [!quiz] box in Quick quiz']);
 });
 
 test('v5 limits follow lectures: 0.5, 1 or 2 (plan v5.3, decision 68)', () => {
@@ -838,7 +839,8 @@ test('viva notes (plan v5.5, decision 71): checks, ## Viva group, not exam quest
   fs.cpSync(new URL('./fixtures/site', import.meta.url), root, { recursive: true });
   let r = build({ root });
   assert.deepEqual(errors(r), []);
-  assert.deepEqual(r.problems.filter((p) => p.file.includes('unit-1-viva')).map((p) => p.msg), []);
+  // the fixture keeps one bold-line question (still rendered) to test the decision-72 warning
+  assert.deepEqual(r.problems.filter((p) => p.file.includes('unit-1-viva')).map((p) => p.msg.replace(/^line \d+: /, '')), ['1 viva question is a bold line ("**Q1. …**")']);
   const m = JSON.parse(fs.readFileSync(path.join(root, 'dist/data/manifest.json'), 'utf8'));
   assert.equal(m.notes['databases-unit-1-viva'].type, 'viva');
   assert.equal(m.notes['databases-unit-1-viva'].exam, false, 'viva questions are not exam questions');
@@ -871,4 +873,31 @@ test('viva notes (plan v5.5, decision 71): checks, ## Viva group, not exam quest
     'content/embedded-systems/embedded-systems-unit-1-viva.md': viva('embedded-systems-unit-1-viva', 'embedded-systems').replace('## Viva questions', '## Questions'),
   }), profile: 'class-notes' });
   assert.ok(errors(missing).includes('missing required section: ## Viva questions'));
+});
+
+test('decision 72: Quick quiz and viva questions use "### Qn."; [!quiz] boxes and bold-line questions warn', () => {
+  let r = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa', { quiz: '> [!quiz] Pick one\n> (A) x\n> (B) y\n>\n> > [!answer]- Answer: A\n> > x\n' }) }) });
+  let w = r.problems.filter((p) => p.file.endsWith('aa.md'));
+  assert.equal(w.length, 1);
+  assert.match(w[0].msg, /a \[!quiz\] box in Quick quiz/);
+  assert.match(w[0].fix, /### Q4/);
+  r = build({ root: tree({ 'content/concepts/databases/aa.md': v5theory('aa') }) });
+  assert.deepEqual(r.problems.filter((p) => p.file.endsWith('aa.md')).map((p) => p.msg), [], '### form is clean');
+  const viva = (body) => `---\nid: databases-unit-1-viva\ntitle: V\nsubject: databases\nunit: 1\ntype: viva\nsyllabus: [UDSII-003]\nstatus: draft\nsources: [x]\n---\n## Viva questions\n\n${body}`;
+  r = build({ root: tree({ 'content/concepts/databases/databases-unit-1-viva.md': viva('**Q1. Why?**\n\n> [!answer]- Answer\n> Because.\n\n**Q2. How?**\n\n> [!answer]- Answer\n> So.\n') }) });
+  w = r.problems.filter((p) => p.file.endsWith('-viva.md'));
+  assert.deepEqual(w.map((p) => p.msg.replace(/^line \d+: /, '')), ['2 viva questions are bold lines ("**Q1. …**")']);
+  r = build({ root: tree({ 'content/concepts/databases/databases-unit-1-viva.md': viva('### Q1. Why?\n\nBecause.\n') }) });
+  assert.deepEqual(r.problems.filter((p) => p.file.endsWith('-viva.md')).map((p) => p.msg), []);
+  r = build({ root: tree({ 'content/concepts/databases/databases-unit-1-viva.md': viva('Just text.\n') }) });
+  assert.ok(warnings(r).some((x) => x.includes('no "### Qn." questions')));
+});
+
+test('decision 73: a step ⭐ goes at the end of the step\'s first line', () => {
+  const prac = (steps) => `---\nid: p-practical\ntitle: P\nsubject: databases\nlevel: core\ntype: practical\npractical: 1\nstatus: draft\ntime: 5 min\nsources: [x]\n---\n` +
+    ['Aim', 'Before the lab', 'Steps', 'Output', 'Common errors and fixes'].map((h) => `## ${h}\n\n${h === 'Steps' ? steps : 'Placeholder.'}\n`).join('\n');
+  const w = (steps) => build({ root: tree({ 'content/concepts/databases/p-practical.md': prac(steps) }) }).problems.filter((p) => p.file.endsWith('p-practical.md')).map((p) => p.msg.replace(/^line \d+: /, ''));
+  assert.deepEqual(w('1. Open it ⭐\n2. Run it\n   ```python\n   x = 1  # ⭐ inside code is fine\n   ```\n'), []);
+  assert.deepEqual(w('1. Open it\n   then press Enter ⭐\n'), ['a ⭐ at the end of a line that is not a step\'s first line, so it does not mark the step']);
+  assert.deepEqual(w('1. Open ⭐ it\n'), ['a ⭐ in Steps that is not at the end of the line, so it does not mark the step']);
 });

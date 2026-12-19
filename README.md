@@ -160,8 +160,8 @@ points and code), whether or not Step by step is on.
   gets **one warning** ("convert to v5 just before it is taught"); old notes are never converted in bulk.
   The limits are warnings: `lectures:` is 0.5, 1 or 2 (v5.3, decision 68), and the expected ⭐ questions /
   quiz questions follow it: 0.5 → 1–2 / 1; 1 → 2–3 / 1–2; 2 → 3–6 / 1–3. Summary 4–6 lines; no `[2M]`.
-- **Quick quiz:** a `###` question's answer is collapsed (Show answer); `> [!quiz]` boxes with a collapsed
-  `> > [!answer]-` work too. In present mode each question is one slide; the next click opens its answer.
+- **Quick quiz:** questions are `### Qn. …?` with the answer below, collapsed (Show answer) (decision 72).
+  `> [!quiz]` boxes still render but warn. In present mode each question is one slide; the next click opens its answer.
 - **Notebook view and Notebook print:** v5 theory = the ⭐ answer skeletons + Summary; v5 practical = Aim +
   the full Steps (code and `> [!explain]` boxes) + Output. Older notes keep the earlier rules.
 - **`> [!explain]`**: a small explainer box under a line of code (default title "What this does").
@@ -177,8 +177,9 @@ points and code), whether or not Step by step is on.
 
 `type: viva`, one per unit of practicals, ID `<subject-id>-unit-<n>-viva`, with `unit:` and `syllabus:`
 (the practical course code); no `lectures:` (and no `level:`/`time:` needed). The only section is
-`## Viva questions`; anything else warns. Questions are `### Q1. …` (the answer below is collapsed) or a
-bold line `**Q1. …?**` followed by `> [!answer]- Answer`. In present mode each question is one slide and
+`## Viva questions`; anything else warns. Questions are `### Q1. …?` with the answer below (the site
+collapses it; decision 72). The older bold-line form (`**Q1. …?**` + `> [!answer]- Answer`) still renders
+but warns. In present mode each question is one slide and
 the next click opens its answer; Notebook view and print show every question with its answer.
 
 List viva notes under `## Viva` in the subject index (both sites; a mic icon on the subject page). On
@@ -297,7 +298,9 @@ existing practicals are rewritten; class-notes already requires Before the lab, 
 **Journal sheet.** For a practical, the write-down sections are Aim, Diagram, Output and Journal, so
 Notebook view (titled "Journal sheet") and the Notebook sheet print show those, plus **Main steps**: each
 step's `==highlighted==` phrase, numbered as in the note, and the code of every ⭐ step. A ⭐ at the end of
-a step's first line (`3. ==Set the IP address== on R1 ⭐`) marks it; the reader shows a small star badge.
+a step's first line (`3. ==Set the IP address== on R1 ⭐`) marks it; the reader shows a small star badge. A ⭐ anywhere else in
+Steps (mid-line, or at the end of a step's second line) warns (decision 73). Download links are written
+relative to the note (decision 72).
 
 ## Important questions ⭐ (plan v2.9, decision 47)
 
