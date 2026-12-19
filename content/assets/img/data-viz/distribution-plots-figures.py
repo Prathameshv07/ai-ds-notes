@@ -3,8 +3,8 @@
     python distribution-plots-figures.py
 
 Writes distribution-plots-anatomy.png (a labelled box plot of S05's daily footfall from the
-shared Sahyadri Mart dataset) and distribution-plots-shapes.png (four histogram shapes drawn
-from seeded random numbers, for illustration only). Run from any folder.
+shared Sahyadri Mart dataset) and distribution-plots-heights.png (a histogram of an illustrative
+class of 40 students in 5-cm height buckets, the note's Hook). Run from any folder.
 """
 
 from pathlib import Path
@@ -56,26 +56,23 @@ fig.tight_layout()
 fig.savefig(HERE / "distribution-plots-anatomy.png", dpi=110)
 plt.close(fig)
 
-# ---- Figure 2: four common shapes ----------------------------------------------------
-rng = np.random.default_rng(2026)
-shapes = {
-    "Symmetric (bell-shaped)": rng.normal(50, 10, 3000),
-    "Right-skewed (long right tail)": rng.gamma(2.0, 8.0, 3000) + 10,
-    "Left-skewed (long left tail)": 100 - (rng.gamma(2.0, 8.0, 3000) + 10),
-    "Bimodal (two humps)": np.concatenate([rng.normal(35, 6, 1800), rng.normal(70, 8, 1200)]),
-}
-fig, axes = plt.subplots(1, 4, figsize=(12, 2.9))
-for ax, (name, x) in zip(axes, shapes.items()):
-    ax.hist(x, bins=30, color=BLUE, edgecolor="white", linewidth=0.5)
-    ax.axvline(np.mean(x), color=INK, linestyle="--", linewidth=1.3)
-    ax.axvline(np.median(x), color=ORANGE, linewidth=2)
-    ax.set_title(name, fontsize=10)
-    ax.set_yticks([])
-    ax.spines["left"].set_visible(False)
-axes[0].plot([], [], color=INK, linestyle="--", label="Mean")
-axes[0].plot([], [], color=ORANGE, linewidth=2, label="Median")
-axes[0].legend(frameon=False, fontsize=9, loc="upper left")
+# ---- Figure 2: a class of 40 students by height (the Hook) ----------------------------
+edges = np.arange(150, 186, 5)                     # 150, 155, ..., 185 cm
+counts = [2, 6, 10, 11, 7, 3, 1]                   # students in each 5-cm bucket (illustrative)
+fig, ax = plt.subplots(figsize=(7, 4.2))
+ax.bar(edges[:-1], counts, width=5, align="edge", color=BLUE, edgecolor="white", linewidth=1.5)
+for x, c in zip(edges[:-1], counts):
+    ax.text(x + 2.5, c + 0.2, str(c), ha="center", va="bottom", fontsize=9.5, color=INK)
+ax.set_xticks(edges)
+ax.set_xlabel("Height (cm): bins of equal width, 5 cm")
+ax.set_ylabel("Number of students (frequency)")
+ax.set_ylim(0, 13)
+ax.annotate("Tallest bar: 165-170 cm\n11 students", xy=(170, 11), xytext=(176, 10.5), fontsize=9.5,
+            color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.8))
+ax.annotate("Bars touch: the bins\nfollow on without gaps", xy=(155, 1.2), xytext=(150.3, 9.6), fontsize=9.5,
+            color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.8))
+ax.set_title("Histogram: a class of 40 students by height")
 fig.tight_layout()
-fig.savefig(HERE / "distribution-plots-shapes.png", dpi=110)
+fig.savefig(HERE / "distribution-plots-heights.png", dpi=110)
 plt.close(fig)
-print("Wrote distribution-plots-anatomy.png and distribution-plots-shapes.png")
+print("Wrote distribution-plots-anatomy.png and distribution-plots-heights.png")

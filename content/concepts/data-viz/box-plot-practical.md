@@ -28,7 +28,7 @@ To create box plots of business variables in Python, compute the five-number sum
 - **Files:** save both into one folder:
   - the dataset [sahyadri-mart-sales.csv](../../assets/data/sahyadri-mart-sales.csv) (the same file as the histogram practical; [data card](../../assets/data/sahyadri-mart-sales.md));
   - the notebook [box-plot-practical.ipynb](../../assets/notebooks/data-viz/box-plot-practical.ipynb).
-- **Revise:** [[distribution-plots]] Q6 and Q7 (parts of a box plot, the 1.5 × IQR rule) and [[quartiles-and-percentiles]] (Q1, Q3, IQR).
+- **Revise:** [[distribution-plots]] Q2 (parts of a box plot, the 1.5 × IQR rule) and [[quartiles-and-percentiles]] (Q1, Q3, IQR).
 - **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-viz/box-plot-practical.ipynb) (optional) runs it on a phone; follow the note at the top of the notebook to load the CSV from the web.
 
 ## Diagram
