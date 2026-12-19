@@ -133,9 +133,38 @@ def clt_demo():
     fig.savefig("clt-demo.png", dpi=110)
 
 
+def quartile_boxplot():
+    data = [10, 14, 18, 22, 25, 30, 41]
+    q1, med, q3 = 14, 22, 30                       # (n + 1) method, as in quartiles-and-percentiles Q2
+    lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    fig, ax = plt.subplots(figsize=(8, 2.4))
+    ax.add_patch(plt.Rectangle((q1, 0.35), q3 - q1, 0.3, fc=BLUE, alpha=0.15, ec=BLUE, lw=1.5))
+    ax.plot([med, med], [0.35, 0.65], color=ORANGE, lw=2.5)
+    ax.plot([min(data), q1], [0.5, 0.5], color=BLUE, lw=1.5)
+    ax.plot([q3, max(data)], [0.5, 0.5], color=BLUE, lw=1.5)
+    for v in (min(data), max(data)):
+        ax.plot([v, v], [0.42, 0.58], color=BLUE, lw=1.5)
+    ax.scatter(data, [0.18] * len(data), color=GREY, s=18, zorder=3)
+    for v in (lo, hi):
+        ax.axvline(v, color=GREY, ls="--", lw=1)
+    for v, lab in [(q1, "Q1 = 14"), (med, "median 22"), (q3, "Q3 = 30")]:
+        ax.text(v, 0.74, lab, ha="center", fontsize=8.5)
+    ax.text(min(data) - 1, 0.5, "min 10", ha="right", va="center", fontsize=8.5)
+    ax.text(max(data) + 1, 0.5, "max 41", ha="left", va="center", fontsize=8.5)
+    ax.text(lo, 0.95, "lower fence −10", ha="center", fontsize=8, color=GREY)
+    ax.text(hi, 0.95, "upper fence 54", ha="center", fontsize=8, color=GREY)
+    ax.annotate("", xy=(q1, 0.27), xytext=(q3, 0.27), arrowprops=dict(arrowstyle="<->", color=GREEN))
+    ax.text((q1 + q3) / 2, 0.28, "IQR = 16", ha="center", va="bottom", fontsize=8.5, color=GREEN)
+    ax.set_xlim(-15, 60); ax.set_ylim(0.05, 1.02); ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    fig.tight_layout()
+    fig.savefig("quartile-boxplot.png", dpi=110)
+
+
 skewness_shapes()
 kurtosis_shapes()
 scatter_patterns()
 continuous_distributions()
 normal_empirical_rule()
 clt_demo()
+quartile_boxplot()

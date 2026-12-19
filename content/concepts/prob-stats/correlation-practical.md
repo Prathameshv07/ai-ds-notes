@@ -26,7 +26,7 @@ To conduct correlation analysis on a business dataset, identify which variables 
 - **Software:** Jupyter Notebook (Anaconda). pandas, NumPy, SciPy and Matplotlib come with Anaconda; nothing else to install.
 - **Files:** download [correlation-practical.ipynb](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/correlation-practical.ipynb) and the dataset [sahyadri-mart-sales.csv](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/data/sahyadri-mart-sales.csv) (on each page, click *Download raw file*) and put both **in the same folder**. The first cell reads the CSV by its file name.
 - **Phone only?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/correlation-practical.ipynb) instead and, in the first cell, use the commented `# df = pd.read_csv("https://…")` line in place of the line above it.
-- **Revise first:** [[covariance]] Q1–Q2 and [[correlation]] Q1 (Pearson's r), Q3 (properties) and Q4 (correlation vs causation).
+- **Revise first:** [[covariance]] Q1–Q2 and [[correlation]] Q1 (Pearson's r and its properties) and Q2 (correlation vs causation).
 - **Know the data:** skim the dataset's data card (`content/assets/data/sahyadri-mart-sales.md`): one row is one store on one day, 16 columns.
 
 ## Steps
