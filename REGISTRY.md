@@ -27,9 +27,9 @@
 | confidence-intervals | Estimation and Confidence Intervals | prob-stats | theory | draft | A confidence interval is a range of values, computed from a sample, that is expected to contain the population… | sampling-distributions |
 | continuous-distributions | Continuous Probability Distributions | prob-stats | theory | draft | A continuous probability distribution describes a variable that can take any value in a range, and the probability of… | discrete-distributions |
 | continuous-distributions-practical | Uniform and Exponential Random Numbers | prob-stats | practical | draft |  | continuous-distributions |
-| correlation | Correlation | prob-stats | theory | reviewed | The correlation coefficient r measures the strength and direction of the linear relationship between two numerical… | covariance |
+| correlation | Correlation | prob-stats | theory | draft |  | covariance |
 | correlation-practical | Correlation Analysis of Sales Data | prob-stats | practical | reviewed |  | correlation, dispersion-practical |
-| covariance | Covariance | prob-stats | theory | reviewed | Covariance measures whether two numerical variables tend to move in the same direction (positive), in opposite… | dispersion |
+| covariance | Covariance | prob-stats | theory | draft |  | dispersion |
 | decision-analysis | Decision Making under Uncertainty | prob-stats | theory | draft | Decision analysis is a structured way to choose among alternatives when the outcomes are uncertain, using a payoff… | probability-basics, discrete-distributions |
 | decision-analysis-practical | Decision Tree for a Stock Order | prob-stats | practical | draft |  | decision-analysis, conditional-probability-practical |
 | discrete-distributions | Discrete Probability Distributions | prob-stats | theory | draft | A discrete probability distribution lists every possible value of a countable random variable together with its… | probability-basics, dispersion |
@@ -46,14 +46,14 @@
 | prob-stats-intro | Why Probability & Statistics? | prob-stats | intro | reviewed |  |  |
 | probability-basics | Probability Basics | prob-stats | theory | draft | Probability is a number between 0 and 1 that measures how likely an event is to happen, where 0 means impossible and 1… |  |
 | probability-simulation-practical | Simulating Probability Experiments | prob-stats | practical | draft |  | probability-basics |
-| quartiles-and-percentiles | Quartiles and Percentiles | prob-stats | theory | reviewed | Quartiles, deciles and percentiles are values that divide ordered data into 4, 10 and 100 equal parts, and the… | central-tendency |
+| quartiles-and-percentiles | Quartiles and Percentiles | prob-stats | theory | draft |  | central-tendency |
 | sales-forecasting-project | Sales Forecasting for Sahyadri Mart | prob-stats | project | planned | Covers: forecast monthly store sales with moving averages, smoothing and regression; compare forecast errors | time-series-analysis |
 | sampling-distributions | Sampling Distributions and the Central Limit Theorem | prob-stats | theory | draft | The sampling distribution of a statistic is the distribution of its values across all possible samples of the same… | sampling-techniques, normal-distribution |
 | sampling-distributions-practical | Sampling Distributions and the CLT | prob-stats | practical | draft |  | sampling-distributions, sampling-techniques |
 | sampling-techniques | Sampling Techniques | prob-stats | theory | draft | Sampling is the selection of a part of a population to study so that conclusions can be drawn about the whole, and… | probability-basics |
 | simple-linear-regression | Simple Linear Regression | prob-stats | theory | planned | Covers: regression line, least squares, slope and intercept, prediction, R², regression vs correlation | correlation |
 | simple-linear-regression-practical | Regression of Sales Revenue on Advertising | prob-stats | practical | reviewed |  | correlation-practical, simple-linear-regression |
-| skewness-and-kurtosis | Skewness and Kurtosis | prob-stats | theory | reviewed | Skewness measures the lack of symmetry of a distribution (which side its long tail is on), and kurtosis measures how… | central-tendency, dispersion |
+| skewness-and-kurtosis | Skewness and Kurtosis | prob-stats | theory | draft |  | central-tendency, dispersion |
 | t-tests | t-Tests | prob-stats | theory | planned | Covers: one-sample, independent two-sample and paired t-tests, their assumptions, choosing t or z | hypothesis-testing |
 | time-series-analysis | Time Series Analysis and Forecasting | prob-stats | theory | planned | Covers: trend, seasonality and noise, moving averages, exponential smoothing, simple forecasts and forecast error | simple-linear-regression |
 | types-of-variables | Types of Variables and Scales of Measurement | prob-stats | theory | planned | Covers: categorical and numerical variables, discrete and continuous, nominal, ordinal, interval and ratio scales |  |
@@ -71,10 +71,10 @@
 | acid-properties | ACID Properties | databases | theory | planned | Covers: transactions, atomicity, consistency, isolation, durability |  |
 | associative-entities | Associative (Composite) Entities | databases | theory | draft | An associative (composite, bridge) entity turns an M:N relationship into two 1:M relationships, and stores the facts… | connectivity-and-cardinality, weak-entities |
 | connectivity-and-cardinality | Connectivity, Cardinality and Participation | databases | theory | draft | Connectivity names the relationship type (1:1, 1:M, M:N), cardinality gives the minimum and maximum number of linked… | er-model |
-| data-models | Data Models | databases | theory | reviewed | A data model is a simple, usually graphical, picture of real-world data: what things exist, what we store about them… | what-is-dbms |
-| data-processing | Data Processing Concepts | databases | theory | reviewed | Data processing is the series of steps (collect, prepare, input, process, output, store) that turns raw data into… | what-is-dbms |
+| data-models | Data Models | databases | theory | draft |  | what-is-dbms |
+| data-processing | Data Processing Concepts | databases | theory | draft |  | what-is-dbms |
 | databases-intro | Databases & SQL: Start Here | databases | intro | reviewed |  |  |
-| dbms-architecture | DBMS Architecture | databases | theory | reviewed | DBMS architecture describes the parts of a database system, the people who use and run it, and how a request travels… | what-is-dbms |
+| dbms-architecture | DBMS Architecture | databases | theory | draft |  | what-is-dbms |
 | er-diagram-development | Developing an ER Diagram | databases | theory | draft | An ER diagram is developed iteratively: write the narrative, extract business rules, find entities and relationships… | er-model, connectivity-and-cardinality, associative-entities, keys |
 | er-diagram-practical | ER Diagrams for Student and Library Management | databases | practical | draft |  | er-diagram-development, associative-entities, connectivity-and-cardinality |
 | er-model | Entity-Relationship Model | databases | theory | draft | The ER model describes a database design as entities, their attributes and the relationships between them, drawn as an… | data-models |
@@ -82,7 +82,7 @@
 | flexible-database-design | Flexible Database Design | databases | theory | draft | Flexible database design handles four common cases correctly: placing the foreign key in 1:1 relationships, keeping… | er-diagram-development, keys |
 | indexing-and-query-optimization | Indexing and Query Optimisation | databases | theory | planned | Covers: B-tree and hash indexes, query plans, EXPLAIN, when an index helps or hurts | sql-joins |
 | keys | Keys and Entity Integrity | databases | theory | draft | A key is one or more attributes that uniquely identify each row; the primary key is the one chosen for this, and entity… | er-model |
-| levels-of-abstraction | Levels of Data Abstraction | databases | theory | reviewed | A DBMS describes data at three levels (physical, logical and view), so that each user sees only what they need and… | data-models |
+| levels-of-abstraction | Levels of Data Abstraction | databases | theory | draft |  | data-models |
 | normalization | Normalization | databases | theory | planned | Covers: anomalies, need for normalization, 1NF, 2NF, 3NF, BCNF, denormalization |  |
 | nosql-databases | NoSQL Databases | databases | theory | planned | Covers: key-value, document, column-family and graph stores; when to choose NoSQL | types-of-databases |
 | relationship-degree | Relationship Degree and Recursive Relationships | databases | theory | draft | The degree of a relationship is the number of entity types in it: unary (one, also called recursive), binary (two) or… | connectivity-and-cardinality |
@@ -113,7 +113,7 @@
 | choosing-a-chart | Choosing the Right Chart | data-viz | theory | planned | Covers: matching chart to question (comparison, trend, distribution, relationship, part of whole), when not to use pie charts | data-viz-intro |
 | data-storytelling | Data Storytelling | data-viz | theory | planned | Covers: knowing the audience, one message per chart, decluttering, annotation, structuring a findings presentation | choosing-a-chart |
 | data-viz-intro | Why Data Visualization? | data-viz | intro | draft |  |  |
-| distribution-plots | Graphing a Distribution: Histograms and Box Plots | data-viz | theory | draft | A histogram shows the shape of a numerical variable by counting how many values fall in each interval; a box plot… | central-tendency, quartiles-and-percentiles |
+| distribution-plots | Graphing a Distribution: Histograms and Box Plots | data-viz | theory | draft |  | central-tendency, quartiles-and-percentiles |
 | frequency-polygon-and-ogive | Frequency Polygon and Ogive | data-viz | theory | planned | Covers: frequency polygon, less-than and more-than ogives, reading the median and quartiles from an ogive | frequency-distribution, distribution-plots |
 | histogram-practical | Histograms of Sales Data | data-viz | practical | draft |  | distribution-plots |
 | plotting-with-matplotlib | Plotting with Matplotlib and Seaborn | data-viz | theory | planned | Covers: figure and axes, line, bar, scatter and histogram plots, labels and legends, subplots, seaborn statistical plots | pandas-dataframes |
