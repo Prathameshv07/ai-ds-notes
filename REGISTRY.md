@@ -94,9 +94,9 @@
 | sql-select-queries | SELECT Queries | databases | theory | planned | Covers: SELECT, WHERE, comparison and logical operators, ORDER BY, DISTINCT, LIMIT, LIKE, IN, BETWEEN, NULL | sql-basics |
 | sql-subqueries | Subqueries and CTEs | databases | theory | planned | Covers: subqueries in WHERE and FROM, IN and EXISTS, correlated subqueries, WITH (common table expressions), views | sql-joins |
 | sql-window-functions | Window Functions | databases | theory | planned | Covers: OVER and PARTITION BY, ROW_NUMBER, RANK and DENSE_RANK, running totals, LAG and LEAD | sql-aggregates |
-| types-of-databases | Types of Databases | databases | theory | reviewed | Databases are classified by how many users they serve, where the data is kept, what the data is used for, and how… | what-is-dbms |
+| types-of-databases | Types of Databases | databases | theory | draft |  | what-is-dbms |
 | weak-entities | Weak Entities and Relationship Strength | databases | theory | draft | A weak entity cannot exist without its parent and borrows part of its primary key from it; the relationship that gives… | connectivity-and-cardinality |
-| what-is-dbms | What is a DBMS? | databases | theory | reviewed | A DBMS is software that keeps data in one shared, organised place and controls how it is defined, accessed, updated and… |  |
+| what-is-dbms | What is a DBMS? | databases | theory | draft |  |  |
 | business-analytics | Introduction to Business Analytics | data-analysis | theory | reviewed | Business analytics is the use of data, statistical and quantitative methods, and computer tools to understand business… |  |
 | data-analysis-intro | Why Data Analysis? | data-analysis | intro | reviewed |  |  |
 | data-cleaning | Data Cleaning | data-analysis | theory | planned | Covers: missing values, duplicates, wrong data types, inconsistent categories, handling outliers, in pandas | exploratory-data-analysis |
