@@ -31,15 +31,9 @@ To create box plots of business variables in Python, compute the five-number sum
 - **Revise:** [[distribution-plots]] Q2 (parts of a box plot, the 1.5 × IQR rule) and [[quartiles-and-percentiles]] (Q1, Q3, IQR).
 - **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-viz/box-plot-practical.ipynb) (optional) runs it on a phone; follow the note at the top of the notebook to load the CSV from the web.
 
-## Diagram
-
-```flow
-calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-filter: List the outliers -> columns-3: Compare groups
-```
-
 ## Steps
 
-1. ==Open Jupyter in the practical folder==: Anaconda Navigator → Jupyter Notebook (or type `jupyter notebook` in Anaconda Prompt), go to the folder, and open `box-plot-practical.ipynb` or a new notebook there.
+1. Open Jupyter in the practical folder: Anaconda Navigator → Jupyter Notebook (or type `jupyter notebook` in Anaconda Prompt), go to the folder, and open `box-plot-practical.ipynb` or a new notebook there.
    → You should see: `sahyadri-mart-sales.csv` and the notebook in Jupyter's file list.
 2. Load the data, pick S05 and set the box style.
    ```python
@@ -58,8 +52,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
               flierprops=dict(marker="o", markersize=5, markerfacecolor="#257de0", markeredgecolor="white"))
    print("Days for S05:", len(f))
    ```
+   > [!explain]
+   > `pd.read_csv("sahyadri-mart-sales.csv", ...)` reads the file from the notebook's own folder; `parse_dates=["date"]` turns the date text into real dates. `f` holds S05's 731 daily footfall values. `BOX` is a dictionary of style settings: a light-blue box with a blue edge, an orange median line and blue outlier dots. `patch_artist=True` allows the box to be filled with colour.
+
    → You should see: `Days for S05: 731`
-3. ==Compute the five-number summary and fences== ⭐
+3. Compute the five-number summary and the fences ⭐
    ```python
    # Step 3. The numbers behind the box: five-number summary, IQR and fences
    q1, median, q3 = f.quantile([0.25, 0.50, 0.75])
@@ -76,8 +73,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    print(f"Whiskers end : {inside.min()} and {inside.max()}  (furthest days inside the fences)")
    print(f"Outliers     : {(f < low_fence).sum()} low, {(f > high_fence).sum()} high")
    ```
+   > [!explain]
+   > `f.quantile([0.25, 0.50, 0.75])` gives Q1, the median and Q3 by the same (linear) method `plt.boxplot` uses, so the numbers match the chart. The hand method in [[quartiles-and-percentiles]], position $k(n+1)/4$, may differ by a visitor or two. The fences are Q1 − 1.5 × IQR and Q3 + 1.5 × IQR; `inside` keeps the days between them, and its smallest and largest values are where the whiskers end.
+
    → You should see: Q1 1077, median 1227, Q3 1393, IQR 316, fences 603 to 1867, and 15 high outliers.
-4. ==Draw the box plot== with `plt.boxplot` ⭐
+4. Draw the box plot with `plt.boxplot` ⭐
    ```python
    # Step 4. Draw the box plot of S05's daily footfall
    plt.figure(figsize=(4, 5))
@@ -87,8 +87,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    plt.title("Daily footfall, 2024-25")
    plt.show()
    ```
+   > [!explain]
+   > `plt.boxplot(f, widths=0.5, **BOX)` draws the box, median, whiskers and outlier dots; `**BOX` passes Step 2's style settings. `plt.boxplot` uses the same 1.5 × IQR rule (its `whis=1.5`). `plt.xticks([1], [...])` labels the box at position 1.
+
    → You should see: a box from 1,077 to 1,393, whiskers to 721 and 1,849, and 15 dots above.
-5. ==List the outlier days== with a filter ⭐
+5. List the outlier days with a filter ⭐
    ```python
    # Step 5. Who are the outliers? List the high-outlier days
    out = s05[f > high_fence]
@@ -97,8 +100,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    print("\nFestival days:", out["is_festival"].sum(), "| Saturdays or Sundays:",
          out["day_of_week"].isin(["Saturday", "Sunday"]).sum(), "| of", len(out))
    ```
+   > [!explain]
+   > `s05[f > high_fence]` keeps only the rows above the upper fence. `sort_values("footfall", ascending=False)` puts the busiest day first. `is_festival` is 1 on festival days, so `.sum()` counts them; `isin(["Saturday", "Sunday"])` marks the weekend days.
+
    → You should see: 15 days, 10 of them festival days and 11 on a Saturday or Sunday.
-6. ==Compare the days of the week side by side== ⭐
+6. Compare the days of the week side by side ⭐
    ```python
    # Step 6. Side-by-side box plots: S05 footfall by day of the week
    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -111,8 +117,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    plt.show()
    print(s05.groupby("day_of_week")["footfall"].median().reindex(days).rename("median").to_string())
    ```
+   > [!explain]
+   > `groups` is a list of seven Series, one per day, in the order of `days`. A list gives one box per group, at positions 1 to 7, so `plt.xticks(range(1, 8), ...)` labels them with the first three letters of each day.
+
    → You should see: medians near 1,090–1,160 from Monday to Thursday, rising to 1,491 on Sunday.
-7. ==Compare all 12 stores, sorted by median==
+7. Compare all 12 stores, sorted by median.
    ```python
    # Step 7. Compare all 12 stores, sorted by median footfall
    order = df.groupby("store_id")["footfall"].median().sort_values().index
@@ -124,8 +133,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    plt.title("Daily footfall by store, sorted by median")
    plt.show()
    ```
+   > [!explain]
+   > `df.groupby("store_id")["footfall"].median().sort_values().index` lists the store IDs from the lowest median to the highest, so the boxes form a ranking from left to right.
+
    → You should see: small Express stores on the left, S04 and S01 on the right; bigger stores have taller boxes.
-8. ==Check a histogram of the same data==
+8. Check a histogram of the same data.
    ```python
    # Step 8. What a box plot cannot show: two humps in the average bill of all stores
    bill = df["revenue_inr"] / df["transactions"]                 # rupees per bill
@@ -141,12 +153,11 @@ calculator: Q1, median, Q3 -> ruler: IQR and fences -> box: Box plot -> list-fil
    plt.tight_layout()
    plt.show()
    ```
-   → You should see: one plain box, but a histogram with two humps.
+   > [!explain]
+   > The average bill is revenue ÷ transactions, in rupees per bill, for all 12 stores. `plt.subplots(1, 2, gridspec_kw={"width_ratios": [1, 2.5]})` makes a narrow box-plot panel beside a wide histogram panel, so the same data is seen both ways.
 
-## Verify it worked
-
-- The box in Step 4 runs exactly from the Q1 to the Q3 printed in Step 3 (1,077 to 1,393), with the median line at 1,227.
-- Step 5 lists exactly **15** days, all above the upper fence of 1,867, matching the 15 dots in Step 4.
+   → You should see: one plain box, but a histogram with two humps (Express and Supermarket stores), which the box plot hides.
+9. Check that it worked: the box in Step 4 runs exactly from the Q1 to the Q3 printed in Step 3 (1,077 to 1,393), with the median line at 1,227, and Step 5 lists exactly **15** days, all above the upper fence of 1,867, matching the 15 dots in Step 4.
 
 ## Output
 
@@ -223,64 +234,3 @@ Sunday       1491.0
 | `NameError: name 'high_fence' is not defined` | Step 5 was run before Step 3 | Kernel → Restart & Run All |
 | `ValueError: The number of FixedLocator locations (7), usually from a call to set_ticks, does not match the number of labels (2).` | `plt.xticks` got 7 positions but fewer labels | Give one label per box: `[d[:3] for d in days]` |
 | A day has an empty slot and no box | A day name was misspelt (`"Mon"`), so its group is empty | Use the full names as in the data: `"Monday"`, … |
-
-## Journal
-
-Write in your journal:
-- **Aim** and **Requirements:** Jupyter Notebook (Anaconda), pandas, Matplotlib, `sahyadri-mart-sales.csv`.
-- **Main steps:** the highlighted phrase of each step, with the code of the ⭐ steps.
-- **Output:** the five-number summary (Step 3), the box plot (Step 4), the outlier list (Step 5) and the weekday box plots (Step 6).
-- **Conclusion:** S05's footfall has Q1 1,077, median 1,227 and Q3 1,393; its 15 outliers are real festival and weekend days, and Sunday is the busiest day.
-
-## Why it works
-
-- `f.quantile([0.25, 0.50, 0.75])` gives Q1, the median and Q3 by the same method `plt.boxplot` uses, so the numbers match the chart. The hand method in [[quartiles-and-percentiles]] may differ by a visitor or two.
-- The fences are Q1 − 1.5 × IQR and Q3 + 1.5 × IQR; `plt.boxplot` uses the same rule (its `whis=1.5`) and ends each whisker at the last day inside.
-- `**BOX` passes Step 2's style settings; `patch_artist=True` allows a filled box.
-- A list of groups gives one box per group, at positions 1, 2, 3, …, so `plt.xticks(range(1, 8), …)` labels the seven boxes.
-- `.sort_values().index` orders stores from lowest to highest median.
-
-## Try it
-
-Draw side-by-side box plots of S05's footfall for each discount level (0, 5, 10 and 15%). Does a bigger discount always bring more visitors?
-
-Start from: `levels = [0, 5, 10, 15]` and `groups = [s05.loc[s05["discount_pct"] == d, "footfall"] for d in levels]`
-
-> [!answer]- Answer
-> ```python
-> levels = [0, 5, 10, 15]
-> groups = [s05.loc[s05["discount_pct"] == d, "footfall"] for d in levels]
-> plt.boxplot(groups, **BOX)
-> plt.xticks(range(1, 5), [f"{d}%" for d in levels])
-> plt.xlabel("Discount")
-> plt.ylabel("Footfall")
-> plt.show()
-> print(s05.groupby("discount_pct")["footfall"].agg(["count", "median"]).to_string())
-> ```
-> ```output
->               count  median
-> discount_pct               
-> 0               389  1152.0
-> 5               148  1285.0
-> 10              132  1369.0
-> 15               62  1325.0
-> ```
-> Median footfall rises from 0% to 10%, but **not** from 10% to 15%. Be careful before concluding that discounts cause the rise: festival days always carry a discount of 10% or more, so the 10% box includes the busiest festival days. A chart shows the pattern; separating the causes needs more analysis (regression, Unit 3).
-
-## Viva questions
-
-1. What five numbers does a box plot show? Where is each one drawn?
-2. Define IQR. Why is it not affected by outliers?
-3. Write the formulas for the lower and upper fences. Where exactly do the whiskers end?
-4. Step 5 found 15 outliers. Should they be removed before analysis? Justify.
-5. How can you tell from a box plot that the data is right-skewed?
-6. Why are side-by-side box plots better than separate histograms for comparing 12 stores?
-7. What feature of a distribution can a box plot not show? How did Step 8 prove it?
-8. Which `plt.boxplot` parameter changes the 1.5 in the whisker rule?
-
-## Sources
-
-- Matplotlib documentation: [matplotlib.pyplot.boxplot](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.boxplot.html)
-- pandas documentation: [Series.quantile](https://pandas.pydata.org/docs/reference/api/pandas.Series.quantile.html)
-- [Jupyter Notebook documentation](https://jupyter-notebook.readthedocs.io/)
-- Sahyadri Mart sales dataset: data card in `content/assets/data/sahyadri-mart-sales.md` (synthetic, this site)
