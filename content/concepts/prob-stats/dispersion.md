@@ -9,8 +9,8 @@ related: [quartiles-and-percentiles, skewness-and-kurtosis, covariance, dispersi
 tags: [interview]
 syllabus: [UDSVI-006]
 unit: 1
-time: 10 min
-status: reviewed
+lectures: 1
+status: draft
 sources:
   - "James R. Evans, Business Analytics, 3rd ed., Pearson, 2021, Ch. 4: Descriptive Statistics"
   - "S. C. Gupta and V. K. Kapoor, Fundamentals of Mathematical Statistics, Sultan Chand, Ch. 3: Measures of Dispersion, Skewness and Kurtosis"
@@ -18,258 +18,103 @@ sources:
   - "NIST/SEMATECH e-Handbook of Statistical Methods, Section 1.3.5.6: Measures of Scale"
 ---
 
-## Why should you care?
+## Hook
 
-A food-delivery manager compares two delivery partners over five orders:
+A selector must pick one batsman for the final. Both average **40** over their last four innings.
 
-| | Order 1 | 2 | 3 | 4 | 5 | Mean |
-|---|---|---|---|---|---|---|
-| Partner A | 28 | 29 | 30 | 31 | 32 | 30 min |
-| Partner B | 10 | 20 | 30 | 40 | 50 | 30 min |
+| | Innings 1 | 2 | 3 | 4 | Average |
+|---|---|---|---|---|---|
+| Batsman A | 38 | 41 | 40 | 41 | 40 |
+| Batsman B | 0 | 95 | 5 | 60 | 40 |
 
-Same mean. But you can plan your evening around Partner A, while Partner B's customer is either surprised or furious. An average tells you where the data sit; it says nothing about how much they **vary**. In business, that variation is risk: late deliveries, empty shelves, unpredictable cash flow. Measuring it is the job of dispersion.
+Same average, completely different players. A gives you about 40 every single time. B might win the match alone, or get out for 0. If the team needs a steady innings, A is the pick, and the average alone could never tell you that.
 
-## In one line
+An average tells you where the data sit. **Dispersion** tells you how much they **vary** around it. In business, that variation is risk: late deliveries, empty shelves, unpredictable cash flow.
 
-A measure of dispersion tells how spread out the values of a dataset are around its centre; the main ones are the range, variance, standard deviation and coefficient of variation.
+## Explained
 
-## Diagram
+### Q1. What is dispersion? Explain the absolute and relative measures of dispersion. ⭐
+
+==Dispersion is the extent to which values differ from each other and from their average.== Small dispersion means the average is a good summary; large dispersion means it hides a lot.
+
+- ==**Absolute measures** are in the data's own units== (runs, minutes, ₹).
+- ==**Range** is maximum − minimum==: simplest, but uses only two values. Batsman A: 41 − 38 = 3 runs; B: 95 − 0 = 95 runs.
+- ==**Quartile deviation** is (Q3 − Q1)/2==: spread of the middle half ([[quartiles-and-percentiles]]).
+- ==**Mean deviation and standard deviation**== use every value: the average distance from the mean.
+- ==**Relative measures** have no units== (often a %), so they compare datasets with different means or units: ==the coefficient of variation== and the coefficient of range.
 
 ```mermaid
 flowchart TD
   accTitle: Measures of dispersion
-  accDescr: Measures of dispersion split into absolute measures, in the data's units (range, quartile deviation, mean absolute deviation, variance and standard deviation), and relative measures without units (coefficient of variation).
+  accDescr: Measures of dispersion split into absolute measures, in the data's units (range, quartile deviation, mean deviation, variance and standard deviation), and relative measures without units (coefficient of range and coefficient of variation).
   A[Measures of dispersion] --> B[Absolute: data's units]
   A --> C[Relative: no units]
   B --> B1[Range]
   B --> B2[Quartile deviation]
-  B --> B3[Mean absolute deviation]
-  B --> B4[Variance, squared units]
-  B4 --> B5[Standard deviation]
-  C --> C1[Coefficient of variation]
+  B --> B3[Mean deviation]
+  B --> B4[Variance and SD]
+  C --> C1[Coefficient of range]
+  C --> C2[Coefficient of variation]
 ```
 
-## Analogy and real-life example
+### Q2. Define variance and standard deviation. A college bus was late by 4, 8, 6, 10 and 12 minutes on five days. Find the range, sample variance, standard deviation and coefficient of variation. ⭐
 
-Two mutual funds both returned an average of 12% a year over ten years. Fund A's yearly returns stayed between 10% and 14%. Fund B swung from −8% to +35%.
+==Variance is the average squared deviation from the mean==; ==the standard deviation is its square root==, back in the data's own unit.
 
-In finance, the **standard deviation of returns is called volatility**, and it is the standard measure of risk. An investor who needs the money next year should prefer Fund A, even at the same average return. Same mean, different spread, different decision.
+$$s^2 = \frac{\sum (x - \bar{x})^2}{n - 1}, \qquad s = \sqrt{s^2} \qquad (\text{population: } \sigma^2 = \tfrac{\sum (x - \mu)^2}{N})$$
 
-## Explained
+- ==Deviations always add up to zero==, so we square them before averaging.
+- ==Divide by n − 1 for a sample== (Bessel's correction).
 
-### Q1. What is dispersion, and what kinds of measures are there? ⭐
+**Calculation:**
+1. Range: $12 - 4 = 8$ min. Mean: $\bar{x} = 40/5 = 8$ min.
+2. Deviations −4, 0, −2, 2, 4; squares 16, 0, 4, 4, 16; sum $= 40$.
+3. ==Sample variance: sum of squares ÷ (n − 1)== $= 40/4 = 10$ min².
+4. ==SD: square root of the variance== $= \sqrt{10} = 3.16$ min.
+5. CV $= 3.16/8 \times 100 = 39.5\%$: the bus's lateness varies a lot from day to day.
 
-==Dispersion is the extent to which values differ from each other and from their average.== Small dispersion means the average is a good summary; large dispersion means it hides a lot.
+```flow
+ruler: Deviation x − mean -> square: Square each one -> sigma: Add them up -> divide: Divide by n − 1 -> radical: Take the square root
+```
 
-- ==**Absolute measures** are in the data's own units== (minutes, ₹): range, quartile deviation, mean absolute deviation, variance, standard deviation.
-- ==**Relative measures** have no units== (often a %), so they can compare datasets measured on different scales: the coefficient of variation is the main one.
+### Q3. What is the coefficient of variation? Use it to decide which batsman in the hook is more consistent. ⭐
 
-Quartiles and the interquartile range have their own note: [[quartiles-and-percentiles]].
+$$CV = \frac{s}{\bar{x}} \times 100\%$$
 
-### Q2. What is the range? [2M]
+- ==The CV expresses the SD as a percentage of the mean.==
+- ==It has no units==, so ==it compares spread between datasets with different means or units==.
+- ==Lower CV means more consistent==; higher CV means more variable.
 
-$$\text{Range} = \text{Maximum} - \text{Minimum}$$
+**Batsmen** (mean 40 for both):
+- A: squared deviations 4, 1, 0, 1, sum 6; $s = \sqrt{6/3} = 1.41$; CV $= 3.5\%$.
+- B: squared deviations 1600, 3025, 1225, 400, sum 6,250; $s = \sqrt{6250/3} = 45.64$; CV $= 114.1\%$.
+- ==A is far more consistent.==
 
-Partner A: $32 - 28 = 4$ min. Partner B: $50 - 10 = 40$ min.
+Everyday example: a Supermarket's daily footfall has SD 450, an Express store's SD 150. The Supermarket *looks* more erratic, but its mean is 2,200 against 750, so both CVs are about 20%: relative to their size, they are equally steady.
 
-- ==**Strength:** the simplest possible measure==; quick for quality checks and daily price bands.
-- ==**Weakness:** it uses only two values==. One unusual day changes it completely, and it says nothing about the values in between.
+```mermaid
+flowchart LR
+  accTitle: Comparing the two batsmen by CV
+  accDescr: Batsman A has mean 40 and SD 1.41, so his CV is 3.5 percent and he is consistent. Batsman B has mean 40 and SD 45.64, so his CV is 114.1 percent and he is erratic.
+  A[Batsman A: SD 1.41] --> A2[CV 3.5%] --> A3[Consistent]
+  B[Batsman B: SD 45.64] --> B2[CV 114.1%] --> B3[Erratic]
+```
 
-### Q3. What is the variance? ⭐
+## Quick quiz
 
-Measure each value's distance from the mean, its **deviation** $x_i - \bar{x}$. ==Deviations always add up to zero, so we **square** them first==, then average.
+### Q4. Why do we divide by n − 1, not n, for a sample variance?
 
-$$\sigma^2 = \frac{\sum (x_i - \mu)^2}{N} \qquad s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$
+A sample's values sit a little closer to their **own** mean $\bar{x}$ than to the true population mean $\mu$, so the squared deviations come out slightly too small. Dividing by $n - 1$ corrects this underestimate (**Bessel's correction**). Divide by $N$ when the data are the whole group you care about (all 12 stores); by $n - 1$ when they are a sample. In software, pandas `.std()` uses $n - 1$; NumPy `np.std()` uses $n$ unless you pass `ddof=1`.
 
-==$\sigma^2$ is the **population** variance== (all $N$ values); ==$s^2$ is the **sample** variance== ($n$ values from a larger population).
+### Q5. Every employee in an office gets a raise of ₹2,000. What happens to the mean and the SD of salaries?
 
-==Variance is the average squared deviation from the mean.== ==Its unit is the square of the data's unit== (min², ₹²), which is hard to interpret.
+The **mean rises by ₹2,000**, but the **SD stays the same**: every salary and the mean move together, so every deviation is unchanged. (Multiplying every value by $k$ would multiply the SD by $|k|$.)
 
-Another option, the ==**mean absolute deviation**== $\frac{\sum |x_i - \bar{x}|}{n}$, ==uses absolute values instead of squares==. It is easy to read but harder to use in further maths.
+## Summary
 
-### Q4. What is the standard deviation? ⭐
-
-==The standard deviation is the square root of the variance.==
-
-$$\sigma = \sqrt{\sigma^2} \qquad s = \sqrt{s^2}$$
-
-==Taking the root brings the unit back to the data's own unit.== Read it as =="a typical distance of a value from the mean"==.
-
-- ==It uses every value==, and ==it is the basis of most later statistics==: the normal distribution, confidence intervals, z-scores, regression.
-- Like the mean, ==it is pulled by outliers==, because squaring makes large deviations even larger.
-- SD = 0 ==only when every value is the same==.
-
-### Q5. Why divide by $n - 1$ for a sample? [2M]
-
-==A sample's values sit a little closer to their own mean== $\bar{x}$ than to the true population mean $\mu$. So the squared deviations come out slightly too small. ==Dividing by $n - 1$ instead of $n$ corrects this underestimate== (**Bessel's correction**).
-
-In practice:
-- ==Data is the whole group you care about== (all 12 stores) ==→ divide by $N$==.
-- ==Data is a sample== used to learn about something bigger ==→ divide by $n - 1$==.
-
-For large $n$ the difference is tiny; for small samples it matters.
-
-### Q6. What is the coefficient of variation (CV)? ⭐
-
-$$CV = \frac{\sigma}{\bar{x}} \times 100\%$$
-
-==The CV expresses the SD as a percentage of the mean==, so ==it compares spread between datasets with different means or units==.
-
-Example: a Supermarket's daily footfall has SD 450; an Express store's has SD 150. The Supermarket looks more erratic, but its mean is 2,200 against 750. Both CVs are about 20%: relative to their size, they are equally steady.
-
-==Lower CV means more consistent (less relative variability).==
-
-> [!beyond] Beyond the syllabus
-> **Combined standard deviation** of two groups with sizes $n_1, n_2$, means $\bar{x}_1, \bar{x}_2$, SDs $\sigma_1, \sigma_2$ and combined mean $\bar{x}$: $\sigma = \sqrt{\frac{n_1(\sigma_1^2 + d_1^2) + n_2(\sigma_2^2 + d_2^2)}{n_1 + n_2}}$, where $d_i = \bar{x}_i - \bar{x}$.
-
-### Q7. What are the merits and demerits of the standard deviation?
-
-**Merits**
-- ==Uses every value== in the data.
-- ==Rigidly defined and in the data's own units==, so it is easy to report.
-- ==Basis of further statistics==: the normal distribution, standard error, confidence intervals, correlation and regression.
-
-**Demerits**
-- ==Affected by extreme values==, because deviations are squared.
-- ==Harder to calculate by hand== than the range or quartile deviation.
-- ==Cannot compare groups with different means or units==; use the coefficient of variation for that.
-
-### Q8. Calculate the range, sample variance, standard deviation and coefficient of variation of: 4, 8, 6, 10, 12. ⭐
-
-1. ==Range: maximum − minimum== $= 12 - 4 = 8$.
-2. ==Mean:== $\bar{x} = 40/5 = 8$.
-3. ==Squared deviations:== $(-4)^2, 0^2, (-2)^2, 2^2, 4^2$ → $16, 0, 4, 4, 16$; sum $= 40$.
-4. ==Sample variance: sum of squares ÷ (n − 1)== $= 40/4 = 10$.
-5. ==Standard deviation: square root of the variance== $= \sqrt{10} = 3.16$.
-6. ==CV: SD ÷ mean × 100== $= 3.16/8 \times 100 = 39.5\%$.
-
-## Worked example
-
-Find the sample variance, SD and CV of both delivery partners (mean = 30 for both).
-
-**Partner A:** 28, 29, 30, 31, 32
-
-| $x$ | $x - \bar{x}$ | $(x - \bar{x})^2$ |
-|---|---|---|
-| 28 | −2 | 4 |
-| 29 | −1 | 1 |
-| 30 | 0 | 0 |
-| 31 | 1 | 1 |
-| 32 | 2 | 4 |
-| | sum = 0 | **10** |
-
-$s^2 = 10 / (5 - 1) = 2.5$ min², $s = \sqrt{2.5} = 1.58$ min, $CV = 1.58 / 30 \times 100 = 5.3\%$.
-
-**Partner B:** 10, 20, 30, 40, 50. Deviations −20, −10, 0, 10, 20; squares 400, 100, 0, 100, 400; sum = 1,000.
-
-$s^2 = 1000 / 4 = 250$ min², $s = \sqrt{250} = 15.81$ min, $CV = 15.81 / 30 \times 100 = 52.7\%$.
-
-**Conclusion:** Partner B's typical distance from the mean is 10 times Partner A's. Partner A is far more reliable, which the mean alone could never show.
-
-## Try it
-
-Store X: mean daily footfall 900, SD 180. Store Y: mean 1,800, SD 270. Which store is more consistent?
-
-Start: $CV_X = 180 / 900 \times 100 = \;?$
-
-> [!answer]- Answer
-> $CV_X = 20\%$, $CV_Y = 270 / 1800 \times 100 = 15\%$. Store Y has the larger SD, but relative to its size it varies less, so **Store Y is more consistent**.
-
-## Key facts and formulas
-
-> [!important] Key facts
-> - Range = Max − Min.
-> - Population variance: $\sigma^2 = \frac{\sum (x_i - \mu)^2}{N}$; sample variance: $s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$.
-> - Standard deviation = $\sqrt{\text{variance}}$; same unit as the data.
-> - Mean absolute deviation = $\frac{\sum |x_i - \bar{x}|}{n}$.
-> - $CV = \frac{\sigma}{\bar{x}} \times 100\%$; lower CV = more consistent.
-> - Absolute measures have units; relative measures (CV) do not.
-> - Adding a constant to every value does not change the SD; multiplying every value by $k$ multiplies the SD by $|k|$ and the variance by $k^2$.
-> - SD = 0 only when all values are equal.
-
-## Common mistakes
-
-> [!warning] Common mistake
-> Mixing up the divisors in software. pandas `.std()` and Excel `STDEV.S` divide by $n - 1$ (sample); NumPy `np.std()` and Excel `STDEV.P` divide by $n$ (population). The same data give two different answers. Know which one you used.
-
-> [!warning] Common mistake
-> Reporting variance as if it were in the data's units. A variance of 250 for delivery times is 250 **min²**, not 250 minutes. Report the SD (15.81 min) to people.
-
-> [!warning] Common mistake
-> Using the CV when the mean is near zero or the scale has no true zero. A mean temperature of 2 °C gives a meaningless, huge CV; °C has no true zero, so ratios on it make no sense.
-
-## Think deeper
-
-- **Is low variation always good?** For delivery times, yes. For a sales team's monthly targets, very low variation might mean targets are too easy. When is high variation desirable?
-- **Why square, not take absolute values?** Squaring punishes big deviations more and makes the algebra smooth. When would you prefer the mean absolute deviation?
-- **Mixing groups inflates spread.** The SD of daily revenue across all stores of a chain is huge, partly because large and small stores are mixed. How would you separate "true day-to-day variation" from "differences between stores"? (This idea grows into ANOVA in Unit 4.)
-- **Quality control:** a biscuit factory fills 100 g packets. Why does the factory care more about the SD of packet weight than the mean?
-
-## Self-check
-
-> [!quiz] Q1. Daily revenue is measured in ₹. In what unit is its variance?
-> (A) ₹
-> (B) ₹²
-> (C) Percent
-> (D) It has no unit
->
-> > [!answer]- Answer: B
-> > Variance averages squared deviations, so its unit is the square of the data's unit. The SD brings it back to ₹.
-
-> [!quiz] Q2. What is the standard deviation of 5, 5, 5, 5?
-> (A) 5
-> (B) 1
-> (C) 0
-> (D) 20
->
-> > [!answer]- Answer: C
-> > Every value equals the mean, so every deviation is 0. No spread means SD = 0.
-
-> [!quiz] Q3. Fund A has an average return of 12% with SD 3%. Fund B has an average of 15% with SD 9%. Which is riskier relative to its return?
-> (A) Fund A, CV 25%
-> (B) Fund B, CV 60%
-> (C) Both equal
-> (D) Cannot be compared
->
-> > [!answer]- Answer: B
-> > $CV_A = 3/12 = 25\%$, $CV_B = 9/15 = 60\%$. Fund B carries much more risk per unit of return.
-
-> [!quiz] Q4. Every employee gets a ₹2,000 raise. What happens to the SD of salaries?
-> (A) It increases by ₹2,000
-> (B) It stays the same
-> (C) It doubles
-> (D) It becomes zero
->
-> > [!answer]- Answer: B
-> > Adding a constant shifts every value and the mean by the same amount, so every deviation, and the SD, is unchanged. The mean rises by ₹2,000.
-
-> [!quiz] Q5. You compute `df["footfall"].std()` in pandas. Which divisor does it use?
-> (A) $n$
-> (B) $n - 1$
-> (C) $n + 1$
-> (D) $\sqrt{n}$
->
-> > [!answer]- Answer: B
-> > pandas gives the sample SD (ddof = 1) by default. NumPy's `np.std()` uses $n$ unless you pass `ddof=1`.
-
-## Flashcards
-
-What is dispersion? :: The extent to which values differ from each other and from their average
-Formula for the range? :: Maximum − Minimum
-Main weakness of the range? :: It uses only the two extreme values, so one unusual value changes it
-Formula for sample variance? :: s² = Σ(x − x̄)² / (n − 1)
-Formula for population variance? :: σ² = Σ(x − μ)² / N
-What is the standard deviation? :: The square root of the variance, in the data's own units
-Why divide by n − 1 for a sample? :: Bessel's correction: deviations from the sample mean underestimate the true spread
-Formula for the coefficient of variation? :: CV = (SD / mean) × 100%
-What does a lower CV mean? :: More consistent data (less variability relative to the mean)
-Effect on SD of adding a constant to every value? :: None
-Effect on SD of multiplying every value by k? :: SD is multiplied by |k| (variance by k²)
-Default divisor of pandas .std() vs NumPy np.std()? :: pandas: n − 1; NumPy: n
-
-## Sources
-
-- James R. Evans, *Business Analytics*, 3rd ed., Pearson, 2021, Ch. 4: Descriptive Statistics
-- S. C. Gupta and V. K. Kapoor, *Fundamentals of Mathematical Statistics*, Sultan Chand, Ch. 3: Measures of Dispersion, Skewness and Kurtosis
-- Freedman, Pisani & Purves, *Statistics*, 4th ed., Norton, 2007, Ch. 4: The Average and the Standard Deviation
-- NIST/SEMATECH *e-Handbook of Statistical Methods*, Section 1.3.5.6: Measures of Scale
+- Dispersion = how much values vary around their average; absolute measures have units, relative ones do not.
+- Range = max − min (uses only two values); QD = (Q3 − Q1)/2.
+- Sample variance $s^2 = \sum (x - \bar{x})^2/(n - 1)$; SD $s = \sqrt{s^2}$.
+- CV $= s/\bar{x} \times 100\%$; lower CV = more consistent.
+- Adding a constant leaves the SD unchanged; multiplying by $k$ multiplies it by $|k|$.
+- Mistake to avoid: reporting variance in the data's units. A variance of 10 is 10 **min²**; report the SD, 3.16 min.

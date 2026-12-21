@@ -8,48 +8,55 @@ practical: 4
 syllabus: [UDSVI-006]
 unit: 1
 prerequisites: [dispersion, central-tendency-practical]
-related: [exploratory-data-analysis-practical]
+related: [exploratory-data-analysis-practical, histogram-practical]
 time: 45 min
-status: reviewed
+status: draft
 sources:
-  - "pandas documentation: Series.var, Series.std, https://pandas.pydata.org/docs/reference/series.html"
+  - "pandas documentation: Series.var, Series.std, DataFrame.groupby, https://pandas.pydata.org/docs/reference/series.html"
   - "NumPy documentation: numpy.std (ddof parameter), https://numpy.org/doc/stable/reference/generated/numpy.std.html"
+  - "Jupyter Notebook documentation, https://jupyter-notebook.readthedocs.io/"
   - "Sahyadri Mart sales dataset: content/assets/data/sahyadri-mart-sales.md (synthetic, this site)"
 ---
 
 ## Aim
 
-To calculate the variance and standard deviation of a business dataset, by hand and in Python, and to compare the variability of stores using the coefficient of variation.
+To calculate the range, variance, standard deviation and coefficient of variation of a business dataset, by hand and in Python, and to compare the variability of stores using the coefficient of variation.
 
 ## Before the lab
 
-- **Software:** Jupyter Notebook (Anaconda). pandas, NumPy, SciPy and Matplotlib come with Anaconda; nothing else to install.
-- **Files:** download [dispersion-practical.ipynb](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/dispersion-practical.ipynb) and the dataset [sahyadri-mart-sales.csv](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/data/sahyadri-mart-sales.csv) (on each page, click *Download raw file*) and put both **in the same folder**. The first cell reads the CSV by its file name.
-- **Phone only?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/dispersion-practical.ipynb) instead and, in the first cell, use the commented `# df = pd.read_csv("https://…")` line in place of the line above it.
-- **Revise first:** [[dispersion]] Q3 (variance), Q4 (standard deviation), Q5 (why n − 1) and Q6 (coefficient of variation).
-- **Know the data:** skim the dataset's data card (`content/assets/data/sahyadri-mart-sales.md`): one row is one store on one day, 16 columns.
+- **Software:** Jupyter Notebook from Anaconda. pandas and NumPy come with it.
+- **Files:** save both into one folder:
+  - the dataset [sahyadri-mart-sales.csv](../../assets/data/sahyadri-mart-sales.csv): Sahyadri Mart daily sales (synthetic), one row per store per day; its [data card](../../assets/data/sahyadri-mart-sales.md) lists the columns;
+  - the notebook [dispersion-practical.ipynb](../../assets/notebooks/prob-stats/dispersion-practical.ipynb).
+- **Revise:** [[dispersion]] Q2 (variance and SD, why n − 1) and Q3 (coefficient of variation).
+- **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/prob-stats/dispersion-practical.ipynb) (optional) runs it on a phone; follow the note at the top of the notebook to load the CSV from the web.
 
 ## Steps
 
-1. Open the notebook in Jupyter: start *Anaconda Navigator → Jupyter Notebook*, go to your folder and click `dispersion-practical.ipynb`. Run each cell with **Shift+Enter**, in order.
-   → You should see the title **Dispersion Practical (ABA Unit 1, Practical 4)**.
-2. ==Step 1: Load the data and filter one store==
+1. Open Jupyter in your practical folder: Anaconda Navigator → Jupyter Notebook (or type `jupyter notebook` in Anaconda Prompt), go to the folder and open `dispersion-practical.ipynb`. Run each cell with **Shift+Enter**, in order.
+   → You should see: `sahyadri-mart-sales.csv` and the notebook in Jupyter's file list.
+2. Load the data and pick one store, S05 (the Pune Express store).
    ```python
-   # Step 1. Load the data and pick one store: S05, the Pune Express store
+   # Step 2. Load the data and pick one store: S05, the Pune Express store
    import pandas as pd
    import numpy as np
 
-   df = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])   # the CSV sits beside this notebook
-   # Colab on a phone (no file to download)? Use this line instead:
+   df = pd.read_csv("sahyadri-mart-sales.csv", parse_dates=["date"])
+   # No CSV file (Colab or phone)? Use this line instead:
    # df = pd.read_csv("https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv", parse_dates=["date"])
 
    s05 = df[df["store_id"] == "S05"]
    print("Rows, columns:", df.shape, "| days for S05:", len(s05))
    ```
-   → You should see `Rows, columns: (8772, 16) | days for S05: 731`.
-3. ==Step 2: Variance by hand from squared deviations== ⭐
+   > [!explain]
+   > `import pandas as pd` and `import numpy as np` load the two libraries under their short names.
+   > `pd.read_csv("sahyadri-mart-sales.csv", ...)` reads the file from the notebook's own folder; `parse_dates=["date"]` turns the date text into real dates.
+   > `df[df["store_id"] == "S05"]` keeps only S05's rows. `df.shape` gives (rows, columns).
+
+   → You should see: `Rows, columns: (8772, 16) | days for S05: 731`: 12 stores × 731 days, 16 columns.
+3. Work out the variance and SD by hand for S05's first 7 days ⭐
    ```python
-   # Step 2. Variance and standard deviation by hand: S05 footfall, first 7 days
+   # Step 3. Variance and standard deviation by hand: S05 footfall, first 7 days
    week = s05["footfall"].head(7).to_numpy()
    mean = week.mean()
    dev = week - mean
@@ -59,19 +66,30 @@ To calculate the variance and standard deviation of a business dataset, by hand 
    print(f"Sample variance     s^2 = SS/(n-1) = {ss/(n-1):.2f}  ->  s     = {np.sqrt(ss/(n-1)):.2f}")
    print(f"Population variance     = SS/n     = {ss/n:.2f}  ->  sigma = {np.sqrt(ss/n):.2f}")
    ```
-   → You should see a 7-row table, then `Sample variance     s^2 = SS/(n-1) = 44438.24  ->  s     = 210.80`.
-4. ==Step 3: Sample SD with .std(), not np.std()== ⭐
+   > [!explain]
+   > `.head(7)` takes the first 7 days; `.to_numpy()` turns them into a plain array of numbers.
+   > `dev = week - mean` is each day's deviation; `dev**2` squares it; `.sum()` adds the squares (SS).
+   > SS ÷ (n − 1) = 266,629.43 ÷ 6 is the **sample** variance; SS ÷ n is the population variance. `np.sqrt` takes the square root.
+   > `.round(2)` shows 2 decimals; `to_string(index=False)` prints the table without row numbers.
+
+   → You should see: a 7-row table, then `Sample variance     s^2 = SS/(n-1) = 44438.24  ->  s     = 210.80`. The 1,569-visitor day alone gives 210,943 of the 266,629 (79%).
+4. Get the same values with pandas and NumPy, and watch the divisor ⭐
    ```python
-   # Step 3. The same with pandas and NumPy: watch the default divisor
+   # Step 4. The same with pandas and NumPy: watch the default divisor
    w = s05["footfall"].head(7)
    print("pandas w.var(), w.std()  :", round(w.var(), 2), round(w.std(), 2), "  (divides by n-1)")
    print("NumPy  np.var(), np.std():", round(np.var(week), 2), round(np.std(week), 2), "  (divides by n)")
    print("NumPy  np.std(ddof=1)    :", round(np.std(week, ddof=1), 2))
    ```
-   → You should see `pandas w.var(), w.std()  : 44438.24 210.8   (divides by n-1)`.
-5. ==Step 4: Range, variance, SD and CV of a column==
+   > [!explain]
+   > pandas `.var()` and `.std()` divide by $n - 1$ (sample) by default.
+   > NumPy `np.var()` and `np.std()` divide by $n$ (population), so they give 195.17, not 210.80.
+   > `ddof=1` (delta degrees of freedom) makes NumPy divide by $n - 1$: the divisor is $n$ − `ddof`.
+
+   → You should see: pandas `210.8`, NumPy `195.17`, and NumPy with `ddof=1` back to `210.8`.
+5. Find all the measures for S05's daily footfall over two years.
    ```python
-   # Step 4. All the measures for S05's daily footfall over two years
+   # Step 5. All the measures for S05's daily footfall over two years
    f = s05["footfall"]
    print(f"Mean           : {f.mean():.1f}")
    print(f"Range          : {f.max()} - {f.min()} = {f.max() - f.min()}")
@@ -79,47 +97,60 @@ To calculate the variance and standard deviation of a business dataset, by hand 
    print(f"Std dev (s)    : {f.std():.1f}")
    print(f"CV             : {f.std() / f.mean() * 100:.1f}%")
    ```
-   → You should see `Mean           : 1257.3`.
-6. ==Step 5: Compare groups with the CV== ⭐
+   > [!explain]
+   > `.max()` and `.min()` give the range; `.var()` and `.std()` the sample variance and SD.
+   > CV = `.std() / .mean() * 100`. In `f"{x:.1f}"`, `:.1f` prints 1 decimal place.
+
+   → You should see: range `1765`, SD `248.2` visitors and CV `19.7%`.
+6. Compare the two store types with the SD and the CV ⭐
    ```python
-   # Step 5. Which kind of store has steadier daily revenue? Compare SD and CV
+   # Step 6. Which kind of store has steadier daily revenue? Compare SD and CV
    g = df.groupby("store_type")["revenue_inr"].agg(["mean", "std"])
    g["cv_pct"] = g["std"] / g["mean"] * 100
    print(g.round(1).to_string())
    ```
-   → You should see `Express      213056.1   94144.6    44.2`.
-7. ==Step 6: Rank stores by CV== ⭐
+   > [!explain]
+   > `groupby("store_type")` splits the rows into Express and Supermarket; `.agg(["mean", "std"])` gives both values for each group.
+   > `g["cv_pct"] = ...` adds a new column, the CV in %.
+
+   → You should see: Supermarket SD `282443.8` is three times Express `94144.6`, but its CV is lower: `36.8` against `44.2`.
+7. Rank all 12 stores by the CV of daily footfall ⭐
    ```python
-   # Step 6. Rank all 12 stores by the CV of daily footfall
+   # Step 7. Rank all 12 stores by the CV of daily footfall
    s = df.groupby(["store_id", "city"])["footfall"].agg(["mean", "std"])
    s["cv_pct"] = s["std"] / s["mean"] * 100
    print(s.round(1).sort_values("cv_pct").to_string())
    ```
-   → You should see `S06      Kolhapur                    829.7  163.8    19.7`.
-8. ==Step 7: Drop one extreme day==
+   > [!explain]
+   > Grouping by both `store_id` and `city` keeps the city name beside each store.
+   > `sort_values("cv_pct")` lists the steadiest store first.
+
+   → You should see: SDs from `139.8` to `451.8`, yet every CV between `19.7` and `22.0`: all 12 stores are about equally steady for their size.
+8. Drop S01's single busiest day and see which measure changes.
    ```python
-   # Step 7. Why the range is fragile: drop S01's single busiest day
+   # Step 8. Why the range is fragile: drop S01's single busiest day
    r = df.loc[df["store_id"] == "S01", "revenue_inr"]
    r2 = r.drop(r.idxmax())
    print(f"All 731 days : range Rs {r.max() - r.min():,} | SD Rs {r.std():,.0f}")
    print(f"Without 1 day: range Rs {r2.max() - r2.min():,} | SD Rs {r2.std():,.0f}")
    ```
-   → You should see `All 731 days : range Rs 2,413,570 | SD Rs 250,614`.
+   > [!explain]
+   > `.loc[condition, "revenue_inr"]` picks S01's revenue column.
+   > `r.idxmax()` finds the row label of the busiest day; `.drop(...)` removes it.
+   > In `{x:,}` the comma prints thousands separators.
 
-## Verify it worked
-
-- Step 2's hand value $s = 210.80$ equals pandas `w.std()` in Step 3.
-- Every store's CV in Step 6 lies between 19.7% and 22.0%.
+   → You should see: the range falls from ₹24.1 lakh to ₹16.2 lakh (33%), but the SD only from ₹2.51 to ₹2.40 lakh (4%).
+9. Check it worked: the hand value in Step 3 ($s = 210.80$) equals pandas `w.std()` in Step 4, and every store's CV in Step 7 lies between 19.7% and 22.0%.
 
 ## Output
 
-### Step 1
+### Step 2
 
 ```output
 Rows, columns: (8772, 16) | days for S05: 731
 ```
 
-### Step 2
+### Step 3
 
 ```output
    x  x - mean  (x - mean)^2
@@ -136,7 +167,7 @@ Sample variance     s^2 = SS/(n-1) = 44438.24  ->  s     = 210.80
 Population variance     = SS/n     = 38089.92  ->  sigma = 195.17
 ```
 
-### Step 3
+### Step 4
 
 ```output
 pandas w.var(), w.std()  : 44438.24 210.8   (divides by n-1)
@@ -144,7 +175,7 @@ NumPy  np.var(), np.std(): 38089.92 195.17   (divides by n)
 NumPy  np.std(ddof=1)    : 210.8
 ```
 
-### Step 4
+### Step 5
 
 ```output
 Mean           : 1257.3
@@ -154,7 +185,7 @@ Std dev (s)    : 248.2
 CV             : 19.7%
 ```
 
-### Step 5
+### Step 6
 
 ```output
                  mean       std  cv_pct
@@ -163,7 +194,7 @@ Express      213056.1   94144.6    44.2
 Supermarket  767425.5  282443.8    36.8
 ```
 
-### Step 6
+### Step 7
 
 ```output
                                       mean    std  cv_pct
@@ -182,74 +213,18 @@ S07      Nashik                     1490.6  314.2    21.1
 S03      Ratnagiri                   703.0  154.7    22.0
 ```
 
-### Step 7
+### Step 8
 
 ```output
 All 731 days : range Rs 2,413,570 | SD Rs 250,614
 Without 1 day: range Rs 1,623,260 | SD Rs 240,391
 ```
-
 ## Common errors and fixes
 
-- **`NameError: name 'df' is not defined`** (or `'rng'`, `'np'`, `'stats'`): a cell was run before Step 1, or the kernel was restarted and forgot everything. **Fix:** run the cells again from the first one (*Run → Run All Above Selected Cell*).
-- **`FileNotFoundError: [Errno 2] No such file or directory: 'sahyadri-mart-sales.csv'`** in the first cell: the CSV is not in the same folder as the notebook, or was saved under another name (for example `sahyadri-mart-sales (1).csv`). **Fix:** move or rename the file so it sits beside the notebook with exactly that name.
-- **`HTTPError: HTTP Error 404: Not Found`** (Colab only): the URL in the commented line was changed. **Fix:** uncomment the line exactly as given; with no internet you get a `URLError` instead.
-- **`KeyError: 'revenue'`**: a column name was mistyped. **Fix:** run `print(df.columns)` and copy the exact name (`revenue_inr`).
-- **Your SD differs from the note (for example 195.17 instead of 210.80):** `np.std()` divides by n, pandas `.std()` by n − 1. **Fix:** use `np.std(x, ddof=1)` for a sample SD.
-- **`TypeError: Could not convert ['MondayTuesday…'] to numeric`** (pandas 3: `Cannot perform reduction 'mean' with string dtype`): `df.mean()` was called on the whole table, which includes text columns. **Fix:** choose a column, `df["revenue_inr"].mean()`, or use `df.mean(numeric_only=True)`.
-
-## Journal
-
-Write in your journal: Aim · Requirements · Main steps (the highlighted step phrases and ⭐ code) · Output · Conclusion.
-
-**Conclusion:** Supermarkets have the larger SD but the smaller CV, so relative to their size they are steadier; compare variability with the CV, and prefer the SD to the fragile range.
-
-## Why it works
-
-Step 2 follows the formula: subtract the mean, square, add (SS = 266,629.43), divide by $n - 1 = 6$ for the sample variance, then take the square root. pandas `.var()` and `.std()` divide by $n - 1$ by default; NumPy's `np.std()` divides by $n$, so it gives 195.17 instead of 210.80. `ddof=1` (delta degrees of freedom) tells NumPy to use $n - 1$. The CV is SD ÷ mean × 100, a percentage with no units, so stores of different sizes can be compared. The range uses only the two most extreme days, so dropping one day changes it by 33% but the SD by only 4%.
-
-## Try it
-
-Compare the daily **revenue** of the Mumbai supermarket (S01) and the Ratnagiri Express store (S03). Which has the larger SD? Which is relatively more variable?
-
-Start from: `df[df["store_id"].isin(["S01", "S03"])].groupby("store_id")["revenue_inr"]`
-
-> [!answer]- Answer
-> ```python
-> r = df[df["store_id"].isin(["S01", "S03"])].groupby("store_id")["revenue_inr"].agg(["mean", "std"])
-> r["cv_pct"] = r["std"] / r["mean"] * 100
-> print(r.round(1).to_string())
-> ```
-> ```output
->                mean       std  cv_pct
-> store_id                             
-> S01       1076818.0  250613.7    23.3
-> S03        158477.6   39387.1    24.9
-> ```
-> S01's SD (₹2.51 lakh) is more than six times S03's (₹0.39 lakh), but S03 has the **higher CV** (24.9% vs 23.3%), so the small Ratnagiri store is relatively a little more variable.
-
-## Viva questions
-
-1. Define variance and standard deviation. Why do we square the deviations?
-2. Why is the unit of variance "visitors²"? Why do we usually report the SD instead?
-3. What is the difference between `np.std(x)` and `pd.Series(x).std()`? What does `ddof` mean?
-4. When should you divide by $n$ and when by $n - 1$?
-5. In Step 2, why did one day contribute 79% of the sum of squares?
-6. Supermarkets have a larger SD but a smaller CV than Express stores. Which kind is more consistent, and why?
-7. Why did removing one day change the range so much more than the SD?
-8. Write the formula for the coefficient of variation. When is it misleading?
-
-## Flashcards
-
-pandas method for the sample variance of a column? :: df["col"].var() (divides by n − 1)
-pandas method for the sample SD of a column? :: df["col"].std() (divides by n − 1)
-Default divisor of np.std()? :: n (population); use ddof=1 for n − 1
-What does ddof mean? :: Delta degrees of freedom: the divisor is n − ddof
-How do you compute the CV of a column in pandas? :: df["col"].std() / df["col"].mean() * 100
-How do you get mean and SD for each group? :: df.groupby("group")["col"].agg(["mean", "std"])
-
-## Sources
-
-- pandas documentation: [Series API reference (var, std)](https://pandas.pydata.org/docs/reference/series.html)
-- NumPy documentation: [numpy.std](https://numpy.org/doc/stable/reference/generated/numpy.std.html)
-- Sahyadri Mart sales dataset: data card in `content/assets/data/sahyadri-mart-sales.md` (synthetic, this site)
+| What you see | Why | Fix |
+|---|---|---|
+| `FileNotFoundError: [Errno 2] No such file or directory: 'sahyadri-mart-sales.csv'` | The CSV is not in the notebook's folder, or the browser renamed it (`sahyadri-mart-sales (1).csv`, `.csv.txt`) | Move it next to the notebook and rename it exactly; `import os; os.listdir()` shows the files Python sees |
+| The same `FileNotFoundError` in Colab | Colab has no copy of the CSV | Use the commented web line in Step 2 instead of the first `df = ...` line |
+| `NameError: name 's05' is not defined` | A later cell was run before Step 2, or the kernel restarted | Kernel → Restart & Run All |
+| `KeyError: 'revenue'` | Column names must match exactly | Type `revenue_inr`; `df.columns` lists every name |
+| Your SD is 195.17, not 210.80 | `np.std()` divides by $n$; pandas `.std()` by $n - 1$ | Use `np.std(x, ddof=1)` for a sample SD |
