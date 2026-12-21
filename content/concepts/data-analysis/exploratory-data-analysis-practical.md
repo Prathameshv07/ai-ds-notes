@@ -27,7 +27,7 @@ To perform exploratory data analysis (EDA) on two years of daily sales from a 12
 
 - **Software:** Jupyter Notebook from **Anaconda** (pandas is included; nothing to install).
 - **File:** the dataset [sahyadri-mart-sales.csv](https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/sahyadri-mart-sales.csv) (right-click → *Save link as…*), saved in the folder where you keep your notebooks. Its data card, `content/assets/data/sahyadri-mart-sales.md`, explains every column; one row is one store on one day.
-- **Revise:** the six steps and outliers in [[exploratory-data-analysis]] (Q3, Q6), and mean vs median in [[central-tendency]].
+- **Revise:** the six steps and outliers in [[exploratory-data-analysis]] (Q2, Q3), and mean vs median in [[central-tendency]].
 - **Ready-made notebook (for checking):** [exploratory-data-analysis-practical.ipynb](https://github.com/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-analysis/exploratory-data-analysis-practical.ipynb) (download button on that page). Type the code yourself first.
 - **Only a phone?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/data-analysis/exploratory-data-analysis-practical.ipynb); its first cell shows how to load the file from the internet instead.
 
