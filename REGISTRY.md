@@ -152,13 +152,25 @@
 | backpropagation | Backpropagation | dl | theory | planned | Covers: loss functions, the chain rule through layers, weight updates, vanishing gradients, the training loop | neural-networks, gradient-descent |
 | cnn-architectures | CNN Architectures | dl | theory | planned | Covers: AlexNet, VGG, ResNet and skip connections, why depth helps, efficient CNNs | convolutional-neural-networks |
 | convolutional-neural-networks | Convolutional Neural Networks | dl | theory | planned | Covers: convolution, filters, stride and padding, pooling, feature maps, a CNN for image classification | neural-networks |
+| cost-functions | Cost Functions and Error Computation | dl | theory | planned | Covers: error of an output, mean squared error, binary cross-entropy, cost over all rows | forward-propagation |
+| dl-intro | Why Deep Learning? | dl | intro | planned | Covers: from machine learning to deep learning, where it is used, careers, map of the units |  |
 | dl-regularization | Regularisation in Deep Learning | dl | theory | planned | Covers: dropout, batch normalisation, weight decay, early stopping, data augmentation | backpropagation |
+| error-computation-practical | Error Computation in a Feedforward Network | dl | practical | planned | Covers: output error, MSE, binary cross-entropy | cost-functions, forward-propagation |
+| ex-or-problem | The EX-OR Problem | dl | theory | planned | Covers: why one line cannot separate EX-OR, solving it with a hidden layer (OR, NAND, AND) | multi-layer-perceptron |
+| ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | planned | Covers: a perceptron failing on EX-OR, a 2-2-1 network solving it | ex-or-problem, multi-layer-perceptron |
+| feedforward-networks | Feedforward Neural Networks | dl | theory | planned | Covers: architecture and working, deep feedforward networks, hidden units, counting weights and biases | multi-layer-perceptron |
+| forward-propagation | Forward Propagation | dl | theory | planned | Covers: weighted sum and activation layer by layer, matrix form, a worked numerical | feedforward-networks |
+| forward-propagation-practical | Forward Propagation in a Feedforward Network | dl | practical | planned | Covers: a 2-2-1 network by hand and with matrices | forward-propagation, feedforward-networks |
 | generative-adversarial-networks | Generative Adversarial Networks | dl | theory | planned | Covers: generator and discriminator, the adversarial loss, mode collapse, uses | neural-networks |
 | lstm-and-gru | LSTM and GRU | dl | theory | planned | Covers: gates and cell state, long-term dependencies, encoder-decoder (sequence-to-sequence) | recurrent-neural-networks |
+| multi-layer-perceptron | Multi-Layer Perceptron | dl | theory | planned | Covers: input, hidden and output layers, why hidden layers help, MLP for classification, SLP versus MLP | perceptron |
+| multi-layer-perceptron-practical | Multi-Layer Perceptron for Classification | dl | practical | planned | Covers: a 2-4-1 network in NumPy on the student pass/fail data | multi-layer-perceptron |
 | neural-networks | Neural Networks | dl | theory | planned | Covers: the artificial neuron, perceptron, layers, activation functions, forward pass, an MLP solving XOR | logistic-regression, matrices |
 | optimizers | Optimisers: Momentum, RMSprop and Adam | dl | theory | planned | Covers: SGD with momentum, adaptive learning rates, Adam, learning-rate schedules | backpropagation |
+| perceptron | The Perceptron and Single Layer Perceptron | dl | theory | planned | Covers: weights, bias, weighted sum, step function, the perceptron learning rule, SLP, linearly separable classes | dl-intro |
 | pytorch-basics | PyTorch Basics | dl | theory | planned | Covers: tensors, autograd, nn.Module, Dataset and DataLoader, the training loop, using a GPU on Colab | neural-networks |
 | recurrent-neural-networks | Recurrent Neural Networks | dl | theory | planned | Covers: sequences, hidden state, unrolling through time, vanishing gradients, bidirectional RNNs | neural-networks |
+| single-layer-perceptron-practical | Single Layer Perceptron for Binary Classification | dl | practical | draft |  | perceptron |
 | transfer-learning | Transfer Learning and Fine-Tuning | dl | theory | planned | Covers: pre-trained models, feature extraction vs fine-tuning, freezing layers, small datasets | cnn-architectures |
 | transformer-architecture | The Transformer | dl | theory | planned | Covers: multi-head attention, positional encoding, encoder and decoder blocks, residuals and layer norm | attention-mechanism |
 | bert-and-encoder-models | BERT and Encoder Models | nlp | theory | planned | Covers: masked language modelling, fine-tuning for classification and NER, Hugging Face Transformers | transformer-architecture |
