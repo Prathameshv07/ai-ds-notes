@@ -47,9 +47,10 @@ To compute the error of a feedforward neural network: the error of each output, 
 3. Predict for four students whose results are known.
    ```python
    # Step 3. Predicted output next to the actual result
-   X = np.array([[0.6, 0.8], [0.1, 0.5], [0.9, 0.9], [0.9, 0.4]])   # study hours, attendance (0-1)
-   y = np.array([[1], [0], [1], [0]])                               # actual: 1 = pass, 0 = fail
-   y_hat = forward(X, W2)                                           # predicted
+   # Inputs: study hours, attendance (0-1). Actual: 1 = pass, 0 = fail
+   X = np.array([[0.6, 0.8], [0.1, 0.5], [0.9, 0.9], [0.9, 0.4]])
+   y = np.array([[1], [0], [1], [0]])
+   y_hat = forward(X, W2)             # predicted
    print("Actual   :", y.ravel())
    print("Predicted:", y_hat.ravel().round(4))
    ```

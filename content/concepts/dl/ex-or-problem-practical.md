@@ -108,9 +108,9 @@ To show that a single layer perceptron cannot learn the EX-OR gate, and to solve
    out = forward(np.c_[g1.ravel(), g2.ravel()])[1].reshape(g1.shape)
    plt.figure(figsize=(4.8, 4.2))
    plt.contourf(g1, g2, out, levels=[0, 0.5, 1], colors=["#d3e5f9", "#fce3d6"])
-   for value, colour, mark in [(0, "#257de0", "o"), (1, "#f47230", "s")]:
-       pts = X[y[:, 0] == value]
-       plt.scatter(pts[:, 0], pts[:, 1], s=90, color=colour, marker=mark, label=f"Class {value}")
+   zero, one = X[y[:, 0] == 0], X[y[:, 0] == 1]
+   plt.scatter(zero[:, 0], zero[:, 1], s=90, c="#257de0", label="Class 0")
+   plt.scatter(one[:, 0], one[:, 1], s=90, c="#f47230", marker="s", label="Class 1")
    plt.title("EX-OR solved with one hidden layer")
    plt.xlabel("x1")
    plt.ylabel("x2")
@@ -134,9 +134,6 @@ Fewest wrong rows in 1000 epochs: 2
 Epoch 1: loss = 0.764
 Epoch 500: loss = 0.174
 Epoch 1000: loss = 0.033
-```
-
-```output
 Epoch 5000: loss = 0.004
 ```
 

@@ -38,7 +38,7 @@ This is the network you will compute. The weights are fixed, so everyone gets th
    ```python
    # Step 2. One input row and a 2-2-1 network
    import numpy as np
-   x = np.array([0.6, 0.8])           # x1 = study hours (0-1), x2 = attendance (0-1)
+   x = np.array([0.6, 0.8])           # study hours, attendance (both 0-1)
    W1 = np.array([[4, 2],             # x1 -> h1, x1 -> h2
                   [1, 3]])            # x2 -> h1, x2 -> h2
    b1 = np.array([-2, -3])            # biases of h1, h2
@@ -102,7 +102,7 @@ This is the network you will compute. The weights are fixed, so everyone gets th
    A = X
    for i in range(len(sizes) - 1):
        W, b = np.random.randn(sizes[i], sizes[i + 1]), np.zeros(sizes[i + 1])
-       A = sigmoid(A @ W + b)         # this layer's output is the next layer's input
+       A = sigmoid(A @ W + b)         # output becomes the next input
        print(f"Layer {i + 1}: weights {W.shape}, output {A.shape}")
    ```
    → You should see: `Layer 1: weights (2, 4), output (4, 4)`, then two more layers; each weight matrix starts with the size of the layer before it.

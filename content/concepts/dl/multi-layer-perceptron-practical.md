@@ -39,7 +39,7 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
    file = "student-pass-fail.csv"
    # Colab or phone? Use this line instead:
    # file = "https://raw.githubusercontent.com/Prathameshv07/ai-ds-notes/main/content/assets/data/student-pass-fail.csv"
-   data = np.loadtxt(file, delimiter=",", skiprows=1)   # skiprows=1 skips the heading row
+   data = np.loadtxt(file, delimiter=",", skiprows=1)   # skip the heading row
    print("Rows, columns:", data.shape)
    print(data[:3])
    ```
@@ -71,7 +71,7 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
        A1 = sigmoid(X @ W1 + b1)      # hidden layer outputs
        A2 = sigmoid(A1 @ W2 + b2)     # final output: chance of passing
        return A1, A2
-   print("First 3 outputs before training:", forward(X_train)[1][:3, 0].round(2))
+   print("Before training:", forward(X_train)[1][:3, 0].round(2))
    ```
    → You should see: outputs near 0.3 for everyone; the network knows nothing yet.
 5. Train the network ⭐
@@ -83,7 +83,7 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
        loss = -np.mean(y_train * np.log(A2) + (1 - y_train) * np.log(1 - A2))
        losses.append(loss)
        d2 = (A2 - y_train) / n                  # error at the output layer
-       d1 = (d2 @ W2.T) * A1 * (1 - A1)         # that error, sent back to the hidden layer
+       d1 = (d2 @ W2.T) * A1 * (1 - A1)         # sent back to the hidden layer
        W2 -= lr * A1.T @ d2
        b2 -= lr * d2.sum(axis=0)
        W1 -= lr * X_train.T @ d1
@@ -100,7 +100,8 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
    # Step 6. Output of 0.5 or more means "pass"
    for name, A, t in [("Train", X_train, y_train), ("Test", X_test, y_test)]:
        pred = (forward(A)[1] >= 0.5).astype(int)
-       print(f"{name} accuracy: {(pred == t).mean() * 100:.1f}%  ({(pred == t).sum()} of {len(t)})")
+       right = (pred == t).sum()
+       print(f"{name} accuracy: {right / len(t) * 100:.1f}%  ({right} of {len(t)})")
    ```
    → You should see: `Train accuracy: 95.0%` and `Test accuracy: 100.0%`. A few students near the limit are misjudged, as in real life.
 7. Plot the loss and the pass/fail regions.
@@ -110,12 +111,13 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
    axes[0].plot(losses, color="#257de0")
    axes[0].set(title="Training loss", xlabel="Epoch", ylabel="Loss")
    h, a = np.meshgrid(np.linspace(0, 20, 200), np.linspace(40, 100, 200))
-   grid = np.c_[h.ravel() / 20, a.ravel() / 100]            # 40,000 imaginary students
-   axes[1].contourf(h, a, forward(grid)[1].reshape(h.shape), levels=[0, 0.5, 1], colors=["#d3e5f9", "#fce3d6"])
-   for value, colour, mark, name in [(0, "#257de0", "o", "Fail"), (1, "#f47230", "s", "Pass")]:
-       rows = data[data[:, 2] == value]
-       axes[1].scatter(rows[:, 0], rows[:, 1], color=colour, marker=mark, s=22, label=name)
-   axes[1].set(title="Pass and fail regions", xlabel="Study hours per week", ylabel="Attendance (%)")
+   grid = np.c_[h.ravel() / 20, a.ravel() / 100]   # imaginary students
+   out = forward(grid)[1].reshape(h.shape)
+   axes[1].contourf(h, a, out, levels=[0, 0.5, 1], colors=["#d3e5f9", "#fce3d6"])
+   F, P = data[data[:, 2] == 0], data[data[:, 2] == 1]      # failed, passed
+   axes[1].scatter(F[:, 0], F[:, 1], s=22, color="#257de0", label="Fail")
+   axes[1].scatter(P[:, 0], P[:, 1], s=22, color="#f47230", marker="s", label="Pass")
+   axes[1].set(title="Pass and fail", xlabel="Study hours", ylabel="Attendance (%)")
    axes[1].legend(loc="lower left")
    plt.tight_layout()
    plt.show()

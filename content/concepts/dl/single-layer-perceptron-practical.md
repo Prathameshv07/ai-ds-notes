@@ -91,11 +91,13 @@ To implement a single layer perceptron from scratch and train it to classify the
    # Step 7. The decision line: w1*x1 + w2*x2 + b = 0
    fig, axes = plt.subplots(1, 2, figsize=(8, 3.8))
    x1 = np.array([-0.5, 1.5])
-   for ax, name, y, w, b in [(axes[0], "AND", y_and, w_and, b_and), (axes[1], "OR", y_or, w_or, b_or)]:
-       ax.scatter(X[y == 0, 0], X[y == 0, 1], s=90, color="#257de0", label="Class 0")
-       ax.scatter(X[y == 1, 0], X[y == 1, 1], s=90, color="#f47230", marker="s", label="Class 1")
+   gates = [("AND", y_and, w_and, b_and), ("OR", y_or, w_or, b_or)]
+   for ax, (name, y, w, b) in zip(axes, gates):
+       zero, one = X[y == 0], X[y == 1]
+       ax.scatter(zero[:, 0], zero[:, 1], s=90, c="#257de0", label="Class 0")
+       ax.scatter(one[:, 0], one[:, 1], s=90, c="#f47230", marker="s", label="Class 1")
        ax.plot(x1, -(w[0] * x1 + b) / w[1], color="#191919")
-       ax.set(title=name, xlabel="x1", ylabel="x2", xlim=(-0.5, 1.5), ylim=(-0.5, 1.5))
+       ax.set(title=name, xlabel="x1", ylabel="x2", xlim=x1, ylim=x1)
    axes[0].legend(loc="lower left")
    plt.tight_layout()
    plt.show()
