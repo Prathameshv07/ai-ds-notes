@@ -157,7 +157,7 @@
 | dl-regularization | Regularisation in Deep Learning | dl | theory | planned | Covers: dropout, batch normalisation, weight decay, early stopping, data augmentation | backpropagation |
 | error-computation-practical | Error Computation in a Feedforward Network | dl | practical | draft |  | cost-functions, forward-propagation |
 | ex-or-problem | The EX-OR Problem | dl | theory | planned | Covers: why one line cannot separate EX-OR, solving it with a hidden layer (OR, NAND, AND) | multi-layer-perceptron |
-| ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | planned | Covers: a perceptron failing on EX-OR, a 2-2-1 network solving it | ex-or-problem, multi-layer-perceptron |
+| ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | draft |  | ex-or-problem, multi-layer-perceptron |
 | feedforward-networks | Feedforward Neural Networks | dl | theory | planned | Covers: architecture and working, deep feedforward networks, hidden units, counting weights and biases | multi-layer-perceptron |
 | forward-propagation | Forward Propagation | dl | theory | planned | Covers: weighted sum and activation layer by layer, matrix form, a worked numerical | feedforward-networks |
 | forward-propagation-practical | Forward Propagation in a Feedforward Network | dl | practical | draft |  | forward-propagation, feedforward-networks |
