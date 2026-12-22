@@ -164,7 +164,7 @@
 | generative-adversarial-networks | Generative Adversarial Networks | dl | theory | planned | Covers: generator and discriminator, the adversarial loss, mode collapse, uses | neural-networks |
 | lstm-and-gru | LSTM and GRU | dl | theory | planned | Covers: gates and cell state, long-term dependencies, encoder-decoder (sequence-to-sequence) | recurrent-neural-networks |
 | multi-layer-perceptron | Multi-Layer Perceptron | dl | theory | planned | Covers: input, hidden and output layers, why hidden layers help, MLP for classification, SLP versus MLP | perceptron |
-| multi-layer-perceptron-practical | Multi-Layer Perceptron for Classification | dl | practical | planned | Covers: a 2-4-1 network in NumPy on the student pass/fail data | multi-layer-perceptron |
+| multi-layer-perceptron-practical | Multi-Layer Perceptron for Classification | dl | practical | draft |  | multi-layer-perceptron |
 | neural-networks | Neural Networks | dl | theory | planned | Covers: the artificial neuron, perceptron, layers, activation functions, forward pass, an MLP solving XOR | logistic-regression, matrices |
 | optimizers | Optimisers: Momentum, RMSprop and Adam | dl | theory | planned | Covers: SGD with momentum, adaptive learning rates, Adam, learning-rate schedules | backpropagation |
 | perceptron | The Perceptron and Single Layer Perceptron | dl | theory | planned | Covers: weights, bias, weighted sum, step function, the perceptron learning rule, SLP, linearly separable classes | dl-intro |
