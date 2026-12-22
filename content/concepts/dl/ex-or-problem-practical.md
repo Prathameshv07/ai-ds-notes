@@ -79,7 +79,7 @@ To show that a single layer perceptron cannot learn the EX-OR gate, and to solve
        A1, A2 = forward(X)
        loss = -np.mean(y * np.log(A2) + (1 - y) * np.log(1 - A2))
        d2 = (A2 - y) / 4                        # error at the output layer
-       d1 = (d2 @ W2.T) * A1 * (1 - A1)         # error sent back to the hidden layer
+       d1 = (d2 @ W2.T) * A1 * (1 - A1)         # sent back to the hidden layer
        W2 -= lr * A1.T @ d2
        b2 -= lr * d2.sum(axis=0)
        W1 -= lr * X.T @ d1
@@ -110,7 +110,7 @@ To show that a single layer perceptron cannot learn the EX-OR gate, and to solve
    plt.contourf(g1, g2, out, levels=[0, 0.5, 1], colors=["#d3e5f9", "#fce3d6"])
    zero, one = X[y[:, 0] == 0], X[y[:, 0] == 1]
    plt.scatter(zero[:, 0], zero[:, 1], s=90, c="#257de0", label="Class 0")
-   plt.scatter(one[:, 0], one[:, 1], s=90, c="#f47230", marker="s", label="Class 1")
+   plt.scatter(one[:, 0], one[:, 1], s=90, c="#f47230", label="Class 1")
    plt.title("EX-OR solved with one hidden layer")
    plt.xlabel("x1")
    plt.ylabel("x2")

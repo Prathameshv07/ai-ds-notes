@@ -101,7 +101,7 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
    for name, A, t in [("Train", X_train, y_train), ("Test", X_test, y_test)]:
        pred = (forward(A)[1] >= 0.5).astype(int)
        right = (pred == t).sum()
-       print(f"{name} accuracy: {right / len(t) * 100:.1f}%  ({right} of {len(t)})")
+       print(f"{name} accuracy: {right / len(t):.1%}  ({right} of {len(t)})")
    ```
    → You should see: `Train accuracy: 95.0%` and `Test accuracy: 100.0%`. A few students near the limit are misjudged, as in real life.
 7. Plot the loss and the pass/fail regions.
@@ -116,8 +116,8 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
    axes[1].contourf(h, a, out, levels=[0, 0.5, 1], colors=["#d3e5f9", "#fce3d6"])
    F, P = data[data[:, 2] == 0], data[data[:, 2] == 1]      # failed, passed
    axes[1].scatter(F[:, 0], F[:, 1], s=22, color="#257de0", label="Fail")
-   axes[1].scatter(P[:, 0], P[:, 1], s=22, color="#f47230", marker="s", label="Pass")
-   axes[1].set(title="Pass and fail", xlabel="Study hours", ylabel="Attendance (%)")
+   axes[1].scatter(P[:, 0], P[:, 1], s=22, color="#f47230", label="Pass")
+   axes[1].set(title="Pass and fail", xlabel="Study hours", ylabel="Attendance")
    axes[1].legend(loc="lower left")
    plt.tight_layout()
    plt.show()

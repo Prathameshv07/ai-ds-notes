@@ -95,7 +95,8 @@ To compute the error of a feedforward neural network: the error of each output, 
    # Step 7. Try different values for the weight h1 -> output (it is 3 now)
    for w in [3, 2, 1, 0, -1]:
        new_W2 = np.array([[w], [2.0]])
-       print(f"weight = {w:2d}   MSE = {((y - forward(X, new_W2)) ** 2).mean():.4f}")
+       new_mse = ((y - forward(X, new_W2)) ** 2).mean()
+       print(f"weight = {w:2d}   MSE = {new_mse:.4f}")
    ```
    → You should see: the MSE is lowest at weight = 2 (0.1495). Training a network means finding such better weights automatically.
 8. Check that it worked: add the four squared errors of Step 5 on a calculator and divide by 4. You must get the same MSE.
