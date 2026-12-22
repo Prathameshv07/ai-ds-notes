@@ -64,7 +64,7 @@ To implement a single layer perceptron from scratch and train it to classify the
                w = w + lr * error * xi
                b = b + lr * error
                mistakes += abs(error)
-           print(f"Epoch {epoch}: mistakes {mistakes}, w = {w.round(2)}, b = {b:.2f}")
+           print(f"Epoch {epoch}: mistakes {mistakes}, w {w.round(2)}, b {b:.2f}")
            if mistakes == 0:                        # every row correct: stop
                break
        return w, b
@@ -113,27 +113,27 @@ To implement a single layer perceptron from scratch and train it to classify the
 ### Step 5
 
 ```output
-Epoch 1: mistakes 3, w = [ 0.08 -0.08], b = 0.16
-Epoch 2: mistakes 3, w = [0.08 0.02], b = 0.06
-Epoch 3: mistakes 3, w = [0.08 0.12], b = -0.04
-Epoch 4: mistakes 2, w = [0.18 0.12], b = -0.04
-Epoch 5: mistakes 3, w = [0.18 0.12], b = -0.14
-Epoch 6: mistakes 2, w = [0.18 0.22], b = -0.14
-Epoch 7: mistakes 1, w = [0.18 0.12], b = -0.24
-Epoch 8: mistakes 0, w = [0.18 0.12], b = -0.24
+Epoch 1: mistakes 3, w [ 0.08 -0.08], b 0.16
+Epoch 2: mistakes 3, w [0.08 0.02], b 0.06
+Epoch 3: mistakes 3, w [0.08 0.12], b -0.04
+Epoch 4: mistakes 2, w [0.18 0.12], b -0.04
+Epoch 5: mistakes 3, w [0.18 0.12], b -0.14
+Epoch 6: mistakes 2, w [0.18 0.22], b -0.14
+Epoch 7: mistakes 1, w [0.18 0.12], b -0.24
+Epoch 8: mistakes 0, w [0.18 0.12], b -0.24
 Predicted: [0 0 0 1] | Target: [0 0 0 1]
 ```
 
 ### Step 6
 
 ```output
-Epoch 1: mistakes 1, w = [0.18 0.02], b = 0.36
-Epoch 2: mistakes 1, w = [0.18 0.02], b = 0.26
-Epoch 3: mistakes 1, w = [0.18 0.02], b = 0.16
-Epoch 4: mistakes 1, w = [0.18 0.02], b = 0.06
-Epoch 5: mistakes 2, w = [0.18 0.12], b = 0.06
-Epoch 6: mistakes 1, w = [0.18 0.12], b = -0.04
-Epoch 7: mistakes 0, w = [0.18 0.12], b = -0.04
+Epoch 1: mistakes 1, w [0.18 0.02], b 0.36
+Epoch 2: mistakes 1, w [0.18 0.02], b 0.26
+Epoch 3: mistakes 1, w [0.18 0.02], b 0.16
+Epoch 4: mistakes 1, w [0.18 0.02], b 0.06
+Epoch 5: mistakes 2, w [0.18 0.12], b 0.06
+Epoch 6: mistakes 1, w [0.18 0.12], b -0.04
+Epoch 7: mistakes 0, w [0.18 0.12], b -0.04
 Predicted: [0 1 1 1] | Target: [0 1 1 1]
 ```
 
