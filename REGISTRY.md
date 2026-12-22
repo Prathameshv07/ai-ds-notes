@@ -160,7 +160,7 @@
 | ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | planned | Covers: a perceptron failing on EX-OR, a 2-2-1 network solving it | ex-or-problem, multi-layer-perceptron |
 | feedforward-networks | Feedforward Neural Networks | dl | theory | planned | Covers: architecture and working, deep feedforward networks, hidden units, counting weights and biases | multi-layer-perceptron |
 | forward-propagation | Forward Propagation | dl | theory | planned | Covers: weighted sum and activation layer by layer, matrix form, a worked numerical | feedforward-networks |
-| forward-propagation-practical | Forward Propagation in a Feedforward Network | dl | practical | planned | Covers: a 2-2-1 network by hand and with matrices | forward-propagation, feedforward-networks |
+| forward-propagation-practical | Forward Propagation in a Feedforward Network | dl | practical | draft |  | forward-propagation, feedforward-networks |
 | generative-adversarial-networks | Generative Adversarial Networks | dl | theory | planned | Covers: generator and discriminator, the adversarial loss, mode collapse, uses | neural-networks |
 | lstm-and-gru | LSTM and GRU | dl | theory | planned | Covers: gates and cell state, long-term dependencies, encoder-decoder (sequence-to-sequence) | recurrent-neural-networks |
 | multi-layer-perceptron | Multi-Layer Perceptron | dl | theory | planned | Covers: input, hidden and output layers, why hidden layers help, MLP for classification, SLP versus MLP | perceptron |
