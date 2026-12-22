@@ -155,7 +155,7 @@
 | cost-functions | Cost Functions and Error Computation | dl | theory | planned | Covers: error of an output, mean squared error, binary cross-entropy, cost over all rows | forward-propagation |
 | dl-intro | Why Deep Learning? | dl | intro | planned | Covers: from machine learning to deep learning, where it is used, careers, map of the units |  |
 | dl-regularization | Regularisation in Deep Learning | dl | theory | planned | Covers: dropout, batch normalisation, weight decay, early stopping, data augmentation | backpropagation |
-| error-computation-practical | Error Computation in a Feedforward Network | dl | practical | planned | Covers: output error, MSE, binary cross-entropy | cost-functions, forward-propagation |
+| error-computation-practical | Error Computation in a Feedforward Network | dl | practical | draft |  | cost-functions, forward-propagation |
 | ex-or-problem | The EX-OR Problem | dl | theory | planned | Covers: why one line cannot separate EX-OR, solving it with a hidden layer (OR, NAND, AND) | multi-layer-perceptron |
 | ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | planned | Covers: a perceptron failing on EX-OR, a 2-2-1 network solving it | ex-or-problem, multi-layer-perceptron |
 | feedforward-networks | Feedforward Neural Networks | dl | theory | planned | Covers: architecture and working, deep feedforward networks, hidden units, counting weights and biases | multi-layer-perceptron |
