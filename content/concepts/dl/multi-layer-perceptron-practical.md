@@ -25,7 +25,7 @@ To implement a multi-layer perceptron with one hidden layer from scratch and use
 
 - **Software:** Jupyter Notebook from Anaconda. NumPy and Matplotlib come with it.
 - **Files:** save both into one folder: the dataset [student-pass-fail.csv](../../assets/data/student-pass-fail.csv) ([data card](../../assets/data/student-pass-fail.md)) and the notebook [multi-layer-perceptron-practical.ipynb](../../assets/notebooks/dl/multi-layer-perceptron-practical.ipynb).
-- **Revise:** [[multi-layer-perceptron]] (input, hidden and output layers) and Practical 1.
+- **Revise:** [[multi-layer-perceptron]] Q1 and Q2 (layers, why hidden layers are needed) and Practical 1.
 - **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/dl/multi-layer-perceptron-practical.ipynb) and use the web line in Step 2.
 
 ## Steps

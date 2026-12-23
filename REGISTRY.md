@@ -154,9 +154,9 @@
 | convolutional-neural-networks | Convolutional Neural Networks | dl | theory | planned | Covers: convolution, filters, stride and padding, pooling, feature maps, a CNN for image classification | neural-networks |
 | cost-functions | Cost Functions and Error Computation | dl | theory | draft |  | forward-propagation |
 | dl-intro | Why Deep Learning? | dl | intro | planned | Covers: why the subject matters, a short story, where it is used, careers, map of the units |  |
-| evolution-of-deep-learning | Evolution of Deep Learning | dl | theory | planned | Covers: evolution from machine learning to deep learning, need for deep learning, DL versus traditional ML |  |
 | dl-regularization | Regularisation in Deep Learning | dl | theory | planned | Covers: dropout, batch normalisation, weight decay, early stopping, data augmentation | backpropagation |
 | error-computation-practical | Error Computation in a Feedforward Network | dl | practical | draft |  | cost-functions, forward-propagation |
+| evolution-of-deep-learning | Evolution of Deep Learning: From ML to DL | dl | theory | draft |  |  |
 | ex-or-problem | The EX-OR Problem | dl | theory | planned | Covers: why one line cannot separate EX-OR, solving it with a hidden layer (OR, NAND, AND) | multi-layer-perceptron |
 | ex-or-problem-practical | The EX-OR Problem with a Multilayer Network | dl | practical | draft |  | ex-or-problem, multi-layer-perceptron |
 | feedforward-networks | Feedforward Neural Networks | dl | theory | planned | Covers: architecture and working, deep feedforward networks, hidden units, counting weights and biases | multi-layer-perceptron |
@@ -166,12 +166,12 @@
 | lstm-and-gru | LSTM and GRU | dl | theory | planned | Covers: gates and cell state, long-term dependencies, encoder-decoder (sequence-to-sequence) | recurrent-neural-networks |
 | multi-layer-perceptron | Multi-Layer Perceptron | dl | theory | draft |  | perceptron |
 | multi-layer-perceptron-practical | Multi-Layer Perceptron for Classification | dl | practical | draft |  | multi-layer-perceptron |
-| neural-networks | Neural Networks | dl | theory | planned | Covers: biological inspiration, the artificial neuron, key concepts of ANN, layers; overview linking to the detailed notes | evolution-of-deep-learning |
+| neural-networks | Artificial Neural Networks: An Overview | dl | theory | draft |  | evolution-of-deep-learning |
 | optimizers | Optimisers: Momentum, RMSprop and Adam | dl | theory | planned | Covers: SGD with momentum, adaptive learning rates, Adam, learning-rate schedules | backpropagation |
-| perceptron | The Perceptron and Single Layer Perceptron | dl | theory | draft |  | dl-intro |
+| perceptron | The Perceptron and Single Layer Perceptron | dl | theory | draft |  | neural-networks |
 | pytorch-basics | PyTorch Basics | dl | theory | planned | Covers: tensors, autograd, nn.Module, Dataset and DataLoader, the training loop, using a GPU on Colab | neural-networks |
 | recurrent-neural-networks | Recurrent Neural Networks | dl | theory | planned | Covers: sequences, hidden state, unrolling through time, vanishing gradients, bidirectional RNNs | neural-networks |
-| single-layer-perceptron-practical | Single Layer Perceptron for Binary Classification | dl | practical | draft |  | perceptron |
+| single-layer-perceptron-practical | Single Layer Perceptron for Binary Classification | dl | practical | draft |  | neural-networks, perceptron |
 | transfer-learning | Transfer Learning and Fine-Tuning | dl | theory | planned | Covers: pre-trained models, feature extraction vs fine-tuning, freezing layers, small datasets | cnn-architectures |
 | transformer-architecture | The Transformer | dl | theory | planned | Covers: multi-head attention, positional encoding, encoder and decoder blocks, residuals and layer norm | attention-mechanism |
 | bert-and-encoder-models | BERT and Encoder Models | nlp | theory | planned | Covers: masked language modelling, fine-tuning for classification and NER, Hugging Face Transformers | transformer-architecture |

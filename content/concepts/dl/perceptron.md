@@ -4,7 +4,7 @@ title: The Perceptron and Single Layer Perceptron
 subject: dl
 level: core
 type: theory
-prerequisites: [dl-intro]
+prerequisites: [neural-networks]
 related: [multi-layer-perceptron, ex-or-problem, single-layer-perceptron-practical]
 tags: [interview]
 syllabus: [UDSVI-003]

@@ -7,7 +7,7 @@ type: practical
 practical: 1
 syllabus: [UDSVI-004]   # verify: printed code UDSV-004 is Cloud Computing Practical
 unit: 1
-prerequisites: [perceptron]
+prerequisites: [neural-networks, perceptron]
 related: [multi-layer-perceptron-practical, ex-or-problem-practical]
 time: 45 min
 status: draft
@@ -24,7 +24,7 @@ To implement a single layer perceptron from scratch and train it to classify the
 
 - **Software:** Jupyter Notebook from Anaconda. NumPy and Matplotlib come with it.
 - **Files:** [single-layer-perceptron-practical.ipynb](../../assets/notebooks/dl/single-layer-perceptron-practical.ipynb), or a new blank notebook. No dataset is needed.
-- **Revise:** [[perceptron]] (weights, bias, step function) and the truth tables of AND and OR.
+- **Revise:** [[neural-networks]] Q2 (key concepts), [[perceptron]] Q1 and Q2 (weights, bias, step function, learning rule) and the truth tables of AND and OR.
 - **No laptop?** [Open in Colab](https://colab.research.google.com/github/Prathameshv07/ai-ds-notes/blob/main/content/assets/notebooks/dl/single-layer-perceptron-practical.ipynb) runs it on a phone.
 
 ## Steps

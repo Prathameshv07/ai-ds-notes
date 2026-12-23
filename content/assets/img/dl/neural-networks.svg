@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 560" width="700" height="560" font-family="Arial, Helvetica, sans-serif">
+<title>A biological neuron and an artificial neuron</title>
+<rect width="700" height="560" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<text x="20" y="28" text-anchor="start" font-size="17" fill="#191919" font-weight="bold">Biological neuron</text>
+<path d="M205 125 C165 100 140 80 95 72" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="7"/>
+<path d="M150 88 C130 95 110 108 88 110" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="4"/>
+<path d="M200 150 C160 150 130 148 80 150" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="7"/>
+<path d="M130 149 C115 160 100 168 85 178" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="4"/>
+<path d="M207 175 C170 200 145 220 98 230" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="7"/>
+<path d="M155 212 C135 208 115 208 90 204" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="4"/>
+<path d="M280 150 C360 150 400 150 520 150" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="9"/>
+<path d="M520 150 C550 135 565 115 592 100" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="5"/>
+<path d="M520 150 C550 150 570 150 600 150" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="5"/>
+<path d="M520 150 C550 165 565 185 592 200" stroke="#f47230" fill="none" stroke-linecap="round" stroke-width="5"/>
+<circle cx="600" cy="100" r="8" fill="#f47230"/>
+<circle cx="600" cy="150" r="8" fill="#f47230"/>
+<circle cx="600" cy="200" r="8" fill="#f47230"/>
+<circle cx="240" cy="150" r="46" fill="#fce3d6" stroke="#f47230" stroke-width="3"/><circle cx="240" cy="150" r="13" fill="#f47230"/>
+<text x="85" y="262" text-anchor="middle" font-size="16" fill="#191919">Dendrites</text>
+<text x="85" y="281" text-anchor="middle" font-size="14" fill="#5b6470">receive signals</text>
+<text x="240" y="225" text-anchor="middle" font-size="16" fill="#191919">Cell body</text>
+<text x="240" y="244" text-anchor="middle" font-size="14" fill="#5b6470">adds them</text>
+<text x="400" y="185" text-anchor="middle" font-size="16" fill="#191919">Axon</text>
+<text x="400" y="204" text-anchor="middle" font-size="14" fill="#5b6470">carries the signal</text>
+<text x="600" y="240" text-anchor="middle" font-size="16" fill="#191919">Synapses</text>
+<text x="600" y="259" text-anchor="middle" font-size="14" fill="#5b6470">join the next neuron</text>
+<line x1="20" y1="300" x2="680" y2="300" stroke="#d5d9de"/>
+<text x="20" y="332" text-anchor="start" font-size="17" fill="#191919" font-weight="bold">Artificial neuron</text>
+<line x1="108" y1="370" x2="252" y2="420" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/>
+<circle cx="85" cy="370" r="23" fill="#d3e5f9" stroke="#257de0" stroke-width="2"/><text x="85" y="376" text-anchor="middle" font-size="16" fill="#191919">x1</text>
+<rect x="162" y="382" width="34" height="24" fill="#ffffff"/><text x="179" y="400" text-anchor="middle" font-size="16" fill="#191919" font-weight="bold">w1</text>
+<line x1="108" y1="440" x2="248" y2="440" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/>
+<circle cx="85" cy="440" r="23" fill="#d3e5f9" stroke="#257de0" stroke-width="2"/><text x="85" y="446" text-anchor="middle" font-size="16" fill="#191919">x2</text>
+<rect x="162" y="427" width="34" height="24" fill="#ffffff"/><text x="179" y="445" text-anchor="middle" font-size="16" fill="#191919" font-weight="bold">w2</text>
+<line x1="108" y1="510" x2="252" y2="460" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/>
+<circle cx="85" cy="510" r="23" fill="#d3e5f9" stroke="#257de0" stroke-width="2"/><text x="85" y="516" text-anchor="middle" font-size="16" fill="#191919">x3</text>
+<rect x="162" y="472" width="34" height="24" fill="#ffffff"/><text x="179" y="490" text-anchor="middle" font-size="16" fill="#191919" font-weight="bold">w3</text>
+<line x1="290" y1="375" x2="290" y2="398" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/><text x="290" y="368" text-anchor="middle" font-size="16" fill="#191919">bias b</text>
+<circle cx="290" cy="440" r="40" fill="#fce3d6" stroke="#f47230" stroke-width="2"/><text x="290" y="446" text-anchor="middle" font-size="16" fill="#191919">sum z</text>
+<line x1="331" y1="440" x2="398" y2="440" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/><rect x="400" y="412" width="130" height="56" rx="8" fill="#e3e7ec" stroke="#191919" stroke-width="2"/><text x="465" y="446" text-anchor="middle" font-size="16" fill="#191919">activation f(z)</text>
+<line x1="531" y1="440" x2="595" y2="440" stroke="#5b6470" stroke-width="1.8" marker-end="url(#a)"/><text x="604" y="446" text-anchor="start" font-size="16" fill="#191919">output y</text>
+</svg>

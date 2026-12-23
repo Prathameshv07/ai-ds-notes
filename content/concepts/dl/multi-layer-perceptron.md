@@ -67,7 +67,7 @@ flowchart LR
 
 ![Left: training loss falls over 5,000 epochs. Right: study hours against attendance; the pass region found by an MLP is bounded by a bent line, not a straight one](../../assets/img/dl/multi-layer-perceptron-practical-step7.png)
 
-**Everyday example:** the right-hand chart is from the practical. Students pass only with enough study hours **and** enough attendance, so the boundary has a corner. One straight line cannot follow it; an MLP can.
+**Everyday example:** in the right-hand chart, students pass only with enough study hours **and** enough attendance, so the boundary has a corner. One straight line cannot follow it; an MLP can.
 
 ### Q3. Differentiate between a single layer perceptron and a multi-layer perceptron. ⭐
 
