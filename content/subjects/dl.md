@@ -5,6 +5,10 @@ type: subject
 ---
 ## Basics
 1. [[dl-intro]]
+2. [[perceptron]]
+3. [[multi-layer-perceptron]]
+4. [[forward-propagation]]
+5. [[cost-functions]]
 
 ## Practicals
 1. [[single-layer-perceptron-practical]]
