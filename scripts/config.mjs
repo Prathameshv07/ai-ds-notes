@@ -184,6 +184,21 @@ export const COURSES = {
       3: 'Database Fundamentals and Data Modelling', 4: 'Database Design, Transactions, and Security',
     },
   },
+  'UDSVI-003': {
+    title: 'Deep Learning', programme: 'BSc Data Science · Semester VI (theory)',
+    units: {
+      1: 'Introduction to Deep Learning and Neural Networks', 2: 'Training Mechanisms and Optimization Techniques',
+      3: 'Convolutional Neural Networks (CNN)', 4: 'Recurrent and Generative Deep Learning Models',
+    },
+  },
+  // Code to be confirmed by the HOD: the syllabus prints UDSV-004, which is Cloud Computing Practical (plan Section 5).
+  'UDSVI-004': {
+    title: 'Deep Learning Practical', programme: 'BSc Data Science · Semester VI (practical)',
+    units: {
+      1: 'Artificial Neural Networks and Feedforward Networks', 2: 'Optimization and Regularization Techniques',
+      3: 'Convolutional and Recurrent Neural Networks', 4: 'Generative Models and Deep Learning Frameworks',
+    },
+  },
   'UDSVI-006': {
     title: 'Applied Business Analytics', programme: 'BSc Data Science · Semester VI (theory and practical)',
     units: {
