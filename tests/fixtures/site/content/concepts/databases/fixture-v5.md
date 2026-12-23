@@ -24,6 +24,7 @@ ENGINE TEST FIXTURE. A placeholder real-life example.
 
 - ==First key phrase== with more words.
 - ==Second key phrase== with more words.
+- ==$MSE = 0.50 / 4 = 0.125$== is a highlight with equals signs.
 
 ### Q2. Why do we need it? ⭐
 

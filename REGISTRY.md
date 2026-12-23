@@ -19,7 +19,7 @@
 | ab-testing | A/B Testing | prob-stats | theory | planned | Covers: designing an experiment, control and treatment groups, conversion rates, two-proportion z-test, sample size, pitfalls such as peeking | hypothesis-testing |
 | anova | Analysis of Variance (ANOVA) | prob-stats | theory | planned | Covers: comparing three or more means, one-way and two-way ANOVA, F-statistic, the idea of post-hoc tests | t-tests |
 | bayesian-inference | Bayesian Inference | prob-stats | theory | planned | Covers: prior, likelihood and posterior, conjugate priors, MAP vs MLE, credible intervals | conditional-probability, maximum-likelihood-estimation |
-| central-tendency | Measures of Central Tendency | prob-stats | theory | reviewed | A measure of central tendency is a single value that represents the centre, or typical value, of a dataset; the three… |  |
+| central-tendency | Measures of Central Tendency | prob-stats | theory | draft |  |  |
 | central-tendency-practical | Mean, Median and Mode of Sales Data | prob-stats | practical | reviewed |  | central-tendency |
 | chi-square-tests | Chi-Square Tests | prob-stats | theory | planned | Covers: goodness-of-fit test, test of independence, contingency tables, expected counts, categorical data | hypothesis-testing |
 | conditional-probability | Conditional Probability and Bayes' Theorem | prob-stats | theory | draft | Conditional probability $P(A \mid B)$ is the probability that $A$ happens given that $B$ has already happened, found by… | probability-basics |
@@ -33,8 +33,8 @@
 | decision-analysis | Decision Making under Uncertainty | prob-stats | theory | draft | Decision analysis is a structured way to choose among alternatives when the outcomes are uncertain, using a payoff… | probability-basics, discrete-distributions |
 | decision-analysis-practical | Decision Tree for a Stock Order | prob-stats | practical | draft |  | decision-analysis, conditional-probability-practical |
 | discrete-distributions | Discrete Probability Distributions | prob-stats | theory | draft | A discrete probability distribution lists every possible value of a countable random variable together with its… | probability-basics, dispersion |
-| dispersion | Measures of Dispersion | prob-stats | theory | reviewed | A measure of dispersion tells how spread out the values of a dataset are around its centre; the main ones are the… | central-tendency |
-| dispersion-practical | Variance and Standard Deviation of Sales Data | prob-stats | practical | reviewed |  | dispersion, central-tendency-practical |
+| dispersion | Measures of Dispersion | prob-stats | theory | draft |  | central-tendency |
+| dispersion-practical | Variance and Standard Deviation of Sales Data | prob-stats | practical | draft |  | dispersion, central-tendency-practical |
 | frequency-distribution | Frequency Distributions | prob-stats | theory | planned | Covers: class intervals, frequency and cumulative frequency tables for discrete and continuous data | types-of-variables |
 | hypothesis-testing | Hypothesis Testing and Type I and II Errors | prob-stats | theory | draft | Hypothesis testing is a procedure that uses sample data to decide whether there is enough evidence to reject a claim… | sampling-distributions, confidence-intervals |
 | hypothesis-testing-practical | Confidence Intervals and Hypothesis Tests on Sales Data | prob-stats | practical | draft |  | hypothesis-testing, confidence-intervals |
@@ -97,11 +97,12 @@
 | types-of-databases | Types of Databases | databases | theory | draft |  | what-is-dbms |
 | weak-entities | Weak Entities and Relationship Strength | databases | theory | draft | A weak entity cannot exist without its parent and borrows part of its primary key from it; the relationship that gives… | connectivity-and-cardinality |
 | what-is-dbms | What is a DBMS? | databases | theory | draft |  |  |
-| business-analytics | Introduction to Business Analytics | data-analysis | theory | reviewed | Business analytics is the use of data, statistical and quantitative methods, and computer tools to understand business… |  |
+| business-analytics | Introduction to Business Analytics | data-analysis | theory | draft |  |  |
+| business-analytics-applications | Applications of Business Analytics and Its Role in Decision Making | data-analysis | theory | draft |  | business-analytics |
 | data-analysis-intro | Why Data Analysis? | data-analysis | intro | reviewed |  |  |
 | data-cleaning | Data Cleaning | data-analysis | theory | planned | Covers: missing values, duplicates, wrong data types, inconsistent categories, handling outliers, in pandas | exploratory-data-analysis |
 | data-collection-practical | Collecting Business Datasets | data-analysis | practical | draft |  | business-analytics |
-| exploratory-data-analysis | Exploratory Data Analysis (EDA) | data-analysis | theory | reviewed | Exploratory data analysis (EDA) is the first, open-minded examination of a dataset, using summary numbers and simple… | business-analytics |
+| exploratory-data-analysis | Exploratory Data Analysis (EDA) | data-analysis | theory | draft |  | business-analytics |
 | exploratory-data-analysis-practical | Exploratory Data Analysis on Sales Data | data-analysis | practical | draft |  | exploratory-data-analysis, data-collection-practical |
 | numpy-arrays | NumPy Arrays | data-analysis | theory | planned | Covers: creating arrays, shape and dtype, indexing and slicing, vectorised operations, broadcasting, aggregations | python-collections |
 | pandas-dataframes | pandas Series and DataFrames | data-analysis | theory | planned | Covers: reading CSV and Excel files, inspecting data, selecting rows and columns, filtering, sorting, adding columns | numpy-arrays |

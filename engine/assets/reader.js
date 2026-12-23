@@ -706,7 +706,8 @@
           name: 'writeDown', level: 'inline',
           start(src) { const i = src.indexOf('=='); return i < 0 ? undefined : i; },
           tokenizer(src) {
-            const m = src.match(/^==(?=\S)([^=\n]*?\S)==/);
+            // a single "=" may appear inside (e.g. ==$MSE = 0.125$==); "==" ends the highlight
+            const m = src.match(/^==(?=\S)((?:[^=\n]|=(?!=))*?[^\s=])==(?!=)/);
             if (m) return { type: 'writeDown', raw: m[0], tokens: this.lexer.inlineTokens(m[1]) };
           },
           renderer(t) {

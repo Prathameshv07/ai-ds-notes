@@ -901,3 +901,12 @@ test('decision 73: a step ⭐ goes at the end of the step\'s first line', () => 
   assert.deepEqual(w('1. Open it\n   then press Enter ⭐\n'), ['a ⭐ at the end of a line that is not a step\'s first line, so it does not mark the step']);
   assert.deepEqual(w('1. Open ⭐ it\n'), ['a ⭐ in Steps that is not at the end of the line, so it does not mark the step']);
 });
+
+test('a highlight may contain a single "=" (e.g. ==$MSE = 0.125$==); "==" still ends it', () => {
+  // inside a write-down section a highlight is reported, so the warning proves the build sees it
+  const root = tree({ 'content/concepts/databases/aa.md': v5theory('aa', { summary: '- one\n- two\n- ==$MSE = 0.50 / 4 = 0.125$==\n- four\n' }) });
+  const w = warnings(build({ root }));
+  assert.ok(w.some((x) => x.includes('"## Summary" is already a write-down section')), w.join(' | '));
+  const re = /==(?=\S)(?:[^=\n]|=(?!=))*?[^\s=]==(?!=)/g;
+  assert.deepEqual('==$a = b$== and ==c== but not ==x == y=='.match(re), ['==$a = b$==', '==c==']);
+});

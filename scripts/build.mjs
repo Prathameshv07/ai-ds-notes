@@ -658,7 +658,7 @@ export function build(opts = {}) {
     // write-down marking and [!beyond] (plan Sections 8.5 and 11)
     const wdSections = new Set((isV5 ? C.V5_WRITE_DOWN[fm.type] : C.WRITE_DOWN_BY_TYPE?.[fm.type] ?? C.WRITE_DOWN_SECTIONS).map(norm));
     const readOnly = new Set(C.NO_HIGHLIGHT_SECTIONS.map(norm));
-    const HL = /==(?=\S)[^=\n]*?\S==/g;
+    const HL = /==(?=\S)(?:[^=\n]|=(?!=))*?[^\s=]==(?!=)/g; // same rule as the reader: a single "=" may be inside
     let beyond = false;
     for (const sec of scan.sections) {
       const name = norm(sec.name);
