@@ -58,7 +58,7 @@ flowchart LR
 
 $$w_{new} = w + \eta\,(t - y)\,x, \qquad b_{new} = b + \eta\,(t - y)$$
 
-- ==$t$ = target, $y$ = output, $\eta$ = learning rate== (size of each correction).
+- ==$t$ is the target, $y$ the output, $\eta$ the learning rate== (size of each correction).
 - ==Correct output:== $t - y = 0$, nothing changes.
 - ==One epoch== = one pass over all the rows.
 
@@ -71,7 +71,7 @@ $$w_{new} = w + \eta\,(t - y)\,x, \qquad b_{new} = b + \eta\,(t - y)$$
 | 1, 0 | 1 | 0 | 1 | 0 | 0, 1, 0 |
 | 1, 1 | 1 | 1 | 1 | 0 | 0, 1, 0 |
 
-Two mistakes, so training continues. In epoch 4 there are none: ==$w_1 = 1, w_2 = 1, b = -1$==.
+Two mistakes, so training continues. In epoch 4 there are none: ==final weights:== $w_1 = 1, w_2 = 1, b = -1$.
 
 ```mermaid
 flowchart LR

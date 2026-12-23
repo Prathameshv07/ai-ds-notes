@@ -65,7 +65,7 @@ $$MSE = \frac{1}{n}\sum (y - \hat{y})^2$$
 | 1 | 0.9 | 0.1 | 0.01 |
 | 0 | 0.6 | −0.6 | 0.36 |
 
-==$MSE = 0.50 / 4 = 0.125$.== The last row causes most of it.
+==**MSE**== $= 0.50 / 4 =$ ==**0.125**==. The last row causes most of it.
 
 ```mermaid
 flowchart LR
@@ -82,8 +82,8 @@ flowchart LR
 
 $$BCE = -\frac{1}{n}\sum \left[\,y\ln\hat{y} + (1 - y)\ln(1 - \hat{y})\,\right]$$
 
-- ==**When $y = 1$:**== loss $= -\ln\hat{y}$.
-- ==**When $y = 0$:**== loss $= -\ln(1 - \hat{y})$.
+- ==**When $y$ is 1:**== loss $= -\ln\hat{y}$.
+- ==**When $y$ is 0:**== loss $= -\ln(1 - \hat{y})$.
 - ==**Sure but wrong is very costly:**== if $y = 1$, predicting 0.01 costs 4.61, predicting 0.9 costs only 0.11.
 - ==**Used for classification**== with a sigmoid output (pass/fail, spam or not).
 
@@ -94,7 +94,7 @@ $$BCE = -\frac{1}{n}\sum \left[\,y\ln\hat{y} + (1 - y)\ln(1 - \hat{y})\,\right]$
 | 1 | 0.9 | $-\ln 0.9 = 0.1054$ |
 | 0 | 0.6 | $-\ln 0.4 = 0.9163$ |
 
-==$BCE = 1.6015 / 4 = 0.4004$.==
+==**BCE**== $= 1.6015 / 4 =$ ==**0.4004**==.
 
 ```mermaid
 flowchart TD

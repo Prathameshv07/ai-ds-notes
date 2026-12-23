@@ -53,7 +53,7 @@ flowchart LR
 
 ![Feedforward network with 2 inputs, 2 hidden neurons and 1 output. Weights: x1 to h1 is 4, x1 to h2 is 2, x2 to h1 is 1, x2 to h2 is 3, h1 to output is 3, h2 to output is 2. Biases: h1 is -2, h2 is -3, output is -2.5](../../assets/img/dl/forward-propagation-practical.svg)
 
-==Formula: $z = \sum wx + b$, then $a = \sigma(z) = \dfrac{1}{1 + e^{-z}}$.==
+==**Formula:**== $z = \sum wx + b$, then $a = \sigma(z) = \dfrac{1}{1 + e^{-z}}$.
 
 **Hidden layer**
 1. ==$z_{h1}$== $= 0.6(4) + 0.8(1) - 2 = 1.2$, so ==$a_{h1}$== $= \sigma(1.2) = 0.7685$

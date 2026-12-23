@@ -49,7 +49,7 @@ It is only an **inspiration**, not a copy: a real neuron is far more complex.
 
 ==An ANN is a network of connected artificial neurons, arranged in layers, that learns from examples.==
 
-- ==**Neuron:** finds $z = \sum wx + b$, then $y = f(z)$.==
+- ==**Neuron:** adds weighted inputs and a bias==, $z = \sum wx + b$, then gives $y = f(z)$.
 - ==**Weight:** the importance of an input==; it is learnt.
 - ==**Bias:** shifts the result==, so a neuron can be active even when its inputs are 0.
 - ==**Activation function:** decides the output from $z$==, e.g. step, sigmoid, ReLU.
