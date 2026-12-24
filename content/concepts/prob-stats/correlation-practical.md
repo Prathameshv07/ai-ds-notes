@@ -10,7 +10,7 @@ unit: 1
 prerequisites: [correlation, dispersion-practical]
 related: [covariance, exploratory-data-analysis-practical, simple-linear-regression-practical]
 time: 60 min
-status: reviewed
+status: draft
 sources:
   - "pandas documentation: DataFrame.corr, https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html"
   - "Matplotlib documentation: Axes.scatter, https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.scatter.html"
@@ -56,7 +56,16 @@ To conduct correlation analysis on a business dataset, identify which variables 
    print(f"r by formula : {r:.4f}")
    print(f"r by pandas  : {x.corr(y):.4f}")
    ```
-   → You should see `Covariance   : 186,656,844  (visitors x Rs)`.
+   > [!explain]
+   > This step does the [[correlation]] Q1 calculation, but for all 8,772 store-days at once.
+   > - `x, y = df["footfall"], df["revenue_inr"]`: $x$ is the number of visitors and $y$ the revenue in ₹ on each store-day.
+   > - `(x - x.mean())` and `(y - y.mean())`: each day's deviation, how far it is above or below the average day.
+   > - Multiplying them gives a positive number when a day is busy **and** earns well (they agree), and a negative number when they disagree. `.sum()` adds all these products.
+   > - `/ (len(x) - 1)`: `len(x)` is the number of days, $n$; dividing by $n - 1$ gives the sample covariance.
+   > - `cov_xy / (x.std() * y.std())`: dividing by the two standard deviations removes the units, so r lands between −1 and +1.
+   > - `x.corr(y)` is pandas' own one-line answer. It must match the formula.
+
+   → You should see: covariance `186,656,844` (positive, so busier days earn more; the size means nothing, its unit is visitors × ₹), then `r by formula : 0.9607` and `r by pandas  : 0.9607`. The two r values match, so the formula is right. r = 0.96 means busier days almost always bring more revenue.
 4. ==Step 3: Change the unit: r stays the same==
    ```python
    # Step 3. Change the unit of revenue to Rs lakh: covariance changes, r does not
@@ -64,7 +73,12 @@ To conduct correlation analysis on a business dataset, identify which variables 
    print(f"Covariance (revenue in Rs lakh): {x.cov(y_lakh):,.2f}")
    print(f"r          (revenue in Rs lakh): {x.corr(y_lakh):.4f}")
    ```
-   → You should see `Covariance (revenue in Rs lakh): 1,866.57`.
+   > [!explain]
+   > - `y / 1e5`: `1e5` means 100,000 (1 lakh), so this rewrites every revenue figure in ₹ lakh. The data are the same; only the unit changes.
+   > - `x.cov(y_lakh)` is pandas' covariance. Every revenue deviation became 100,000 times smaller, so the covariance also becomes 100,000 times smaller.
+   > - `x.corr(y_lakh)` gives r again. Correlation divides out the units, so it must not change.
+
+   → You should see: the covariance falls from 186,656,844 to `1,866.57`, while r stays `0.9607`. This is why we judge **strength** with r, never with the size of the covariance ([[covariance]] Q2).
 5. ==Step 4: Correlation matrix with df.corr()== ⭐
    ```python
    # Step 4. Correlation matrix of the main business variables
